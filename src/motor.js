@@ -215,7 +215,9 @@
     const ogretimUyesi = sunucu.ilave === 'OGRETIM_UYESI' && vaka.ogretimUyesiMesaiDisi && !vaka.birlikteKullanim;
     const yasGun = vaka.kisi && !bos(vaka.kisi.yasGun) ? +vaka.kisi.yasGun : null;
     const yas = vaka.kisi && !bos(vaka.kisi.yas) ? +vaka.kisi.yas : (yasGun != null ? yasGun / 365 : null);
-    const yenidogan = yasGun != null && yasGun <= 28;
+    const dogum = vaka.kisi && /^\d{4}-\d{2}-\d{2}$/.test(vaka.kisi.dogumTarihi || '') ? vaka.kisi.dogumTarihi : null;
+    const gunYasi = (t) => (dogum && t ? gunFarkiG(dogum, t) : yasGun);
+    const yilYasi = (t) => { if (!dogum || !t) return yas; let y = +t.slice(0, 4) - +dogum.slice(0, 4); if (t.slice(5) < dogum.slice(5)) y--; return y; };
     const ek2aPaket = vaka.ek2aPaket === true; // varsayılan kapalı: tetkikler EK-2/B üzerinden ayrıca hesaplanır
 
     const girdiKalemler = [...(vaka.kalemler || [])];
@@ -463,6 +465,7 @@
       if (s.basvuru === 'ACIL' && vaka.acilDurum === 'SONA_ERDI' && !(vaka.belgeler && vaka.belgeler.ek1d)) s.engel.push(madde('1.9.1(6)', 'Acil halin sona erdiğine ilişkin EK-1/D formu imza karşılığı verilmemiştir.'));
       const ouAyaktan = ogretimUyesi && s.basvuru === 'AYAKTAN';
       const et = [...(s.etiketler || [])];
+      const gy = gunYasi(s.tarih), yenidogan = gy != null && gy >= 0 && gy <= 28;
       if (yenidogan && !et.includes('YENIDOGAN')) et.push('YENIDOGAN');
       const bolumYol = s.bolum ? s.bolum.p.join(' / ') : '';
       if (/(^| \/ )7\.2\./.test(bolumYol) && !et.some((x) => MUAF_ETIKETLER.includes(x))) {
@@ -472,8 +475,8 @@
         if (x === 'KVC' && s.istisnai) return;
         if (ouAyaktan) { s.gerekceler.push(madde('1.9.3(1)', `${ETIKET[x].ad}: öğretim üyesinin 2.1.1 kapsamındaki ayakta tedavi hizmetleri için 1.9.3 istisnası uygulanmadı.`)); return; }
         if (ogretimUyesi && x === 'KVC') { s.gerekceler.push(madde('1.9.3(1)', 'Kardiyovasküler cerrahi: öğretim üyesi tarafından yapıldığından ilave ücret alınabilir.')); return; }
-        if (ogretimUyesi && x === 'ISITSEL_IMPLANT' && yas != null && yas >= 18) { s.gerekceler.push(madde('1.9.3(1)', 'İşitsel implant: 18 yaşını doldurmuş hastaya öğretim üyesi tarafından yapıldığından ilave ücret alınabilir.')); return; }
-        s.engel.push(madde('1.9.3(1)-' + ETIKET[x].bent, dayanakMetni(x, s, yenidogan)));
+        if (ogretimUyesi && x === 'ISITSEL_IMPLANT' && yilYasi(s.tarih) != null && yilYasi(s.tarih) >= 18) { s.gerekceler.push(madde('1.9.3(1)', 'İşitsel implant: 18 yaşını doldurmuş hastaya öğretim üyesi tarafından yapıldığından ilave ücret alınabilir.')); return; }
+        s.engel.push(madde('1.9.3(1)-' + ETIKET[x].bent, dayanakMetni(x, s, yenidogan, dogum ? { gun: gy, dogum } : null)));
         muafVar.push({ s, x });
       });
     });
@@ -653,12 +656,12 @@
     return sonuc;
   }
 
-  function dayanakMetni(x, s, yenidogan) {
+  function dayanakMetni(x, s, yenidogan, yasBilgi) {
     const yol = s.bolum ? s.bolum.p.join(' / ') : '';
     const liste = s.liste || 'SUT eki liste';
     if (x === 'KVC') return `Kardiyovasküler cerrahi işlem: işlem ${liste} Listesinin "${yol}" bölümünde, yani "Cerrahi Uygulamalar" kısmında yer almaktadır. 1.9.3(1)-ğ bendindeki "cerrahi branşında yapılan" ibaresi 25.07.2016 tarihinde yürürlükten kaldırıldığından, işlemi yapan hekimin branşına bakılmaksızın ilave ücret alınamaz.`;
     if (x === 'EK2G') return 'İşlem SUT eki EK-2/G "İlave Ücret Alınmayacak İşlemler Listesi"nde yer aldığından hiçbir ilave ücret alınamaz.';
-    if (x === 'YENIDOGAN' && yenidogan && !(s.etiketler || []).includes('YENIDOGAN')) return 'Hasta 28 günlük veya daha küçük olduğundan yenidoğana verilen sağlık hizmeti kapsamındadır; hiçbir ilave ücret alınamaz.';
+    if (x === 'YENIDOGAN' && yenidogan && !(s.etiketler || []).includes('YENIDOGAN')) return yasBilgi ? `Hasta (doğum tarihi ${tarihTR(yasBilgi.dogum)}) işlem tarihinde ${yasBilgi.gun} günlük olduğundan yenidoğana verilen sağlık hizmeti kapsamındadır; hiçbir ilave ücret alınamaz.` : 'Hasta 28 günlük veya daha küçük olduğundan yenidoğana verilen sağlık hizmeti kapsamındadır; hiçbir ilave ücret alınamaz.';
     return `${ETIKET[x].ad} (${liste}${yol ? ', ' + yol : ''}): hiçbir ilave ücret alınamaz.`;
   }
 
