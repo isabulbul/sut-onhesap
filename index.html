@@ -874,9 +874,10 @@ function ohCiz(rA, rY, vA, vY) {
   b.push('SGK kapsamında olmayan hizmetler (estetik amaçlı işlemler, kurumun ödemediği özel tercihler gibi) bu hesaba girmez; fiyatlarını hastaneden yazılı olarak isteyin.');
   asamalar.flatMap((a) => a.r.uyarilar).filter((u, i, l) => l.indexOf(u) === i && /yüklü sürümlerde yok|bulunamadı/i.test(u)).forEach((u) => b.unshift(u));
   if (kisiMetin) b.unshift(kisiMetin);
-  $('ohBilgi').innerHTML = `<div class="oh-bilgi">${kutu}<h2>Bilmeniz gerekenler</h2><ul>${b.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="oh-not">Bu hesap bilgi amaçlıdır; hastanenin size bildireceği tutar ve SGK'nın güncel uygulaması esastır.</p></div>`;
-  const secMetin = (id) => { const el = $(id); return el && el.selectedOptions && el.selectedOptions[0] ? el.selectedOptions[0].textContent.trim() : ''; };
   const kutuMetin = (() => { const x = document.createElement('div'); x.innerHTML = kutu; return x.textContent.trim(); })();
+  if (kutuMetin) b.unshift(kutuMetin);
+  $('ohBilgi').innerHTML = `<div class="oh-bilgi"><h2>Bilmeniz gerekenler</h2><ul>${b.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="oh-not">Bu hesap bilgi amaçlıdır; hastanenin size bildireceği tutar ve SGK'nın güncel uygulaması esastır.</p></div>`;
+  const secMetin = (id) => { const el = $(id); return el && el.selectedOptions && el.selectedOptions[0] ? el.selectedOptions[0].textContent.trim() : ''; };
   const kosul = [`Hastane: ${S.ad}`, `Sigorta: ${secMetin('ohKisi')}`];
   if (rA && $('ohSevk').checked) kosul.push('Aile hekimi sevkiyle');
   if (rY) kosul.push(`Ameliyat/tedavi: ${secMetin('ohBasvuru')}${$('ohBasvuru').value === 'YATARAK' ? `, ${$('ohOda').value ? secMetin('ohOda').toLocaleLowerCase('tr-TR') : 'standart oda'}, ${$('ohGece').value || 1} gece` : ''}`);
@@ -886,7 +887,6 @@ function ohCiz(rA, rY, vA, vY) {
     `SUT ön hesabı (${tarihler})`, ...kosul, '',
     ...metinler,
     ...(ciftler.length ? [...ciftler.map(([x, y]) => `DİKKAT: ${x.kod} ${x.ad} ile ${y.kod} ${y.ad} birlikte faturalanamaz; hastane ikisinden yalnız birinin bedelini isteyebilir. SUT açıklaması (${y.kaynak}): "${y.cumle}"`), ''] : []),
-    ...(kutuMetin ? [kutuMetin, ''] : []),
     `Hastane farkı en fazla: ${tl(ilave)}`, `Katılım payı: ${tl(katT)}`,
     disDisi.length ? 'Diş tedavisi özel sağlık kuruluşunda: SGK ödemez, ücret hastanenin fiyatı (SUT sınırı yok).' : (top ? `Ödeyebileceğiniz en fazla: ${tl(top)} (KDV dahil üst sınır; hastane daha azını isteyebilir)` : `Ödeyebileceğiniz en fazla: ${tl(0)} (hastane fark${katT ? '' : ' ve katılım payı'} isteyemez)`),
     muafSat.length ? 'Not: Bu tedavi SUT 1.9.3 kapsamında; oda farkı dahil ilave ücret alınamaz.' : '', '',
