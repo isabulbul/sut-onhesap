@@ -353,16 +353,20 @@ dialog::backdrop{background:rgb(8 13 25 / .5);backdrop-filter:blur(2px)}
 <div id="yukleme" class="load">SUT listeleri yükleniyor… <span id="ilerleme"></span></div>
 
 <main id="v-onhesap" class="band" hidden>
- <header class="sayfa-bas"><span class="sayfa-ik"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span><div><h1>Hasta ön hesabı</h1><p>İşlem öncesinde özel hastanenin SUT’a göre isteyebileceği en yüksek tutarı hesaplar.</p></div><button type="button" class="g sayfa-d" data-ik="yenile" id="ohYeni">Yeni hesap</button></header>
+ <header class="sayfa-bas"><span class="sayfa-ik"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span><div><h1>Hasta ön hesabı</h1><p>İşlem öncesinde özel hastanenin SUT’a göre isteyebileceği en yüksek tutarı hesaplar.</p></div><button type="button" class="g sayfa-d" data-ik="yenile" id="ohYeni">Temizle</button></header>
  <div class="grid">
   <div>
    <fieldset><legend>Hastane</legend>
     <div class="f">
      <label data-ipucu="Gideceğiniz hastanenin türü. Devlet hastanelerinde fark alınmaz. Özel hastanelerde ve vakıf üniversitelerinde alınabilir; devlet üniversitelerinde yalnız öğretim üyesine mesai dışında yaptırılan işlemde." style="grid-column:1/-1">Hastane türü<select id="ohSunucu"></select></label>
-     <label data-ipucu="SGK'daki durumunuz. Bazı gruplardan (ör. harp ve vazife malulleri) fark alınamaz; katılım payı da duruma göre değişir." style="grid-column:1/-1">Sigorta durumu<select id="ohKisi"></select></label>
+     <label data-ipucu="Devlet üniversitesi hastanesinde fark yalnızca öğretim üyesine mesai dışında özel olarak yaptırılan işlemde istenebilir." class="chk" data-oh="DEVLET_UNIV" style="grid-column:1/-1"><input type="checkbox" id="ohOgretim">Öğretim üyesine mesai dışında özel olarak yaptırılacak</label>
+    </div>
+   </fieldset>
+   <fieldset><legend>Hasta</legend>
+    <div class="f">
+     <label data-ipucu="Tedavi olacak kişinin SGK'daki durumu. Bazı gruplardan (ör. harp ve vazife malulleri) fark alınamaz; katılım payı da duruma göre değişir." style="grid-column:1/-1">Sigorta durumu<select id="ohKisi"></select></label>
      <label data-ipucu="Tedavi olacak kişinin yaşı. Bir yaşından küçük bebekte 0 bırakın; gün olarak yaş alanı açılır.">Yaş (yıl)<input type="number" min="0" id="ohYas" value="0"></label>
      <label id="ohYasGunKutu" data-ipucu="Bebekler için. 28 günlük ve daha küçük bebeğe (yenidoğan) verilen hizmetlerden oda farkı dahil hiçbir fark alınamaz (SUT 1.9.3(1)-d).">Yaş (gün)<input type="number" min="0" id="ohYasGun" placeholder="bebekse"></label>
-     <label data-ipucu="Devlet üniversitesi hastanesinde fark yalnızca öğretim üyesine mesai dışında özel olarak yaptırılan işlemde istenebilir." class="chk" data-oh="DEVLET_UNIV" style="grid-column:1/-1"><input type="checkbox" id="ohOgretim">Öğretim üyesine mesai dışında özel olarak yaptırılacak</label>
      <label class="chk" id="ohEngelliKutu" style="grid-column:1/-1" hidden><input type="checkbox" id="ohEngelli">%40 ve üzeri engelli ya da özel gereksinimli çocuk (diş tedavisi için)</label>
     </div>
    </fieldset>
@@ -671,7 +675,7 @@ function ohYukle(k) {
 }
 function ohSifirla() {
   const d = $('ohYeni');
-  if (d.dataset.geri) { clearTimeout(OH.geriZaman); const k = JSON.parse(d.dataset.geri); delete d.dataset.geri; d.textContent = 'Yeni hesap'; d.dataset.ik = 'yenile'; ohYukle(k); ohKaydet(); ohGorunurluk(); ohHesapla(); return; }
+  if (d.dataset.geri) { clearTimeout(OH.geriZaman); const k = JSON.parse(d.dataset.geri); delete d.dataset.geri; d.textContent = 'Temizle'; d.dataset.ik = 'yenile'; ohYukle(k); ohKaydet(); ohGorunurluk(); ohHesapla(); return; }
   const onceki = store.get('sut-onhesap-v2', null);
   ohYukle(null);
   ['ohAraA', 'ohAra'].forEach((id) => ($(id).value = '')); ['ohSonucA', 'ohSonuc'].forEach((id) => ($(id).innerHTML = '')); $('ohBrans').value = '';
@@ -679,7 +683,7 @@ function ohSifirla() {
   document.querySelector('#v-onhesap').scrollIntoView({ block: 'start' });
   if (onceki && (onceki.kalemler || []).length) {
     d.dataset.geri = JSON.stringify(onceki); d.textContent = 'Geri al'; d.dataset.ik = 'geri';
-    OH.geriZaman = setTimeout(() => { delete d.dataset.geri; d.textContent = 'Yeni hesap'; d.dataset.ik = 'yenile'; }, 8000);
+    OH.geriZaman = setTimeout(() => { delete d.dataset.geri; d.textContent = 'Temizle'; d.dataset.ik = 'yenile'; }, 8000);
   }
 }
 function ohHazirla() {
