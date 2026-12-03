@@ -288,7 +288,7 @@
       const s = { sira: i, girdi: g, tarih: t, basvuru, adet, notlar: [], etiketler: [], gerekceler: [], engel: [], tur: g.tur || 'ISLEM', kdv: kdvOraniFn(t) };
 
       if (s.tur === 'MUAYENE') {
-        const fiyat = (gun) => {
+        const fiyat = (gun, sevk = false) => {
           const b = baglam(gun, '2A');
           const br = b.veri ? indeksle(b.veri).brans.get(String(g.brans)) : null;
           const kol = b.veri ? sinifSutunu(b.veri, g.sinif || sinif) : sinif;
@@ -297,7 +297,7 @@
           if ((g.muayene || 'EK2A') === 'EK2A' && typeof v === 'number') {
             birim = v; ad = `${br.a} muayenesi`; ly = b.veri.surum.liste_yururluk['2A'];
             not.push(`EK-2/A (${kol} sınıfı, liste yürürlüğü ${tarihTR(ly)})`);
-            if (g.sevk) { birim = r2(birim * 0.75); not.push("Başka sunucuya sevk: EK-2/A tutarının %75'i (2.2.1.B-1(9))"); }
+            if (sevk) birim = r2(birim * 0.75); // sevk eden sunucuya bu muayene için EK-2/A tutarının %75'i (2.2.1.B-1(9))
           } else {
             const b2 = baglam(gun, '2B'); const e = b2.veri ? bul(indeksle(b2.veri).b, '520030', gun) : null;
             birim = e ? trunc2(e.p * b2.katsayi) : 0; ad = `Normal poliklinik muayenesi${br ? ' (' + br.a + ')' : ''}`; liste = 'EK-2/B'; kod = '520030';
@@ -312,10 +312,14 @@
         const ilk = fiyat(bilinenGunler[0] || t); s.baglam = ilk.b; s.tarih = bilinenGunler[0] || t; s.kdv = ilk.kdv;
         ilk.not.forEach((n) => s.notlar.push(n));
         if (!ilk.br) s.hata = g.brans ? `Branş kodu ${g.brans} EK-2/A listesinde bulunamadı.` : 'Branş seçilmedi.';
+        let sevkI = -1;
+        if (g.sevkGun) sevkI = gunler.findIndex((d) => d.t === g.sevkGun && !d.bilinmeyen);
+        if (sevkI < 0 && (g.sevk || g.sevkGun)) sevkI = gunler.length - 1;
+        if (sevkI >= 0) { s.sevkGun = gunler[sevkI].bilinmeyen ? null : gunler[sevkI].t; s.notlar.push(`Başka sağlık hizmeti sunucusuna sevk${s.sevkGun ? ` (${tarihTR(s.sevkGun)} muayenesi)` : gunler.length > 1 ? ' (son muayene)' : ''}: bu muayene için EK-2/A tutarının %75'i (2.2.1.B-1(9))`); }
         const gruplar = new Map();
-        for (const d of gunler) {
-          const f = fiyat(d.t); const anahtar = `${f.birim}|${f.kdv}|${f.liste}`;
-          const o = gruplar.get(anahtar) || { birim: f.birim, kdv: f.kdv, liste: f.liste, ly: f.ly, tarih: d.t, adet: 0, fatura: 0, gunler: [] };
+        for (const [di, d] of gunler.entries()) {
+          const sv = di === sevkI; const f = fiyat(d.t, sv); const anahtar = `${f.birim}|${f.kdv}|${f.liste}|${sv ? 's' : ''}`;
+          const o = gruplar.get(anahtar) || { birim: f.birim, kdv: f.kdv, liste: f.liste, ly: f.ly, tarih: d.t, adet: 0, fatura: 0, gunler: [], sevk: sv };
           o.adet++; if (!d.kontrol) o.fatura++; if (!d.bilinmeyen) o.gunler.push(d.t); gruplar.set(anahtar, o);
         }
         s.gunGruplari = [...gruplar.values()].sort((a, b) => a.tarih.localeCompare(b.tarih));
