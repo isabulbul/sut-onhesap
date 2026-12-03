@@ -296,6 +296,7 @@
           let birim = 0, ad, liste = 'EK-2/A', kod = br ? br.k : String(g.brans || '-'), ly = null;
           if ((g.muayene || 'EK2A') === 'EK2A' && typeof v === 'number') {
             birim = v; ad = `${br.a} muayenesi`; ly = b.veri.surum.liste_yururluk['2A'];
+            if (!s.sutunlar) s.sutunlar = []; if (!s.sutunlar.includes(kol)) s.sutunlar.push(kol); // fiilen kullanılan EK-2/A sütunu
             not.push(`EK-2/A (${kol} sınıfı, liste yürürlüğü ${tarihTR(ly)})`);
             if (sevk) birim = r2(birim * 0.75); // sevk eden sunucuya bu muayene için EK-2/A tutarının %75'i (2.2.1.B-1(9))
           } else {
