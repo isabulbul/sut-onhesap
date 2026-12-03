@@ -1,0 +1,16 @@
+{
+  "name": "SUT Ön Hesap",
+  "short_name": "SUT Ön Hesap",
+  "description": "Ameliyat ya da muayeneden önce özel hastanenin SUT'a göre isteyebileceği en yüksek tutar.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F5F8",
+  "theme_color": "#1E3A8A",
+  "icons": [
+    { "src": "simge-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "simge-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "simge-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

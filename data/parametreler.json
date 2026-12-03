@@ -1,0 +1,135 @@
+{
+  "aciklama": "SUT metninde yer almayan, tarihe bağlı parametreler. Her kayıt 'f' (başlangıç) ve isteğe bağlı 't' (bitiş) tarihi taşır. 'dogrulandi': false olan kayıtlar kullanıcı onayı bekler.",
+  "ilave_ucret_orani": [
+    {
+      "f": "2012-03-12",
+      "t": "2013-10-21",
+      "oran": 0.9,
+      "kaynak": "Bakanlar Kurulu Kararı 2012/2939 (2009/15627 sayılı Kararda %70 → %90 değişikliği)",
+      "not": "Başlangıç tarihi karar tarihidir; Resmî Gazete/yürürlük tarihi doğrulanmalı. SUT 2013 (01.05.2013) dönemi için %90 geçerli.",
+      "dogrulandi": false
+    },
+    {
+      "f": "2013-10-22",
+      "oran": 2.0,
+      "kaynak": "Bakanlar Kurulu Kararı 2013/5385 (RG 12.10.2013/28793); SGK uygulaması 22.10.2013'ten itibaren",
+      "not": "Sağlık Hizmetleri Fiyatlandırma Komisyonunca belirlenen bedelin en fazla iki katı.",
+      "dogrulandi": false
+    }
+  ],
+  "asgari_ucret_brut": [
+    {
+      "f": "2013-01-01",
+      "t": "2013-06-30",
+      "tutar": 978.6
+    },
+    {
+      "f": "2013-07-01",
+      "t": "2013-12-31",
+      "tutar": 1021.5
+    },
+    {
+      "f": "2014-01-01",
+      "t": "2014-06-30",
+      "tutar": 1071.0
+    },
+    {
+      "f": "2014-07-01",
+      "t": "2014-12-31",
+      "tutar": 1134.0
+    },
+    {
+      "f": "2015-01-01",
+      "t": "2015-06-30",
+      "tutar": 1201.5
+    },
+    {
+      "f": "2015-07-01",
+      "t": "2015-12-31",
+      "tutar": 1273.5
+    },
+    {
+      "f": "2016-01-01",
+      "t": "2016-12-31",
+      "tutar": 1647.0
+    },
+    {
+      "f": "2017-01-01",
+      "t": "2017-12-31",
+      "tutar": 1777.5
+    },
+    {
+      "f": "2018-01-01",
+      "t": "2018-12-31",
+      "tutar": 2029.5
+    },
+    {
+      "f": "2019-01-01",
+      "t": "2019-12-31",
+      "tutar": 2558.4
+    },
+    {
+      "f": "2020-01-01",
+      "t": "2020-12-31",
+      "tutar": 2943.0
+    },
+    {
+      "f": "2021-01-01",
+      "t": "2021-12-31",
+      "tutar": 3577.5
+    },
+    {
+      "f": "2022-01-01",
+      "t": "2022-06-30",
+      "tutar": 5004.0
+    },
+    {
+      "f": "2022-07-01",
+      "t": "2022-12-31",
+      "tutar": 6471.0
+    },
+    {
+      "f": "2023-01-01",
+      "t": "2023-06-30",
+      "tutar": 10008.0
+    },
+    {
+      "f": "2023-07-01",
+      "t": "2023-12-31",
+      "tutar": 13414.5
+    },
+    {
+      "f": "2024-01-01",
+      "t": "2024-12-31",
+      "tutar": 20002.5
+    },
+    {
+      "f": "2025-01-01",
+      "t": "2025-12-31",
+      "tutar": 26005.5
+    },
+    {
+      "f": "2026-01-01",
+      "t": "2026-12-31",
+      "tutar": 33030.0
+    }
+  ],
+  "asgari_ucret_kaynak": "ÇSGB yıllar itibarıyla brüt asgari ücret tablosu; basın derlemeleriyle karşılaştırıldı",
+  "asgari_ucret_dogrulandi": false,
+  "kdv_saglik_hizmeti": [
+    {
+      "f": "2008-01-01",
+      "t": "2023-07-09",
+      "oran": 8,
+      "kaynak": "2007/13033 sayılı BKK eki (II) sayılı liste – %8 indirimli oran",
+      "dogrulandi": false
+    },
+    {
+      "f": "2023-07-10",
+      "oran": 10,
+      "kaynak": "7346 sayılı Cumhurbaşkanı Kararı (RG 07.07.2023/32241), yürürlük 10.07.2023: %8 → %10",
+      "dogrulandi": false
+    }
+  ],
+  "kdv_not": "Sağlık hizmetlerine uygulanan indirimli KDV oranı. Estetik vb. farklı orana tabi hizmetlerde vaka ekranından elle oran girilebilir."
+}
