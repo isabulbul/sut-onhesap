@@ -801,12 +801,12 @@ function ohCiz(rA, rY, vA, vY) {
   const b = [];
   const muafSat = sat.filter((s) => s.engel && s.engel.some((e) => /^1\.9\.3/.test(e.no)) && s.tur !== 'OTELCILIK');
   const kisiMuaf = sat.find((s) => (s.engel || []).some((e) => /^1\.9\.2/.test(e.no)));
-  let kutu = '';
+  let kutu = '', kisiMetin = '';
   if (disDisi.length) kutu = `<div class="oh-muaf"><b>Özel hastane ve özel diş kliniklerinde yapılan diş tedavilerini SGK ödemez.</b> SUT 2.4.1.B-1 uyarınca bu tedavilerde SUT'taki fark sınırı da geçerli değildir; ücret hastanenin kendi fiyatıdır, işlemden önce yazılı fiyat isteyin. Aynı tedavi kamu ağız ve diş sağlığı merkezinde (ADSM), devlet hastanesinin diş polikliniğinde ya da devlet üniversitesi diş hekimliği fakültesinde SGK kapsamındadır; orada yalnız muayene katılım payı ödenir. %40 ve üzeri engelliyseniz ya da özel gereksinimli bir çocuk için, sağlık raporuyla özel sağlık kuruluşunda da SGK öder.${disDisi.some((s) => s.ortodonti) ? ' Ortodontik tedavi (tel) 18 yaşından önce başlamışsa ve sağlık kurulu raporu varsa özel kuruluşta da SGK tarafından karşılanır (SUT 2.4.1(4)).' : ''}</div>`;
   else if (S.ilave === 'YOK') kutu = `<div class="oh-muaf"><b>Kamu hastanesinde fark ödenmez.</b> ${esc(S.ad)} SGK ile sözleşmeli kamu hastanesi olduğundan ilave ücret alamaz; yalnız muayene katılım payı ödenir.</div>`;
   else if (kisiMuaf) {
     const e = kisiMuaf.engel.find((x) => /^1\.9\.2/.test(x.no));
-    kutu = `<div class="oh-muaf"><b>Sizden hiçbir ilave ücret (fark) alınamaz.</b> ${esc(secMetinOh('ohKisi'))} kapsamındaki kişilerden, oda farkı dahil hiçbir ilave ücret alınamaz (SUT ${esc(e.no)}).${katT ? '' : ' Muayene katılım payı da alınmaz (SUT 1.8.5).'} Sizden fark istenirse ödemeden önce SGK'ya (ALO 170) danışın; ödediyseniz iadesi için tüketici hakem heyetine başvurabilirsiniz.</div>`;
+    kisiMetin = `Sizden hiçbir ilave ücret (fark) alınamaz: ${secMetinOh('ohKisi')} kapsamındaki kişilerden oda farkı dahil fark alınamaz (SUT ${e.no}).${katT ? '' : ' Muayene katılım payı da alınmaz (SUT 1.8.5).'} Sizden fark istenirse ödemeden önce SGK'ya (ALO 170) danışın; ödediyseniz iadesi için tüketici hakem heyetine başvurabilirsiniz.`;
   }
   else if (muafSat.length) {
     const nedenler = [...new Set(muafSat.flatMap((s) => muafAd(s.etiketler && s.etiketler.length ? s.etiketler : s.girdi.etiketler || [])))];
@@ -836,6 +836,7 @@ function ohCiz(rA, rY, vA, vY) {
   if (farkNotu) b.push('Acil durumlarda, acil hal sürdüğü sürece fark alınamaz.');
   b.push('SGK kapsamında olmayan hizmetler (estetik amaçlı işlemler, kurumun ödemediği özel tercihler gibi) bu hesaba girmez; fiyatlarını hastaneden yazılı olarak isteyin.');
   asamalar.flatMap((a) => a.r.uyarilar).filter((u, i, l) => l.indexOf(u) === i && /yüklü sürümlerde yok|bulunamadı/i.test(u)).forEach((u) => b.unshift(u));
+  if (kisiMetin) b.unshift(kisiMetin);
   $('ohBilgi').innerHTML = `<div class="oh-bilgi">${kutu}<h2>Bilmeniz gerekenler</h2><ul>${b.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="oh-not">Bu hesap bilgi amaçlıdır; hastanenin size bildireceği tutar ve SGK'nın güncel uygulaması esastır.</p></div>`;
   const secMetin = (id) => { const el = $(id); return el && el.selectedOptions && el.selectedOptions[0] ? el.selectedOptions[0].textContent.trim() : ''; };
   const kutuMetin = (() => { const x = document.createElement('div'); x.innerHTML = kutu; return x.textContent.trim(); })();
