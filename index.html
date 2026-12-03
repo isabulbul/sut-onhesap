@@ -254,6 +254,15 @@ button.kucuk{min-height:36px;padding:0 12px;font-size:13.5px}
 
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--cizgi);vertical-align:top}
 th{font-weight:600;font-size:12.5px;color:var(--yazi-2)}td.n,th.n{text-align:right;white-space:nowrap;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+.sayac{display:flex;align-items:stretch;margin-top:5px}
+.sayac input[type=number]{margin:0;border-radius:0;text-align:center;min-width:0;flex:1 1 auto;position:relative;z-index:0}
+.sayac input[type=number]:focus{z-index:1}
+.sayac button.sayac-d{flex:0 0 40px;min-height:0;height:auto;padding:0;border-radius:0;border:1px solid var(--cizgi-guclu);background:var(--yuzey-2);color:var(--birincil);font:500 20px/1 var(--sans);box-shadow:none;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.sayac button.sayac-d:first-child{border-radius:var(--r-m) 0 0 var(--r-m);margin-right:-1px}
+.sayac button.sayac-d:last-child{border-radius:0 var(--r-m) var(--r-m) 0;margin-left:-1px}
+.sayac button.sayac-d:hover:not(:disabled){background:var(--birincil-acik);border-color:color-mix(in srgb,var(--birincil) 45%,var(--cizgi-guclu));position:relative;z-index:1}
+.sayac button.sayac-d:active:not(:disabled){transform:none;background:color-mix(in srgb,var(--birincil) 18%,var(--yuzey))}
+.sayac button.sayac-d:disabled{opacity:1;color:color-mix(in srgb,var(--yazi-2) 45%,transparent);cursor:default}.oh-adet{width:128px;margin:0}.oh-adet .sayac{margin-top:2px}
 .birlikte-kutu{display:flex;gap:10px;margin:12px 0 4px;padding:12px 14px;border-radius:var(--r-m);background:var(--vurgu-acik);border:1px solid color-mix(in srgb,var(--vurgu) 45%,transparent);border-left:4px solid var(--vurgu);color:var(--yazi)}
 .birlikte-kutu[hidden]{display:none}
 .birlikte-kutu svg{width:20px;height:20px;flex:none;margin-top:1px;fill:none;stroke:var(--vurgu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -523,7 +532,35 @@ addEventListener('resize', () => TAKVIM.alan && takvimYerlestir());
 addEventListener('scroll', () => { if (!TAKVIM.alan) return; if (!document.contains(TAKVIM.alan)) return takvimKapat(false); takvimYerlestir(); }, true);
 document.addEventListener('cancel', (e) => { if (TAKVIM.alan && e.target.contains(TAKVIM.alan)) { e.preventDefault(); takvimKapat(true); } }, true);
 document.querySelectorAll('input[type=date]').forEach(tarihAlani);
-new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches('input[type=date]')) tarihAlani(n); n.querySelectorAll && n.querySelectorAll('input[type=date]').forEach(tarihAlani); } }).observe(document.body, { childList: true, subtree: true });
+function sayacAlani(i) {
+  if (i.dataset.sayacHazir || i.dataset.sayac === 'yok' || i.closest('.sayac')) return;
+  const st = i.getAttribute('step'); if (st && st !== '1') return;
+  i.dataset.sayacHazir = '1'; i.inputMode = 'numeric';
+  const k = document.createElement('div'); k.className = 'sayac';
+  const dugme = (y, ad, isaret) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sayac-d'; b.tabIndex = -1; b.setAttribute('aria-label', ad); b.textContent = isaret; b.dataset.y = y; return b; };
+  const eksi = dugme(-1, 'Azalt', '−'), arti = dugme(1, 'Artır', '+');
+  i.parentNode.insertBefore(k, i); k.append(eksi, i, arti);
+  const sinir = () => ({ min: i.min !== '' ? +i.min : -Infinity, max: i.max !== '' ? +i.max : Infinity });
+  const durum = () => { const { min, max } = sinir(); const v = i.value === '' ? null : +i.value; eksi.disabled = v == null || v <= min; arti.disabled = v != null && v >= max; };
+  const adim = (y) => {
+    const { min, max } = sinir();
+    let v = i.value === '' ? (y > 0 ? Math.max(min, 1) : null) : Math.min(max, Math.max(min, Math.round(+i.value) + y));
+    if (v == null || String(v) === i.value) return false;
+    i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); durum(); return true;
+  };
+  let bek = 0, tek = 0;
+  const dur = () => { clearTimeout(bek); clearInterval(tek); };
+  k.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('.sayac-d'); if (!b || b.disabled || e.button !== 0) return;
+    e.preventDefault(); const y = +b.dataset.y; adim(y);
+    bek = setTimeout(() => { tek = setInterval(() => { if (!i.isConnected || !adim(y)) dur(); }, 90); }, 420); // basılı tutunca hızlı sayar
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => k.addEventListener(t, dur));
+  k.addEventListener('click', (e) => { if (e.detail === 0 && e.target.closest('.sayac-d')) adim(+e.target.closest('.sayac-d').dataset.y); }); // klavye ya da ekran okuyucuyla tetiklenirse
+  i.addEventListener('input', durum); durum();
+}
+document.querySelectorAll('input[type=number]').forEach(sayacAlani);
+new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches('input[type=date]')) tarihAlani(n); n.querySelectorAll && n.querySelectorAll('input[type=date]').forEach(tarihAlani); if (n.matches('input[type=number]')) sayacAlani(n); n.querySelectorAll && n.querySelectorAll('input[type=number]').forEach(sayacAlani); } }).observe(document.body, { childList: true, subtree: true });
 
 const balon = document.createElement('div'); balon.className = 'ipucu-balon'; balon.id = 'ipucuBalon'; balon.setAttribute('role', 'tooltip'); balon.hidden = true;
 document.body.appendChild(balon);
@@ -557,7 +594,7 @@ function ipuclari(kok) {
       [...lab.childNodes].filter((n) => !(n.nodeType === 1 && n.matches('input'))).forEach((n) => sp.appendChild(n));
       sp.appendChild(b); lab.appendChild(sp);
     } else if (!alan) lab.appendChild(b);
-    else { const yer = alan.closest('.tarih-kutu') || alan; yer.parentNode.insertBefore(b, yer); }
+    else { const yer = alan.closest('.tarih-kutu') || alan.closest('.sayac') || alan; yer.parentNode.insertBefore(b, yer); }
     const once = b.previousSibling; let m;
     if (once && once.nodeType === 3 && (m = /(\S+)\s*$/.exec(once.data))) { const son = once.splitText(m.index); const nw = document.createElement('span'); nw.className = 'nw'; b.parentNode.insertBefore(nw, b); nw.append(son, b); }
     b.addEventListener('mouseenter', () => { if (!balonSabit) balonGoster(b); });
@@ -755,7 +792,7 @@ function ohCiz(rA, rY, vA, vY) {
       if (k.asama !== asama) return '';
       const s = satirBul(k, i); const ad = s ? s.ad : (k.kod || '');
       const kontrol = k.tur === 'MUAYENE' ? `<label class="chk oh-kontrol" data-ipucu="Tahlil ve tetkik sonuçlarını göstermek için 10 gün içinde aynı bölüme yeniden muayene olacaksanız işaretleyin. Bu kontrol muayenesidir; hastane fark isteyemez (SUT 2.2.1.B-1(2))."><input type="checkbox" data-kontrol ${k.kontrol ? 'checked' : ''}>Sonuçlar için 10 gün içinde tekrar muayene olacağım</label>` : '';
-      return `<div class="line" data-i="${i}"><div class="hd"><div class="hd-sol"><span class="tip">${k.tur === 'MUAYENE' ? 'Muayene' : asama === 'A' ? 'Tetkik' : 'İşlem'}</span><strong>${esc(s && s.kod && k.tur !== 'MUAYENE' ? s.kod : '')}</strong> ${esc(ad)}${kontrol}</div><div class="row" style="flex:none"><label style="width:84px;margin:0">${k.tur === 'MUAYENE' ? 'Sayı' : 'Adet'}<input type="number" min="1" value="${esc(k.adet || 1)}" style="margin-top:2px"></label><button type="button" class="x sil" data-ik="sil" data-sil aria-label="Kaldır">Kaldır</button></div></div></div>`;
+      return `<div class="line" data-i="${i}"><div class="hd"><div class="hd-sol"><span class="tip">${k.tur === 'MUAYENE' ? 'Muayene' : asama === 'A' ? 'Tetkik' : 'İşlem'}</span><strong>${esc(s && s.kod && k.tur !== 'MUAYENE' ? s.kod : '')}</strong> ${esc(ad)}${kontrol}</div><div class="row" style="flex:none"><label class="oh-adet">${k.tur === 'MUAYENE' ? 'Sayı' : 'Adet'}<input type="number" min="1" value="${esc(k.adet || 1)}"></label><button type="button" class="x sil" data-ik="sil" data-sil aria-label="Kaldır">Kaldır</button></div></div></div>`;
     }).join('') || bos;
   }
   ipuclari($('ohKalemlerA'));
