@@ -344,7 +344,7 @@
         const e = b.veri ? bul(indeksle(b.veri).b, kod, t) : null;
         const birim = e ? trunc2(e.p * b.katsayi) : 0;
         const gun = Math.max(0, +g.gun || +g.adet || 0);
-        Object.assign(s, { kod, ad: g.oda === 'TEK' ? 'Tek yataklı oda' : g.oda === 'IKI' ? 'İki yataklı oda' : 'Günübirlik tedavi otelcilik', adet: gun, birim, bedel: r2(birim * gun), carpanOtel: g.oda === 'IKI' ? 1.5 : 3, liste: 'EK-2/B', yatakAd: e ? e.a : kod });
+        Object.assign(s, { kod, ad: g.oda === 'TEK' ? 'Tek yataklı oda' : g.oda === 'IKI' ? 'İki yataklı oda' : 'Günübirlik tedavide standart üstü otelcilik', adet: gun, birim, bedel: r2(birim * gun), carpanOtel: g.oda === 'IKI' ? 1.5 : 3, liste: 'EK-2/B', yatakAd: e ? e.a : kod });
         s.matrah = s.bedel; satirlar.push(s); return;
       }
       if (s.tur === 'SGK_DISI' || s.tur === 'UCRETSIZ') {
@@ -558,12 +558,14 @@
       if (s.tur === 'OTELCILIK') {
         if (s.girdi.dayanak === 'DOGRULANAMADI') s.engel.push(madde(UCRETSIZ_NEDEN.DOGRULANAMADI.madde, UCRETSIZ_NEDEN.DOGRULANAMADI.metin));
         if (satirlar.some((x) => x.istisnai)) s.engel.push(madde('1.9.4', 'EK-1/C istisnai sağlık hizmetlerinde otelcilik hizmetleri için ayrıca ilave ücret uygulanmaz.'));
-        if (s.girdi.oda === 'IKI' && s.girdi.banyo === false) s.engel.push(madde('1.9.4', 'İki yataklı odada asgari banyo, TV ve telefon bulunmadığından otelcilik ilave ücreti alınamaz.'));
+        if (['IKI', 'TEK'].includes(s.girdi.oda) && s.girdi.banyo === false) s.engel.push(madde('1.9.4', `${s.girdi.oda === 'TEK' ? 'Tek' : 'İki'} yataklı odada asgari banyo, TV ve telefon bulunmadığından otelcilik ilave ücreti alınamaz; bu şart iki ve tek yataklı odaların ikisi için de aranır.`));
+        if (s.girdi.dayanak === 'TALEPSIZ') s.engel.push(madde('5510 s. K. m. 73(2), SUT 1.9.4', 'Standart üstü oda hastanın talebi üzerine değil sağlık hizmeti sunucusunun tercihiyle verildiğinden otelcilik ilave ücreti alınamaz. Kanun, otelcilik ilave ücretini Kurumca belirlenmiş standartların üstündeki talepleri karşılayan hizmetlerle sınırlar.'));
         if (s.basvuru === 'ACIL' && (vaka.acilDurum || 'ACIL_HAL') === 'ACIL_HAL') s.engel.push(madde('1.9.3(1)-a', 'Acil hal sürecinde sunulan hizmetler için ilave ücret alınamaz.'));
         s.engel.unshift(...vakaEngel);
         if (s.engel.length) return;
         s.carpan = s.carpanOtel;
         s.gerekceler.push(madde('1.9.4', `${s.yatakAd} bedelinin (${tl(s.birim)}) en fazla ${kat(s.carpan)} katı × ${s.adet} gün.`));
+        s.gerekceler.push(madde('5510 s. K. m. 73(2)', `Otelcilik ilave ücreti, Kurumca belirlenmiş standartların üstündeki hasta talebini karşılayan hizmet için ve hastanın önceden yazılı onayıyla (SUT 1.9.1(5)) alınabilir.${['YOK', 'OGRETIM_UYESI'].includes(sunucu.ilave) ? ' Kamu idaresi sağlık hizmeti sunucuları da otelcilik hizmeti için ilave ücret alabilir (diğer hizmetlerde alamaz).' : ''}`));
         s.ilaveMax = r2(s.bedel * s.carpan); s.ilaveMaxKdv = r2(s.kdvliBedel * s.carpan);
         return;
       }
