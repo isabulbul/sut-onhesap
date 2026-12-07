@@ -498,6 +498,19 @@
             : `Aynı başvuruda yer alan ${ana} işlemine ilişkin sunulan sağlık hizmeti kabul edilmiştir. 1.9.3(1) fıkrasının sonundaki "ile bu işlemlere ilişkin sunulan sağlık hizmetlerinden" ibaresi 09.04.2020 değişikliğinden bu yana bentlerin tamamını kapsamaktadır; işlemle tıbbi bağı bulunmadığı belgelenmeyen hizmetler ilişkili sayılmıştır.`));
         });
       }
+      const ayaktan = muafVar.filter((m) => m.s.basvuru === 'AYAKTAN' && m.s.tarih && !m.s.girdi.tarihTahmini);
+      if (ayaktan.length) {
+        const gunler = new Map();
+        ayaktan.forEach((m) => { const L = gunler.get(m.s.tarih) || []; L.push(`${m.s.kod} (${ETIKET[m.x].ad})`); gunler.set(m.s.tarih, L); });
+        satirlar.forEach((s) => {
+          if (s.engel.length || !['ISLEM', 'MUAYENE'].includes(s.tur) || s.basvuru !== 'AYAKTAN') return;
+          const gunS = s.tur === 'MUAYENE' ? (s.gunler && s.gunler.length ? s.gunler : (s.girdi.tarihTahmini ? [] : [s.tarih])) : [s.tarih];
+          if (!gunS.length || (s.tur === 'MUAYENE' && (s.bilinmeyenGun || 0) > 0) || !gunS.every((t) => gunler.has(t))) return;
+          if (s.girdi.iliskisiz) { s.gerekceler.push(madde('1.9.3(1)', 'Muaf işlemle ilişkisiz olarak işaretlendi.')); return; }
+          const ana = [...new Set(gunS.flatMap((t) => gunler.get(t)))].join(', ');
+          s.engel.push(madde('1.9.3(1)', `Aynı gün (${gunS.map(tarihTR).join(', ')}) ayaktan başvuruda yapılan ${ana} işlemine ilişkin sunulan sağlık hizmeti kabul edilmiştir. 1.9.3(1) fıkrasının sonundaki "ile bu işlemlere ilişkin sunulan sağlık hizmetlerinden" ibaresi ayaktan ve yatarak tedavi ayrımı yapmamaktadır; ayaktan tedavide başvuru aynı gün yapılan başvuru olduğundan yalnız o gün sunulan hizmetler ilişkili sayılmıştır.`));
+        });
+      }
     }
 
     satirlar.forEach((s) => {
