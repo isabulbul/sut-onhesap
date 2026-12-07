@@ -965,7 +965,7 @@ function ohKalemFormu(k, i) {
 }
 function ohEklendi(i) {
   ohListeCiz(); ohKaydet(); ohHesapla();
-  setTimeout(() => { const l = document.querySelector(`.oh-kalem[data-i="${i}"]`); if (!l) return; l.classList.add('oh-yeni'); l.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const t = l.querySelector('input[data-f="tarih"]'); if (t) { t.focus(); t.select && t.select(); } }, 60); // tarih alanı Türkçe biçime çevrildikten sonra
+  setTimeout(() => { const l = document.querySelector(`.oh-kalem[data-i="${i}"]`); if (!l) return; l.classList.add('oh-yeni'); l.addEventListener('focusout', () => l.classList.remove('oh-yeni'), { once: true }); setTimeout(() => l.classList.remove('oh-yeni'), 2500); l.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const t = l.querySelector('input[data-f="tarih"]'); if (t) { t.focus(); t.select && t.select(); } }, 60); // tarih alanı Türkçe biçime çevrildikten sonra
 }
 function ohListeCiz() {
   for (const [asama, id] of [['A', 'ohKalemlerA'], ['Y', 'ohKalemler']]) $(id).innerHTML = OH.kalemler.map((k, i) => (k.asama === asama ? ohKalemFormu(k, i) : '')).join('');
