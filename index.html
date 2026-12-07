@@ -456,11 +456,12 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
 .fw table th{color:var(--fw-muted)}
 
 .ray{display:flex;align-items:center;gap:8px;min-width:max-content;padding:6px;border-radius:999px;width:max-content;flex:none;background:var(--fw-glass);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);box-shadow:inset 0 0 0 1px var(--fw-rim-low),inset 1px 1.5px 1px -1px var(--fw-rim),0 10px 26px -16px var(--fw-drop)}
-.fw .ray button.ray-tema,.fw .ray button.ray-tema:hover{width:38px;height:38px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--fw-well);color:var(--fw-fg);box-shadow:inset 0 1px 0 var(--fw-rim-soft),inset 0 0 0 1px var(--fw-rim-low);transform:none}
+.fw .ray button.ray-tema,.fw .ray button.ray-tema:hover{width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--fw-well);color:var(--fw-fg);box-shadow:inset 0 1px 0 var(--fw-rim-soft),inset 0 0 0 1px var(--fw-rim-low);transform:none}
 .fw .ray button.ray-tema:hover{background:var(--fw-well-h)}
-.ray-tema svg{width:20px;height:20px}
+.ray-tema svg{width:24px;height:24px;flex:none}
+@media(max-width:900px){.fw .ray button.ray-tema,.fw .ray button.ray-tema:hover{width:38px;height:38px}.ray-tema svg{width:22px;height:22px}}
 .ray-ayrac{width:1px;height:22px;background:var(--fw-rim-low);flex:none}
-.fw .ray button.zemin,.fw .ray button.zemin:hover{width:30px;height:30px;min-height:0;padding:0;border:0;border-radius:50%;transform:none;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .45),0 2px 6px rgb(0 0 0 / .18)}
+.fw .ray button.zemin,.fw .ray button.zemin:hover{width:34px;height:34px;min-height:0;padding:0;border:0;border-radius:50%;transform:none;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .45),0 2px 6px rgb(0 0 0 / .18)}
 .fw .ray button.zemin[aria-pressed=true]{box-shadow:inset 0 0 0 1px rgb(255 255 255 / .5),0 0 0 2.5px var(--fw-strong),0 0 0 4.5px var(--fw-fg)}
 .fw .ray button.zemin-tas{background:linear-gradient(160deg,light-dark(#e7e3dc,#5a514a),light-dark(#a8a299,#1f1a16))}
 .fw .ray button.zemin-kahve{background:radial-gradient(70% 70% at 30% 20%,light-dark(#fbf1e4,rgb(214 156 96 / .8)),transparent 70%),linear-gradient(160deg,light-dark(#d8bfa2,#4a2f20),light-dark(#a87d58,#160d09))}
@@ -468,7 +469,7 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
 .fw .yan .ray{margin-top:auto;align-self:center}
 .sayfa-bas .ray{margin-left:auto}.sayfa-bas .ray+.sayfa-d{margin-left:0}
 @media(max-width:560px){.sayfa-bas>div:not(.ray){flex:1 1 calc(100% - 60px)}.sayfa-bas .ray{margin-left:0}.sayfa-bas .ray+.sayfa-d{width:auto;flex:1 1 auto}}
-@media(max-width:900px){.fw .yan .ray{margin-top:0}}
+@media(max-width:900px){.fw .yan .ray{margin-top:0}.fw .ray button.zemin,.fw .ray button.zemin:hover{width:30px;height:30px}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 
 @media(max-width:1100px){
@@ -749,7 +750,7 @@ function gorunumDegistir(f) {
 }
 function rayKur() {
   const ray = document.createElement('div'); ray.className = 'ray'; ray.setAttribute('role', 'group'); ray.setAttribute('aria-label', 'Görünüm');
-  ray.innerHTML = `<button type="button" class="ray-tema"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></button><span class="ray-ayrac" aria-hidden="true"></span>`
+  ray.innerHTML = `<button type="button" class="ray-tema"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.5,2C5.71,3.15 4.5,5.18 4.5,7.5C4.5,9.82 5.71,11.85 7.53,13C4.46,13 2,10.54 2,7.5A5.5,5.5 0 0,1 7.5,2M19.07,3.5L20.5,4.93L4.93,20.5L3.5,19.07L19.07,3.5M12.89,5.93L11.41,5L9.97,6L10.39,4.3L9,3.24L10.75,3.12L11.33,1.47L12,3.1L13.73,3.13L12.38,4.26L12.89,5.93M9.59,9.54L8.43,8.81L7.31,9.59L7.65,8.27L6.56,7.44L7.92,7.35L8.37,6.06L8.88,7.33L10.24,7.36L9.19,8.23L9.59,9.54M19,13.5A5.5,5.5 0 0,1 13.5,19C12.28,19 11.15,18.6 10.24,17.93L17.93,10.24C18.6,11.15 19,12.28 19,13.5M14.6,20.08L17.37,18.93L17.13,22.28L14.6,20.08M18.93,17.38L20.08,14.61L22.28,17.15L18.93,17.38M20.08,12.42L18.94,9.64L22.28,9.88L20.08,12.42M9.63,18.93L12.4,20.08L9.87,22.27L9.63,18.93Z"/></svg></button><span class="ray-ayrac" aria-hidden="true"></span>`
     + ZEMINLER.map(([id, ad, sinif]) => `<button type="button" class="zemin ${sinif}" data-z="${id}" title="Zemin: ${ad}" aria-label="Zemin: ${ad}"></button>`).join('');
   ray.querySelector('.ray-tema').addEventListener('click', () => gorunumDegistir((g) => { g.tema = g.tema === 'dark' ? 'light' : koyuMu(g) ? 'light' : 'dark'; }));
   ray.querySelectorAll('.zemin').forEach((b) => b.addEventListener('click', () => gorunumDegistir((g) => { g.zemin = b.dataset.z; })));
