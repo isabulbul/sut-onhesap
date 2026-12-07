@@ -950,11 +950,15 @@ async function ohAra(asama) {
   const t = $(asama === 'A' ? 'ohTarihA' : 'ohTarih').value || bugun(); const v = await aramaSurumu(t);
   const kodlar = kodListesi(q); if (kodlar) return ohTopluGoster(asama, kodlar, girdi, box, v);
   const ham = M.araGenis(v, q, t, 60); const tek = new Map();
-  for (const x of ham) { const k = x.k.replace(/^P(?=\d{6}$)/, ''); const o = tek.get(k); if (!o) tek.set(k, { ...x, kod: k, ikisi: false }); else { o.ikisi = true; if (x.liste === '2C' && o.liste !== '2C') tek.set(k, { ...x, kod: k, ikisi: true }); } }
+  for (const x of ham) { const k = x.k.replace(/^P(?=\d{6}$)/, ''); const o = tek.get(k); if (!o) tek.set(k, { ...x, kod: k, ikisi: false, kodlar: { [x.liste]: x.k }, puanlar: { [x.liste]: x.p } }); else { o.ikisi = true; o.kodlar[x.liste] = x.k; o.puanlar[x.liste] = x.p; if (x.liste === '2C' && o.liste !== '2C') tek.set(k, { ...o, ...x, kod: k, ikisi: true, kodlar: o.kodlar, puanlar: o.puanlar }); } }
   const r = [...tek.values()].filter((x) => asama !== 'A' || x.liste !== '2C' || x.ikisi).slice(0, 30);
-  const a2 = asama === 'A' ? new Set((v.ek2a2 || []).map((e) => String(e.k))) : null;
+  const a2 = new Set((v.ek2a2 || []).map((e) => String(e.k)));
   box.hidden = false;
-  box.innerHTML = r.length ? r.map((x, i) => { const m = muafAd(x.etiket); const bilgi = asama === 'A' ? (a2.has(x.kod) || a2.has(x.k) ? 'Muayene ücretine ek faturalanır (EK-2/A-2)' : 'Muayene ücretine dahil') : x.liste === '2C' ? 'Ameliyat paketi (EK-2/C)' : x.liste === '2Ç' ? 'Diş tedavisi (EK-2/Ç)' : 'Hizmet başı (EK-2/B)'; return `<button type="button" data-i="${i}"><span class="ust"><b>${esc(x.kod)}</b> ${esc(x.a)}</span><small>${esc(bilgi)} · SGK bedeli ${esc(tl(M.trunc2(x.p * v.parametreler.katsayi)))}</small>${m.length ? `<div class="muaf">Fark alınamaz: ${esc(m.join(', '))}</div>` : ''}</button>`; }).join('') : '<p class="muted" style="padding:8px 12px">Sonuç yok. Doktorunuzun yazdığı işlem kodunu ya da işlemin tıbbi adını deneyin.</p>';
+  const ayaktan = asama === 'A' || $('ohBasvuru').value === 'AYAKTAN';
+  box.innerHTML = r.length ? r.map((x, i) => { const m = muafAd(x.etiket); const isA2 = !!a2 && (a2.has(x.kod) || a2.has(x.k)); const P = x.puanlar || { [x.liste]: x.p }, K = x.kodlar || { [x.liste]: x.k };
+    const lst = ayaktan ? (P['2C'] != null && isA2 ? '2C' : P['2B'] != null ? '2B' : x.liste) : (P['2C'] != null ? '2C' : P['2B'] != null ? '2B' : x.liste);
+    const bilgi = asama === 'A' ? (isA2 ? 'Muayene ücretine ek faturalanır (EK-2/A-2)' : 'Muayene ücretine dahil') : lst === '2C' ? 'Ameliyat paketi (EK-2/C)' : lst === '2Ç' ? 'Diş tedavisi (EK-2/Ç)' : 'Hizmet başı (EK-2/B)';
+    return `<button type="button" data-i="${i}"><span class="ust"><b>${esc(K[lst] || x.k)}</b> ${esc(x.a)}</span><small>${esc(bilgi)} · SGK bedeli ${esc(tl(M.trunc2((P[lst] ?? x.p) * v.parametreler.katsayi)))}</small>${m.length ? `<div class="muaf">Fark alınamaz: ${esc(m.join(', '))}</div>` : ''}</button>`; }).join('') : '<p class="muted" style="padding:8px 12px">Sonuç yok. Doktorunuzun yazdığı işlem kodunu ya da işlemin tıbbi adını deneyin.</p>';
   box.querySelectorAll('button[data-i]').forEach((b) => b.addEventListener('click', () => { const x = r[+b.dataset.i]; OH.kalemler.push({ tur: 'ISLEM', kod: x.kod, adet: 1, asama }); girdi.value = ''; box.hidden = true; ohKaydet(); ohHesapla(); }));
 }
 function ohVaka(asama) {
