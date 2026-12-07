@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="simge-180.png">
 <link rel="icon" type="image/png" href="simge-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* hasta modu: yalnız ön hesap (iPhone sürümü <html data-mod="hasta"> ile, ya da adrese ?hasta eklenerek) */if(document.documentElement.dataset.mod==="hasta"||/[?&]hasta\b/.test(location.search))document.documentElement.classList.add("hasta");/* görünüm: tema ve zemin (bkz. gorunumUygula) */try{var g=JSON.parse(localStorage.getItem("sut-gorunum")||"{}");if(g.tema==="light"||g.tema==="dark")document.documentElement.dataset.theme=g.tema;document.documentElement.classList.add("fw","zemin-"+(["tas","kahve","gok"].indexOf(g.zemin)>=0?g.zemin:"tas"))}catch(e){document.documentElement.classList.add("fw","zemin-tas")}</script>
+<script>/* hasta modu: yalnız ön hesap (iPhone sürümü <html data-mod="hasta"> ile, ya da adrese ?hasta eklenerek) */if(document.documentElement.dataset.mod==="hasta"||/[?&]hasta\b/.test(location.search))document.documentElement.classList.add("hasta");/* görünüm: tema ve zemin (bkz. gorunumUygula) */try{var g=JSON.parse(localStorage.getItem("sut-gorunum")||"{}");if(g.tema==="light"||g.tema==="dark")document.documentElement.dataset.theme=g.tema;document.documentElement.classList.add("fw","zemin-"+(["tas","kahve","gok"].indexOf(g.zemin)>=0?g.zemin:"tas"));if(g.yanDar)document.documentElement.classList.add("yan-dar")}catch(e){document.documentElement.classList.add("fw","zemin-tas")}</script>
 <title>SUT Ön Hesap</title>
 <style>
 
@@ -44,7 +44,7 @@ h2{font:650 18px/1.3 var(--sans);margin:28px 0 10px}
 .atla:focus{top:12px}
 
 
-.kabuk{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100dvh}
+.kabuk{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100dvh;transition:grid-template-columns .25s ease}
 .yan{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;gap:18px;padding:18px 12px;background:var(--yuzey);border-right:1px solid var(--cizgi);z-index:20}
 nav{display:flex;flex-direction:column;gap:2px}
 nav a{display:flex;gap:10px;align-items:center;padding:8px 10px;min-height:40px;border-radius:var(--r-m);color:var(--yazi-2);text-decoration:none;font-weight:500;font-size:14.5px;transition:background-color .15s,color .15s}
@@ -75,7 +75,7 @@ nav a[aria-current]{background:var(--birincil-acik);color:var(--birincil);font-w
  .oh-alt-bar small{display:block;color:var(--yazi-2);font-size:12.5px}
  .oh-alt-bar b{display:block;font:650 19px/1.25 var(--sans);font-variant-numeric:tabular-nums;color:var(--birincil)}
 }
-@media(max-width:1100px) and (min-width:901px){.kabuk .oh-alt-bar{left:232px}.hasta .kabuk .oh-alt-bar{left:0}}
+@media(max-width:1100px) and (min-width:901px){.kabuk .oh-alt-bar{left:232px}html.yan-dar .kabuk .oh-alt-bar{left:76px}.hasta .kabuk .oh-alt-bar{left:0}}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,370px);gap:28px;align-items:start}
 @media(max-width:1100px){.grid{grid-template-columns:minmax(0,1fr);gap:24px}.sticky{position:static!important}}
 .sticky{position:sticky;top:20px}
@@ -471,6 +471,17 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
 @media(max-width:560px){.sayfa-bas>div:not(.ray){flex:1 1 calc(100% - 60px)}.sayfa-bas .ray{margin-left:0}.sayfa-bas .ray+.sayfa-d{width:auto;flex:1 1 auto}}
 @media(max-width:900px){.fw .yan .ray{margin-top:0}.fw .ray button.zemin,.fw .ray button.zemin:hover{width:30px;height:30px}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
+@media(min-width:901px){
+ html.yan-dar .kabuk{grid-template-columns:76px minmax(0,1fr)}
+ html.yan-dar .yan{padding:18px 10px;align-items:center}
+ html.yan-dar nav{align-items:center}
+ html.yan-dar nav a,html.yan-dar .yan-dugme{width:44px;height:44px;min-height:44px;padding:0;justify-content:center}
+ html.yan-dar nav a span,html.yan-dar .yan-dugme span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ html.yan-dar .yan .ray{flex-direction:column;align-self:center}
+ html.yan-dar .ray-ayrac{width:22px;height:1px}
+ html.yan-dar .kabuk .oh-alt-bar{left:76px}
+}
+@media(prefers-reduced-motion:reduce){.kabuk,.yan-daralt svg{transition:none}}
 
 @media(max-width:1100px){
  .fw .oh-alt-bar:not([hidden]){background:var(--fw-strong);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-top:0;box-shadow:inset 0 1px 0 var(--fw-rim-low),0 -12px 32px -20px var(--fw-drop)}
@@ -759,6 +770,19 @@ function rayKur() {
   else { const bas = document.querySelector('#v-onhesap .sayfa-bas'); bas.insertBefore(ray, bas.querySelector('.sayfa-d')); }
 }
 rayKur(); gorunumUygula();
+function yanUygula() {
+  const dar = !!gorunumOku().yanDar, b = document.getElementById('yanDaralt'); document.documentElement.classList.toggle('yan-dar', dar);
+  if (!b) return;
+  b.setAttribute('aria-expanded', String(!dar)); const ad = dar ? 'Menüyü genişlet' : 'Menüyü daralt'; b.setAttribute('aria-label', ad); b.title = `${ad} (⌃⌘S)`;
+  document.querySelectorAll('#nav a, #dosyalarBtn').forEach((a) => { if (dar) a.title = a.textContent.trim(); else a.removeAttribute('title'); });
+}
+const yanDegistir = () => { const g = gorunumOku(); g.yanDar = !g.yanDar; gorunumYaz(g); yanUygula(); };
+if (document.getElementById('yanDaralt')) {
+  document.getElementById('yanDaralt').addEventListener('click', yanDegistir);
+  addEventListener('keydown', (e) => { if (e.ctrlKey && e.metaKey && e.code === 'KeyS') { e.preventDefault(); yanDegistir(); } });
+  yanUygula();
+}
+
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', gorunumUygula);
 setInterval(gorunumUygula, 10 * 60 * 1000); // gökyüzü saatle değişir
 
