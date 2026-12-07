@@ -214,6 +214,10 @@
       else if (vaka.birlikteKullanim) sunucuEngel = madde('1.9.1(1)-b', 'Sağlık Bakanlığı ile birlikte kullanım protokolü bulunan sağlık hizmeti sunucularında öğretim üyeleri ilave ücret alamaz.');
     }
     const ogretimUyesi = sunucu.ilave === 'OGRETIM_UYESI' && vaka.ogretimUyesiMesaiDisi && !vaka.birlikteKullanim;
+    const ouK = (g) => sunucu.ilave === 'OGRETIM_UYESI' && !vaka.birlikteKullanim && (g && g.ogretimUyesi != null ? !!g.ogretimUyesi : !!vaka.ogretimUyesiMesaiDisi);
+    const sunucuEngelOf = (g) => (sunucu.ilave === 'OGRETIM_UYESI' && g && g.ogretimUyesi != null
+      ? (vaka.birlikteKullanim ? madde('1.9.1(1)-b', 'Sağlık Bakanlığı ile birlikte kullanım protokolü bulunan sağlık hizmeti sunucularında öğretim üyeleri ilave ücret alamaz.') : g.ogretimUyesi ? null : madde('1.9.1(1)-b', 'Devlet üniversitesi hastanelerinde ilave ücret yalnızca öğretim üyesinin mesai saatleri dışında bizzat verdiği hizmetler için alınabilir.'))
+      : sunucuEngel);
     const yasGun = vaka.kisi && !bos(vaka.kisi.yasGun) ? +vaka.kisi.yasGun : null;
     const yas = vaka.kisi && !bos(vaka.kisi.yas) ? +vaka.kisi.yas : (yasGun != null ? yasGun / 365 : null);
     const dogum = vaka.kisi && /^\d{4}-\d{2}-\d{2}$/.test(vaka.kisi.dogumTarihi || '') ? vaka.kisi.dogumTarihi : null;
@@ -487,7 +491,7 @@
       const acilKapsam = s.girdi.acil != null ? !!s.girdi.acil : acilHal;
       if (acilKapsam && duz(s.kod || '') !== '520021') s.engel.push(madde('1.9.3(1)-a, 1.9.1(6)', 'Acil hal nedeniyle sunulan sağlık hizmetleri için ilave ücret alınamaz (yeşil alan muayenesi hariç).'));
       if (s.basvuru === 'ACIL' && vaka.acilDurum === 'SONA_ERDI' && !(vaka.belgeler && vaka.belgeler.ek1d)) s.engel.push(madde('1.9.1(6)', 'Acil halin sona erdiğine ilişkin EK-1/D formu imza karşılığı verilmemiştir.'));
-      const ouAyaktan = ogretimUyesi && s.basvuru === 'AYAKTAN';
+      const ouAyaktan = ouK(s.girdi) && s.basvuru === 'AYAKTAN';
       const et = [...(s.etiketler || [])];
       const gy = gunYasi(s.tarih), yenidogan = gy != null && gy >= 0 && gy <= 28;
       if (yenidogan && !et.includes('YENIDOGAN')) et.push('YENIDOGAN');
@@ -498,8 +502,8 @@
       et.filter((x) => MUAF_ETIKETLER.includes(x)).forEach((x) => {
         if (x === 'KVC' && s.istisnai) return;
         if (ouAyaktan) { s.gerekceler.push(madde('1.9.3(1)', `${ETIKET[x].ad}: öğretim üyesinin 2.1.1 kapsamındaki ayakta tedavi hizmetleri için 1.9.3 istisnası uygulanmadı.`)); return; }
-        if (ogretimUyesi && x === 'KVC') { s.gerekceler.push(madde('1.9.3(1)', 'Kardiyovasküler cerrahi: öğretim üyesi tarafından yapıldığından ilave ücret alınabilir.')); return; }
-        if (ogretimUyesi && x === 'ISITSEL_IMPLANT' && yilYasi(s.tarih) != null && yilYasi(s.tarih) >= 18) { s.gerekceler.push(madde('1.9.3(1)', 'İşitsel implant: 18 yaşını doldurmuş hastaya öğretim üyesi tarafından yapıldığından ilave ücret alınabilir.')); return; }
+        if (ouK(s.girdi) && x === 'KVC') { s.gerekceler.push(madde('1.9.3(1)', 'Kardiyovasküler cerrahi: öğretim üyesi tarafından yapıldığından ilave ücret alınabilir.')); return; }
+        if (ouK(s.girdi) && x === 'ISITSEL_IMPLANT' && yilYasi(s.tarih) != null && yilYasi(s.tarih) >= 18) { s.gerekceler.push(madde('1.9.3(1)', 'İşitsel implant: 18 yaşını doldurmuş hastaya öğretim üyesi tarafından yapıldığından ilave ücret alınabilir.')); return; }
         let metin = dayanakMetni(x, s, yenidogan, dogum ? { gun: gy, dogum } : null);
         const dt = s.tani && s.tani.x === x && s.tani;
         if (dt) metin += ` Tanı: ${dt.kod}${dt.belge ? ' (' + dt.belge + ')' : ''}.`;
@@ -575,10 +579,10 @@
         s.gerekceler.push(madde('1.9.5', `EK-1/C istisnai sağlık hizmeti: ${s.liste} işlem bedelinin en fazla 3 katı.`));
         return;
       }
-      if (sunucuEngel) s.engel.unshift(sunucuEngel);
+      { const se = sunucuEngelOf(s.girdi); if (se) s.engel.unshift(se); }
       s.engel.unshift(...vakaEngel);
       if (s.engel.length) return;
-      if (ogretimUyesi) {
+      if (ouK(s.girdi)) {
         s.carpan = s.tur === 'MUAYENE' ? 2 : 1;
         s.gerekceler.push(madde('1.9.1(1)-b', s.tur === 'MUAYENE' ? 'Öğretim üyesi, mesai dışı poliklinik muayenesi: Kurum bedelinin en fazla 2 katı.' : 'Öğretim üyesi, mesai dışı hizmet: Kurum bedelinin en fazla 1 katı.'));
       } else {
@@ -590,15 +594,15 @@
     });
 
     let tavan = null;
-    if (ogretimUyesi) {
+    if (satirlar.some((s) => ouK(s.girdi) && s.ilaveMax)) {
       const ak = donemBul(parametreler.asgari_ucret_brut, t0);
       if (ak) {
         const limit = r2(ak.tutar * 2);
-        const top = satirlar.filter((s) => !s.istisnai && s.tur !== 'SGK_DISI').reduce((a, s) => a + (s.ilaveMax || 0), 0);
+        const top = satirlar.filter((s) => !s.istisnai && s.tur !== 'SGK_DISI' && ouK(s.girdi)).reduce((a, s) => a + (s.ilaveMax || 0), 0);
         tavan = { limit, toplam: r2(top), asgari: ak.tutar };
         if (top > limit) {
           const k = limit / top;
-          satirlar.forEach((s) => { if (!s.istisnai && s.tur !== 'SGK_DISI' && s.ilaveMax) { s.ilaveMax = r2(s.ilaveMax * k); s.ilaveMaxKdv = r2(s.ilaveMax * (1 + s.kdv)); s.notlar.push(`Bir defada asgari ücretin iki katı (${tl(limit)}) tavanı nedeniyle orantılı indirildi (1.9.1(1)-b)`); } });
+          satirlar.forEach((s) => { if (!s.istisnai && s.tur !== 'SGK_DISI' && ouK(s.girdi) && s.ilaveMax) { s.ilaveMax = r2(s.ilaveMax * k); s.ilaveMaxKdv = r2(s.ilaveMax * (1 + s.kdv)); s.notlar.push(`Bir defada asgari ücretin iki katı (${tl(limit)}) tavanı nedeniyle orantılı indirildi (1.9.1(1)-b)`); } });
         }
       } else uyar('İşlem tarihi için brüt asgari ücret tanımlı değil; öğretim üyesi tavanı uygulanamadı.');
     }
@@ -721,7 +725,8 @@
       else if (vaka.isKazasi) engel = 'İş kazası/meslek hastalığı nedeniyle sağlanan hizmet: katılım payı alınmaz (1.8.5(1))';
       else if (vaka.kronikMuaf) engel = 'EK-1/A kronik hastalık kapsamında muayene: katılım payı alınmaz (1.8.5(7))';
       else if (s.basvuru === 'ACIL' && !yesil) engel = 'Acil serviste verilen hizmetler: muayene katılım payı alınmaz (1.8.5(5))';
-      const sevkOran = !engel && vaka.aileHekimiSevki ? 0.5 : 1;
+      const sevk = s.girdi && s.girdi.aileHekimiSevki != null ? !!s.girdi.aileHekimiSevki : !!vaka.aileHekimiSevki; // kalem düzeyi (ön hesap) önceliklidir
+      const sevkOran = !engel && sevk ? 0.5 : 1;
       if (sevkOran < 1) notlar.push('Aile hekimi sevki: %50 azaltılarak (1.8.1(1))');
       if (!engel && vaka.onGunFarkliSunucu && P.on_gun_artis) notlar.push(`10 gün içinde aynı branşta farklı sunucu: +${P.on_gun_artis} TL (eczanede veya aylıktan tahsil edilir, 1.8.1(6))`);
       const grup = new Map(); gunler.forEach((t) => { const b = r2(tutarOf(t) * sevkOran); const o = grup.get(b) || { b, n: 0, t }; o.n++; grup.set(b, o); });
