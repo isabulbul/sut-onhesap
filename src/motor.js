@@ -226,7 +226,7 @@
       girdiKalemler.unshift({ tur: 'MUAYENE', brans: vaka.brans, muayene: vMuayene, adet: 1, sevk: vaka.sevkEdildi, tahsil: vaka.muayeneTahsil });
     }
     if (vaka.otelcilik && vaka.otelcilik.oda && vaka.otelcilik.oda !== 'YOK' && +vaka.otelcilik.gun > 0) {
-      girdiKalemler.push({ tur: 'OTELCILIK', oda: vaka.otelcilik.oda, gun: vaka.otelcilik.gun, tahsil: vaka.otelcilik.tahsil, banyo: vaka.otelcilik.banyoTvTelefon });
+      girdiKalemler.push({ tur: 'OTELCILIK', oda: vaka.otelcilik.oda, gun: vaka.otelcilik.gun, tahsil: vaka.otelcilik.tahsil, banyo: vaka.otelcilik.banyoTvTelefon, dayanak: vaka.otelcilik.dayanak, tarih: vaka.otelcilik.tarih });
     }
 
     const baglamlar = new Map();
