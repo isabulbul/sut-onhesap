@@ -328,7 +328,7 @@ details p{max-width:72ch}
 #v-onhesap .lines:empty{display:none}
 .oh-kontrol-not{display:block;font-size:13.5px;color:var(--ok);margin:6px 0 0;font-weight:500}
 .oh-kalem .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.oh-kalem .hd-sol{flex:1;min-width:0}
-.line.oh-yeni .oh-k-tarih input{box-shadow:0 0 0 2px var(--odak)}
+
 .oh-odenen-f{margin-top:14px}.oh-odenen{max-width:260px}
 .fs.fs-odenen .fs-ad{font-weight:600}.fs-fazla .fs-tut{color:var(--kirmizi)}
 
@@ -965,7 +965,7 @@ function ohKalemFormu(k, i) {
 }
 function ohEklendi(i) {
   ohListeCiz(); ohKaydet(); ohHesapla();
-  setTimeout(() => { const l = document.querySelector(`.oh-kalem[data-i="${i}"]`); if (!l) return; l.classList.add('oh-yeni'); l.addEventListener('focusout', () => l.classList.remove('oh-yeni'), { once: true }); setTimeout(() => l.classList.remove('oh-yeni'), 2500); l.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const t = l.querySelector('input[data-f="tarih"]'); if (t) { t.focus(); t.select && t.select(); } }, 60); // tarih alanı Türkçe biçime çevrildikten sonra
+  setTimeout(() => { const l = document.querySelector(`.oh-kalem[data-i="${i}"]`); if (!l) return; l.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const t = l.querySelector('input[data-f="tarih"]'); if (t) { t.focus(); t.select && t.select(); } }, 60); // tarih alanı Türkçe biçime çevrildikten sonra
 }
 function ohListeCiz() {
   for (const [asama, id] of [['A', 'ohKalemlerA'], ['Y', 'ohKalemler']]) $(id).innerHTML = OH.kalemler.map((k, i) => (k.asama === asama ? ohKalemFormu(k, i) : '')).join('');
