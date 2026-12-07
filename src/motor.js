@@ -153,6 +153,25 @@
     }
     HAY.set(veri, out); return out;
   }
+  /** Ön hesap aramasında kalemin hangi bölüme ait olduğu: 'TETKIK' (tahlil, görüntüleme, tanı testleri), 'TEDAVI' (ameliyat, girişim, tedavi) ya da 'IKISI'.
+   *  EK-2/C ve EK-2/Ç her zaman tedavidir; EK-2/B'de SUT bölüm başlığına bakılır. */
+  function aramaTuru(x) {
+    if (!x || x.liste !== '2B') return 'TEDAVI';
+    const y = ' ' + (x.bolum || '') + ' ', ust = ((x.bolum || '').match(/^(\d+)/) || [])[1];
+    if (['3', '4', '5', '6'].includes(ust)) return 'TEDAVI';
+    if (['2', '9', '10'].includes(ust)) return 'TETKIK';
+    if (ust === '1') return 'YOK';
+    if (/ 7 (5|6|10|12) | 8 1 /.test(y)) return 'TEDAVI'; // fizik tedavi, hiperbarik, diyaliz, kemoterapi-nakil, radyoterapi
+    if (/kalp pili|tedavi amacli|ablasyon|radyonuklid tedavi|girisimsel radyolojik tedavi|kilavuzlugunda girisimsel/.test(y)) return 'TEDAVI';
+    if (/ 7 (1|3|4|8|9|11) /.test(y)) return 'IKISI'; // deri, solunum, sindirim, göz, işitme, kadın doğum: tanı da tedavi de
+    return 'TETKIK';
+  }
+  /** Bir kodun ön hesaptaki türü (aynı kod birden çok listedeyse tedavi baskındır). */
+  function kodTuru(veri, kod) {
+    const k = String(kod || '').toUpperCase(), d = k.replace(/^P(?=\d{6}$)/, ''); let t = null;
+    for (const h of samanlik(veri)) if (h.e.k === k || h.e.k === d || h.e.k === 'P' + d) { const r = aramaTuru({ liste: h.liste, bolum: h.yol }); if (r === 'TEDAVI') return r; t = t === 'TETKIK' && r === 'IKISI' ? 'IKISI' : t || r; }
+    return t || 'IKISI';
+  }
   /** Ad, kod ya da halk diliyle arama. Her sözcük için ad (2 puan) veya bölüm başlığı (1 puan) eşleşmesi aranır. */
   function araGenis(veri, sorgu, t, limit) {
     const q = sade(sorgu); if (!q) return [];
@@ -756,5 +775,5 @@
   }
 
   
-  return { hesapla, araGenis, kdvOrani, ara, surumKimligi, metinSurumu, gerekliSurumler, indeksle, indeksYap, SUNUCULAR, KISILER, ETIKET, MUAF_ETIKETLER, TANI_KURAL, UCRETSIZ_NEDEN, trunc2, r2, tl, tarihTR, normKod };
+  return { hesapla, araGenis, aramaTuru, kodTuru, kdvOrani, ara, surumKimligi, metinSurumu, gerekliSurumler, indeksle, indeksYap, SUNUCULAR, KISILER, ETIKET, MUAF_ETIKETLER, TANI_KURAL, UCRETSIZ_NEDEN, trunc2, r2, tl, tarihTR, normKod };
 });

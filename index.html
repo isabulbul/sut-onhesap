@@ -525,6 +525,7 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
 .line .hd-sag .sayac{height:44px;box-sizing:border-box;margin-top:4px}
 .line .hd-sag .sayac input[type=number]{height:38px;min-height:38px;margin:0;padding:0 4px}
 .fw .line .hd-sag .sayac button.sayac-d{height:38px;flex-basis:38px}
+.oh-ara-not{margin:0;padding:10px 14px;font-size:13px;color:var(--yazi-2);border-top:1px solid var(--cizgi)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1050,11 +1051,13 @@ async function ohTopluGoster(asama, kodlar, girdi, box, v) {
   const bulunan = [], yok = [];
   for (const k of kodlar) { const x = kodCoz(v, k); if (x) bulunan.push(x); else yok.push(k); }
   const var_ = new Set(OH.kalemler.filter((x) => x.asama === asama && x.tur === 'ISLEM').map((x) => String(x.kod)));
-  const yeni = bulunan.filter((x) => !var_.has(x.kod));
+  const tur = (x) => M.kodTuru(v, x.kod), uygun = (x) => (asama === 'A' ? tur(x) !== 'TEDAVI' : tur(x) !== 'TETKIK');
+  const yanlis = bulunan.filter((x) => !uygun(x));
+  const yeni = bulunan.filter((x) => !var_.has(x.kod) && uygun(x));
   box.hidden = false;
-  box.innerHTML = `<div class="toplu"><div class="toplu-bas"><b>${kodlar.length} kod girildi</b><span>${bulunan.length} kod bulundu${yok.length ? `, ${yok.length} kod SUT'ta yok` : ''}${bulunan.length - yeni.length ? `, ${bulunan.length - yeni.length} kod zaten ekli` : ''}</span></div>
+  box.innerHTML = `<div class="toplu"><div class="toplu-bas"><b>${kodlar.length} kod girildi</b><span>${bulunan.length} kod bulundu${yok.length ? `, ${yok.length} kod SUT'ta yok` : ''}${bulunan.length - yeni.length - yanlis.length ? `, ${bulunan.length - yeni.length - yanlis.length} kod zaten ekli` : ''}${yanlis.length ? `, ${yanlis.length} kod ${asama === 'A' ? 'ameliyat ya da tedavi (2. bölümde ekleyin)' : 'tahlil ya da tetkik (1. bölümde ekleyin)'}` : ''}</span></div>
     <div class="toplu-alt"><button type="button" class="b1" data-ik="tamam" data-toplu-ekle ${yeni.length ? '' : 'disabled'}>${yeni.length ? `${yeni.length} kodu ekle` : 'Eklenecek kod yok'}</button><button type="button" class="x" data-ik="kapat" data-toplu-vazgec>Vazgeç</button></div>
-    <ul>${yok.map((k) => `<li class="yok"><b>${esc(k)}</b> Bu kod ${esc(M.tarihTR(v.surum.tarih))} tarihli SUT listelerinde bulunamadı</li>`).join('')}${bulunan.map((x) => `<li${var_.has(x.kod) ? ' class="ekli"' : ''}><b>${esc(x.kod)}</b> ${esc(x.ad)}<small>${esc(asama === 'A' ? (x.liste !== '2B' ? (x.liste === '2C' ? 'ameliyat paketi' : 'diş tedavisi') : x.a2 ? 'muayene ücretine ek faturalanır (EK-2/A-2)' : 'muayene ücretine dahil') : x.liste === '2C' ? 'ameliyat paketi (EK-2/C)' : x.liste === '2Ç' ? 'diş tedavisi (EK-2/Ç)' : 'hizmet başı (EK-2/B)')}${var_.has(x.kod) ? ' · zaten ekli' : ''}</small></li>`).join('')}</ul>
+    <ul>${yok.map((k) => `<li class="yok"><b>${esc(k)}</b> Bu kod ${esc(M.tarihTR(v.surum.tarih))} tarihli SUT listelerinde bulunamadı</li>`).join('')}${bulunan.map((x) => `<li${var_.has(x.kod) || !uygun(x) ? ' class="ekli"' : ''}><b>${esc(x.kod)}</b> ${esc(x.ad)}<small>${esc(asama === 'A' ? (x.liste !== '2B' ? (x.liste === '2C' ? 'ameliyat paketi' : 'diş tedavisi') : x.a2 ? 'muayene ücretine ek faturalanır (EK-2/A-2)' : 'muayene ücretine dahil') : x.liste === '2C' ? 'ameliyat paketi (EK-2/C)' : x.liste === '2Ç' ? 'diş tedavisi (EK-2/Ç)' : 'hizmet başı (EK-2/B)')}${var_.has(x.kod) ? ' · zaten ekli' : ''}</small></li>`).join('')}</ul>
 </div>`;
   box.querySelector('[data-toplu-ekle]').addEventListener('click', () => { let son = null; yeni.forEach((x) => (son = ohYeniKalem({ tur: 'ISLEM', kod: x.kod, ad: x.ad, asama }))); girdi.value = ''; box.hidden = true; ohEklendi(son); });
   box.querySelector('[data-toplu-vazgec]').addEventListener('click', () => { box.hidden = true; girdi.focus(); });
@@ -1067,7 +1070,8 @@ async function ohAra(asama) {
   const kodlar = kodListesi(q); if (kodlar) return ohTopluGoster(asama, kodlar, girdi, box, v);
   const ham = M.araGenis(v, q, t, 60); const tek = new Map();
   for (const x of ham) { const k = x.k.replace(/^P(?=\d{6}$)/, ''); const o = tek.get(k); if (!o) tek.set(k, { ...x, kod: k, ikisi: false, kodlar: { [x.liste]: x.k }, puanlar: { [x.liste]: x.p } }); else { o.ikisi = true; o.kodlar[x.liste] = x.k; o.puanlar[x.liste] = x.p; if (x.liste === '2C' && o.liste !== '2C') tek.set(k, { ...o, ...x, kod: k, ikisi: true, kodlar: o.kodlar, puanlar: o.puanlar }); } }
-  const r = [...tek.values()].filter((x) => asama !== 'A' || x.liste !== '2C' || x.ikisi).slice(0, 30);
+  const uyar = (x) => { const t = Math.max(...ham.filter((h) => h.k.replace(/^P(?=\d{6}$)/, '') === x.kod).map((h) => ({ TEDAVI: 3, IKISI: 2, TETKIK: 1, YOK: 0 })[M.aramaTuru(h)])); return asama === 'A' ? t <= 2 && t >= 1 : t >= 2; };
+  const tum = [...tek.values()], r = tum.filter(uyar).slice(0, 30), disari = tum.length - tum.filter(uyar).length;
   const a2 = new Set((v.ek2a2 || []).map((e) => String(e.k)));
   box.hidden = false;
   const ayaktan = asama === 'A' || (L[L.length - 1] || {}).basvuru === 'AYAKTAN';
@@ -1075,6 +1079,7 @@ async function ohAra(asama) {
     const lst = ayaktan ? (P['2C'] != null && isA2 ? '2C' : P['2B'] != null ? '2B' : x.liste) : (P['2C'] != null ? '2C' : P['2B'] != null ? '2B' : x.liste);
     const bilgi = asama === 'A' ? (isA2 ? 'Muayene ücretine ek faturalanır (EK-2/A-2)' : 'Muayene ücretine dahil') : lst === '2C' ? 'Ameliyat paketi (EK-2/C)' : lst === '2Ç' ? 'Diş tedavisi (EK-2/Ç)' : 'Hizmet başı (EK-2/B)';
     return `<button type="button" data-i="${i}"><span class="ust"><b>${esc(K[lst] || x.k)}</b> ${esc(x.a)}</span><small>${esc(bilgi)} · SGK bedeli ${esc(tl(M.trunc2((P[lst] ?? x.p) * v.parametreler.katsayi)))}</small>${m.length ? `<div class="muaf">Fark alınamaz: ${esc(m.join(', '))}</div>` : ''}</button>`; }).join('') : '<p class="muted" style="padding:8px 12px">Sonuç yok. Doktorunuzun yazdığı işlem kodunu ya da işlemin tıbbi adını deneyin.</p>';
+  if (disari) box.insertAdjacentHTML('beforeend', `<p class="oh-ara-not">${disari} sonuç ${asama === 'A' ? 'ameliyat ya da tedavi olduğu için burada listelenmedi; onları 2. bölümde, “Ameliyat ya da işlem ekle” alanında arayın' : 'tahlil ya da tetkik olduğu için burada listelenmedi; onları 1. bölümde, “Tahlil ya da tetkik ekle” alanında arayın'}.</p>`);
   box.querySelectorAll('button[data-i]').forEach((b) => b.addEventListener('click', () => { const x = r[+b.dataset.i]; const i = ohYeniKalem({ tur: 'ISLEM', kod: x.kod, ad: x.a, asama }); girdi.value = ''; box.hidden = true; ohEklendi(i); }));
 }
 function ohVaka(asama) {
