@@ -342,6 +342,111 @@ details p{max-width:72ch}
 
 dialog{color:var(--yazi)}
 dialog::backdrop{background:rgb(8 13 25 / .5);backdrop-filter:blur(2px)}
+
+.fw{
+ --fw-fg:light-dark(#12161d,#faf3ec);--fw-muted:light-dark(#434b58,rgb(240 226 212 / .74));
+ --fw-glass:light-dark(rgb(255 255 255 / .5),rgb(40 29 23 / .54));--fw-strong:light-dark(rgb(255 255 255 / .82),rgb(58 43 35 / .9));
+ --fw-well:light-dark(rgb(255 255 255 / .5),rgb(255 238 220 / .09));--fw-well-h:light-dark(rgb(255 255 255 / .74),rgb(255 238 220 / .16));
+ --fw-raised:light-dark(rgb(255 255 255 / .94),rgb(255 236 216 / .2));
+ --fw-rim:light-dark(rgb(255 255 255 / .95),rgb(255 255 255 / .38));--fw-rim-soft:light-dark(rgb(255 255 255 / .6),rgb(255 255 255 / .18));--fw-rim-low:light-dark(rgb(255 255 255 / .55),rgb(255 255 255 / .09));
+ --fw-line:light-dark(rgb(20 26 36 / .09),rgb(255 236 216 / .1));
+ --fw-drop:light-dark(rgb(70 20 10 / .24),rgb(0 0 0 / .55));--fw-contact:light-dark(rgb(60 20 10 / .12),rgb(0 0 0 / .4));
+ --fw-amber:light-dark(#ffb648,#ffbf5e);--fw-amber-fg:#2b1a02;--fw-glow:light-dark(rgb(255 170 60 / .5),rgb(255 176 70 / .4));
+ --fw-track:light-dark(rgb(20 26 36 / .12),rgb(255 236 216 / .16));--fw-acik:light-dark(#2fa84f,#5fd07c);
+ --yazi:var(--fw-fg);--yazi-2:var(--fw-muted);--yuzey:var(--fw-glass);--yuzey-2:var(--fw-well);--alan:var(--fw-well);
+ --cizgi:var(--fw-line);--cizgi-guclu:light-dark(rgb(20 26 36 / .16),rgb(255 236 216 / .18));
+ --birincil:light-dark(#12161d,#faf3ec);--birincil-2:light-dark(#2a2f38,#fff);--birincil-acik:var(--fw-well);--uzeri-birincil:light-dark(#fff,#24170f);
+ --vurgu:light-dark(#8a5d05,#f1c56f);--vurgu-acik:light-dark(rgb(255 182 72 / .2),rgb(255 191 94 / .12));
+ --basari:light-dark(#1f7a3d,#7fd39a);--basari-acik:light-dark(rgb(31 122 61 / .1),rgb(127 211 154 / .1));
+ --tehlike:light-dark(#a3321f,#ffab98);--tehlike-acik:light-dark(rgb(163 50 31 / .08),rgb(255 171 152 / .1));
+ --odak:light-dark(#0a6cdf,#7cb6ff);--golge-1:none;--golge-2:0 14px 30px -14px var(--fw-drop);
+ color:var(--yazi)}
+
+body:has(#v-onhesap.fw:not([hidden]))::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(90% 70% at 30% 0%,light-dark(#f6f3ee,rgb(201 142 84 / .38)) 0%,transparent 62%),radial-gradient(80% 80% at 100% 100%,light-dark(#a8a198,#4a2a1b) 0%,transparent 70%),linear-gradient(162deg,light-dark(#e2ddd5,#2d1e16),light-dark(#bdb6ac,#130c08))}
+body:has(#v-onhesap.fw:not([hidden])){background:light-dark(#cfc9c0,#1a110c)}
+
+.fw fieldset,.fw .fis,.fw .sayfa-bas,.fw .oh-bilgi{background:var(--fw-glass);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:0;border-radius:28px;
+ box-shadow:inset 0 0 0 1px var(--fw-rim-low),inset 1.5px 2px 1px -1px var(--fw-rim),inset -2px -3px 6px -3px light-dark(rgb(40 30 20 / .1),rgb(0 0 0 / .35)),0 3px 8px -2px var(--fw-contact),6px 22px 48px -22px var(--fw-drop)}
+.fw fieldset{padding:20px 22px 22px;margin-bottom:18px}
+.fw legend{font:650 18px/1.25 var(--sans);letter-spacing:-.02em;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.fw .oh-no{background:var(--fw-amber);color:var(--fw-amber-fg);box-shadow:inset 0 1px 0 rgb(255 255 255 / .55),0 6px 16px -8px var(--fw-glow)}
+.fw .sayfa-bas{padding:18px 20px}
+.fw .sayfa-bas h1{font:650 22px/1.2 var(--sans);letter-spacing:-.025em}
+.fw .sayfa-ik{border-radius:50%;width:44px;height:44px;background:var(--fw-raised);color:var(--fw-fg);box-shadow:inset 0 1px 0 var(--fw-rim),0 6px 14px -8px var(--fw-drop)}
+.fw label{color:var(--fw-muted)}
+
+.fw input,.fw select,.fw textarea{background-color:var(--fw-well);border:0;border-radius:14px;min-height:44px;box-shadow:inset 0 0 0 1px var(--fw-rim-low),inset 0 1px 2px light-dark(rgb(0 0 0 / .05),rgb(0 0 0 / .2))}
+.fw input:hover,.fw select:hover{background-color:var(--fw-well-h)}
+.fw input:focus,.fw select:focus,.fw textarea:focus{box-shadow:inset 0 0 0 1.5px var(--odak),0 0 0 4px color-mix(in srgb,var(--odak) 18%,transparent)}
+.fw input[type=number],.fw input.tarih{font-family:var(--sans);font-variant-numeric:tabular-nums}
+.fw input::placeholder{color:color-mix(in srgb,var(--fw-muted) 75%,transparent)}
+
+.fw .sayac{background:var(--fw-well);border-radius:999px;box-shadow:inset 0 0 0 1px var(--fw-rim-low);padding:3px;gap:2px;align-items:center}
+.fw .sayac input[type=number]{background:transparent;box-shadow:none;min-height:38px;border-radius:0}
+.fw .sayac input[type=number]:focus{box-shadow:none;outline:0}.fw .sayac:focus-within{box-shadow:inset 0 0 0 1.5px var(--odak),0 0 0 4px color-mix(in srgb,var(--odak) 18%,transparent)}
+.fw .sayac button.sayac-d,.fw .sayac button.sayac-d:first-child,.fw .sayac button.sayac-d:last-child{flex:0 0 38px;height:38px;margin:0;border:0;border-radius:50%;background:var(--fw-raised);color:var(--fw-fg);box-shadow:inset 0 1px 0 var(--fw-rim),0 3px 8px -4px var(--fw-drop)}
+.fw .sayac button.sayac-d:hover:not(:disabled){background:var(--fw-raised);border:0;filter:brightness(1.04)}
+.fw .sayac button.sayac-d:disabled{background:transparent;box-shadow:none;color:color-mix(in srgb,var(--fw-muted) 45%,transparent)}
+
+.fw .chk input[type=checkbox]{-webkit-appearance:none;appearance:none;width:46px;height:28px;min-height:28px;border-radius:999px;margin:0;cursor:pointer;flex:none;
+ background:radial-gradient(circle at 14px 50%,#fff 10.5px,transparent 11px),var(--fw-track);box-shadow:inset 0 0 0 1px var(--fw-rim-low);transition:background .2s}
+.fw .chk input[type=checkbox]:checked{background:radial-gradient(circle at 32px 50%,#fff 10.5px,transparent 11px),var(--fw-acik)}
+.fw .chk input[type=checkbox]:focus-visible{outline:2px solid var(--odak);outline-offset:2px}
+.fw .chk{color:var(--fw-fg);gap:12px}
+
+.seg-gizli{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:-1px!important;overflow:hidden;clip:rect(0 0 0 0);border:0!important;opacity:0}
+.seg{display:flex;gap:3px;margin-top:5px;padding:3px;border-radius:999px;background:var(--yuzey-2);box-shadow:inset 0 0 0 1px var(--cizgi)}
+.seg button.seg-d{flex:1 1 0;min-width:0;min-height:38px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;border-radius:999px;background:transparent;color:var(--yazi-2);font-weight:600;box-shadow:none}
+.seg button.seg-d:hover{background:transparent;color:var(--yazi)}
+.seg button.seg-d.on{background:var(--yuzey);color:var(--yazi);box-shadow:0 1px 3px rgb(0 0 0 / .12)}
+.f>label:has(>.seg){grid-column:1/-1}.seg{max-width:560px}
+.fw .seg{background:var(--fw-well);box-shadow:inset 0 0 0 1px var(--fw-rim-low),inset 0 1px 0 var(--fw-rim-low)}
+.fw .seg button.seg-d.on{background:var(--fw-raised);color:var(--fw-fg);box-shadow:inset 0 1px 0 var(--fw-rim-soft),0 4px 12px -6px var(--fw-drop)}
+
+.fw button{border-radius:999px}
+.fw button.g,.fw button.ekle-d{background:var(--fw-well);color:var(--fw-fg);border:0;box-shadow:inset 0 1px 0 var(--fw-rim-soft),inset 0 0 0 1px var(--fw-rim-low)}
+.fw button.g:hover,.fw button.ekle-d:hover{background:var(--fw-well-h);border:0;box-shadow:inset 0 1px 0 var(--fw-rim-soft),inset 0 0 0 1px var(--fw-rim-low),0 8px 18px -12px var(--fw-drop)}
+.fw button.b1,.fw .sug .toplu-alt button.b1{box-shadow:inset 0 1px 0 rgb(255 255 255 / .2),0 10px 22px -12px var(--fw-drop)}
+.fw button.x:hover{background:var(--fw-well);border-color:transparent}
+.fw .line button.kucuk{min-height:36px}
+
+.fw .sug{background:var(--fw-strong);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:0;border-radius:20px;box-shadow:inset 0 0 0 1px var(--fw-rim-low),0 24px 50px -20px var(--fw-drop)}
+.fw .sug button{border-radius:0;border-bottom-color:var(--fw-line)}.fw .sug button:hover{background:var(--fw-well-h)}
+.fw .sug .toplu-alt button{border-radius:999px}
+
+.fw .lines{border-top-color:var(--fw-line)}.fw .line{border-bottom-color:var(--fw-line)}
+.fw .line .f{background:var(--fw-well);border-radius:20px;box-shadow:inset 0 0 0 1px var(--fw-rim-low)}
+.fw .line .tip{border-radius:999px;background:var(--fw-well);color:var(--fw-muted);box-shadow:inset 0 0 0 1px var(--fw-rim-low);padding:2px 8px}
+.fw .line .hd strong{font-family:var(--sans);font-variant-numeric:tabular-nums}
+
+.fw .fis{padding:22px;gap:16px}
+.fw .fis-bas b{font:650 18px/1.25 var(--sans);letter-spacing:-.02em}
+.fw .fis-top{display:flex;flex-direction:column;background:none;border:0;border-radius:0}
+.fw .fis-top div{padding:9px 2px;border-top:1px solid var(--fw-line)}
+.fw .fis-top .son{order:-1;flex-direction:column;align-items:flex-start;gap:2px;padding:0 0 12px;border-top:0}
+.fw .fis-top .son dt{color:var(--fw-muted);font-weight:500;font-size:13.5px}
+.fw .fis-top .son dd{font:300 44px/1.05 var(--sans);letter-spacing:-.035em;color:var(--fw-fg);white-space:normal}
+.fw .fis-top .son dd small{font:500 17px/1 var(--sans);letter-spacing:0;color:var(--fw-muted);margin-left:5px}
+.fw .fis-top .son + div{border-top:1px solid var(--fw-line)}
+.fw .damga{border:0;border-radius:20px;background:var(--fw-amber);color:var(--fw-amber-fg);box-shadow:inset 0 1px 0 rgb(255 255 255 / .55),0 12px 26px -14px var(--fw-glow)}
+.fw .damga.uygun{background:var(--basari-acik);color:var(--basari);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--basari) 25%,transparent)}
+.fw .damga.notr{background:var(--fw-well);color:var(--fw-fg);box-shadow:inset 0 0 0 1px var(--fw-rim-low)}
+.fw #ohCetvel .fis-liste,.fw #ohCetvel>.fis-bos{border:0;border-radius:20px;background:var(--fw-well);box-shadow:inset 0 0 0 1px var(--fw-rim-low)}
+.fw .fs{border-top-color:var(--fw-line)}
+.fw .fs-etiket span{border:0;border-radius:999px;background:var(--fw-raised);box-shadow:inset 0 0 0 1px var(--fw-rim-low);padding:4px 8px}
+.fw .fs summary{color:var(--fw-fg)}
+.fw .oh-bilgi{padding:20px 22px}
+
+@media(max-width:1100px){
+ .fw .oh-alt-bar:not([hidden]){background:var(--fw-strong);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-top:0;box-shadow:inset 0 1px 0 var(--fw-rim-low),0 -12px 32px -20px var(--fw-drop)}
+ .fw .oh-alt-bar b{font:400 26px/1.1 var(--sans);letter-spacing:-.03em;color:var(--fw-fg)}
+ .fw .oh-alt-bar b small{display:inline;font:500 14px var(--sans);letter-spacing:0;color:var(--fw-muted);margin-left:4px}
+}
+@media(max-width:600px){.fw fieldset,.fw .fis,.fw .sayfa-bas,.fw .oh-bilgi{border-radius:24px}.fw fieldset{padding:18px 16px 18px}.fw .fis-top .son dd{font-size:40px}}
+
+@media (prefers-reduced-transparency:reduce){.fw{--fw-glass:light-dark(#f7f5f2,#2c211b);--fw-strong:light-dark(#fbfaf8,#3a2b23)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.fw{--fw-glass:light-dark(rgb(250 248 245 / .94),rgb(44 33 27 / .96))}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -352,7 +457,7 @@ dialog::backdrop{background:rgb(8 13 25 / .5);backdrop-filter:blur(2px)}
 <div class="icerik" id="icerik" tabindex="-1">
 <div id="yukleme" class="load">SUT listeleri yükleniyor… <span id="ilerleme"></span></div>
 
-<main id="v-onhesap" class="band" hidden>
+<main id="v-onhesap" class="band fw" hidden>
  <header class="sayfa-bas"><span class="sayfa-ik"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span><div><h1>Hasta ön hesabı</h1><p>İşlem öncesinde özel hastanenin SUT’a göre isteyebileceği en yüksek tutarı hesaplar.</p></div><button type="button" class="g sayfa-d" data-ik="yenile" id="ohYeni">Temizle</button></header>
  <div class="grid">
   <div>
@@ -386,9 +491,9 @@ dialog::backdrop{background:rgb(8 13 25 / .5);backdrop-filter:blur(2px)}
    <fieldset class="oh-asama"><legend><span class="oh-no" aria-hidden="true">2</span>Ameliyat ya da tedavi</legend>
     <p class="oh-acik">Doktorun önerdiği ameliyat ya da işlem. Yoksa bu bölümü boş bırakın.</p>
     <div class="f">
-     <label data-ipucu="Hastanede yatarak mı, günübirlik mi, ayaktan mı tedavi göreceğiniz. Ameliyatların SGK bedeli ve farkı buna göre değişir.">Tedavi şekli<select id="ohBasvuru"><option value="YATARAK">Yatarak (hastanede kalarak)</option><option value="GUNUBIRLIK">Günübirlik</option><option value="AYAKTAN">Ayaktan</option><option value="ACIL">Acil</option></select></label>
+     <label data-ipucu="Hastanede yatarak mı, günübirlik mi, ayaktan mı tedavi göreceğiniz. Ameliyatların SGK bedeli ve farkı buna göre değişir.">Tedavi şekli<select id="ohBasvuru" data-hap><option value="YATARAK" data-kisa="Yatarak">Yatarak (hastanede kalarak)</option><option value="GUNUBIRLIK">Günübirlik</option><option value="AYAKTAN">Ayaktan</option><option value="ACIL">Acil</option></select></label>
      <label data-ipucu="Ameliyatın ya da işlemin yapılacağı gün. Fiyatlar bu tarihte geçerli SUT listesinden alınır.">İşlem günü<input type="date" id="ohTarih"></label>
-     <label data-ipucu="Standart odada oda farkı istenemez. İki ya da tek kişilik oda isterseniz her gece için oda farkı eklenir." data-oh="YATARAK">Oda<select id="ohOda"><option value="">Standart oda</option><option value="IKI">İki kişilik oda</option><option value="TEK">Tek kişilik oda</option></select></label>
+     <label data-ipucu="Standart odada oda farkı istenemez. İki ya da tek kişilik oda isterseniz her gece için oda farkı eklenir." data-oh="YATARAK">Oda<select id="ohOda" data-hap><option value="" data-kisa="Standart">Standart oda</option><option value="IKI" data-kisa="İki kişilik">İki kişilik oda</option><option value="TEK" data-kisa="Tek kişilik">Tek kişilik oda</option></select></label>
      <label data-ipucu="Hastanede kalacağınız gece sayısı. Oda farkı gece sayısıyla çarpılır." data-oh="YATARAK">Kaç gece<input type="number" id="ohGece" min="1" value="1"></label>
      <div style="grid-column:1/-1"><label data-ipucu="Doktorun söylediği ameliyatın ya da işlemin adını veya SUT kodunu yazın; listeden seçtiğinizde hesaba eklenir. Birden çok kodu alt alta ya da virgülle ayırarak yapıştırabilirsiniz." for="ohAra">Ameliyat ya da işlem ekle</label>
      <input id="ohAra" placeholder="ör. kasık fıtığı, diz protezi, sezaryen, 604710" autocomplete="off">
@@ -570,7 +675,23 @@ function sayacAlani(i) {
   i.addEventListener('input', durum); i.addEventListener('sayac-yenile', durum); durum();
 }
 document.querySelectorAll('input[type=number]').forEach(sayacAlani);
-const sayacYenile = (kok = document) => kok.querySelectorAll('.sayac input').forEach((i) => i.dispatchEvent(new Event('sayac-yenile')));
+const sayacYenile = (kok = document) => kok.querySelectorAll('.sayac input, select.seg-gizli').forEach((i) => i.dispatchEvent(new Event('sayac-yenile')));
+function hapSecici(sel) {
+  if (sel.classList.contains('seg-gizli')) return;
+  const g = document.createElement('div'); g.className = 'seg'; g.setAttribute('role', 'radiogroup');
+  const ad = sel.closest('label'); if (ad) g.setAttribute('aria-label', (ad.firstChild && ad.firstChild.textContent || '').trim());
+  [...sel.options].forEach((o) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'seg-d'; b.setAttribute('role', 'radio'); b.dataset.v = o.value; b.textContent = o.dataset.kisa || o.text; g.append(b); });
+  const yenile = () => g.querySelectorAll('.seg-d').forEach((b) => { const on = b.dataset.v === sel.value; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+  const sec = (b) => { if (!b || b.dataset.v === sel.value) return; sel.value = b.dataset.v; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); yenile(); };
+  g.addEventListener('click', (e) => { e.preventDefault(); sec(e.target.closest('.seg-d')); });
+  g.addEventListener('keydown', (e) => {
+    const L = [...g.querySelectorAll('.seg-d')], i = L.findIndex((b) => b.classList.contains('on')), y = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!y) return; e.preventDefault(); const b = L[(i + y + L.length) % L.length]; sec(b); b.focus();
+  });
+  sel.addEventListener('sayac-yenile', yenile); sel.addEventListener('change', yenile); sel.addEventListener('input', yenile);
+  sel.classList.add('seg-gizli'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true'); sel.after(g); yenile();
+}
+document.querySelectorAll('select[data-hap]').forEach(hapSecici);
 new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches('input[type=date]')) tarihAlani(n); n.querySelectorAll && n.querySelectorAll('input[type=date]').forEach(tarihAlani); if (n.matches('input[type=number]')) sayacAlani(n); n.querySelectorAll && n.querySelectorAll('input[type=number]').forEach(sayacAlani); } }).observe(document.body, { childList: true, subtree: true });
 
 const balon = document.createElement('div'); balon.className = 'ipucu-balon'; balon.id = 'ipucuBalon'; balon.setAttribute('role', 'tooltip'); balon.hidden = true;
@@ -860,6 +981,7 @@ function ohCiz(rA, rY, vA, vY) {
   $('ohEngelliKutu').hidden = !sat.some((s) => s.listeKod === '2Ç') && !$('ohEngelli').checked;
   $('ohIlave').textContent = tl(ilave); $('ohKatilim').textContent = tl(katT); $('ohToplam').textContent = disDisi.length ? (top ? tl(top) + ' + diş ücreti' : 'sınır yok') : tl(top);
   $('ohAltBar').hidden = false; $('ohAltTutar').textContent = $('ohToplam').textContent;
+  ['ohToplam', 'ohAltTutar'].forEach((id) => { const m = /^(.*\d) TL$/.exec($(id).textContent); if (m) $(id).innerHTML = `${esc(m[1])}<small>TL</small>`; });
   const d = $('ohDamga'); d.hidden = false;
   const kisiMuafD = sat.some((s) => (s.engel || []).some((e) => /^1\.9\.2/.test(e.no)));
   const IK_BILGI = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
