@@ -23,6 +23,7 @@
     EK2G: { ad: 'EK-2/G Listesindeki işlem', bent: 'j' },
   };
   const MUAF_ETIKETLER = Object.keys(ETIKET);
+  const TANI_KURAL = { DOGUMSAL: { re: /^Q\d{2}/i, aralik: 'Q00–Q99', ornek: 'Q21.0' }, YANIK: { re: /^T(2\d|3[0-2])(\b|\.|\d|$)/i, aralik: 'T20–T32', ornek: 'T22.2' } };
 
   const SUNUCULAR = {
     OZEL2: { ad: 'İkinci basamak özel hastane', sinif: 'ÖH2', ilave: 'GENEL', katilim: 'ozel', tahsil: 'SUNUCU' },
@@ -409,12 +410,16 @@
       s.otoEtiketler = etiketleri(b.veri || {}, s.kod);
       const dogumsalTani = vaka.dogumsalAnomali && (vaka.dogumsalTani == null || /^Q\d{2}/i.test(String(vaka.dogumsalTani).trim()));
       if (et.includes('DOGUMSAL_OLASI')) { et = et.filter((x) => x !== 'DOGUMSAL_OLASI'); if (dogumsalTani && !g.etiketler) et.push('DOGUMSAL'); }
-      s.dogumsalTani = null;
-      if (et.includes('DOGUMSAL')) {
-        const tk = g.dogumsalTani != null ? String(g.dogumsalTani).trim() : vaka.dogumsalTani != null ? String(vaka.dogumsalTani).trim() : null;
-        if (tk != null && !/^Q\d{2}/i.test(tk)) { et = et.filter((x) => x !== 'DOGUMSAL'); s.gerekceler.push(madde('1.9.3(1)-f', 'Doğumsal anomali muafiyeti için işleme ait ICD-10 Q tanı kodu girilmediğinden muafiyet uygulanmadı.')); }
-        else if (tk) s.dogumsalTani = { kod: tk.toUpperCase(), belge: String((g.dogumsalTani != null ? g.muafBelge : vaka.dogumsalBelge) || '').trim() };
-      }
+      s.tani = null; s.taniEksik = null;
+      Object.entries(TANI_KURAL).forEach(([x, kural]) => {
+        if (!et.includes(x)) return;
+        const elle = g.muafDuzelt === x && !s.otoEtiketler.includes(x);
+        const ham = elle ? (g.taniKodu != null ? g.taniKodu : g.dogumsalTani) : x === 'DOGUMSAL' && !g.muafDuzelt ? vaka.dogumsalTani : null;
+        if (ham == null) return;
+        const tk = String(ham).trim();
+        if (!kural.re.test(tk)) { et = et.filter((y) => y !== x); s.taniEksik = x; s.gerekceler.push(madde('1.9.3(1)-' + ETIKET[x].bent, `${ETIKET[x].ad} muafiyeti için işleme ait, ICD-10 ${kural.aralik} aralığında bir tanı kodu girilmediğinden muafiyet uygulanmadı.`)); }
+        else s.tani = { x, kod: tk.toUpperCase(), belge: String((elle ? g.muafBelge : vaka.dogumsalBelge) || '').trim() };
+      });
       if (g.muafDuzelt) {
         const oto = s.otoEtiketler.filter((x) => MUAF_ETIKETLER.includes(x));
         s.duzeltme = { tur: g.muafDuzelt, oto, gerekce: (g.muafGerekce || '').trim(), belge: (g.muafBelge || '').trim() };
@@ -496,7 +501,7 @@
         if (ogretimUyesi && x === 'KVC') { s.gerekceler.push(madde('1.9.3(1)', 'Kardiyovasküler cerrahi: öğretim üyesi tarafından yapıldığından ilave ücret alınabilir.')); return; }
         if (ogretimUyesi && x === 'ISITSEL_IMPLANT' && yilYasi(s.tarih) != null && yilYasi(s.tarih) >= 18) { s.gerekceler.push(madde('1.9.3(1)', 'İşitsel implant: 18 yaşını doldurmuş hastaya öğretim üyesi tarafından yapıldığından ilave ücret alınabilir.')); return; }
         let metin = dayanakMetni(x, s, yenidogan, dogum ? { gun: gy, dogum } : null);
-        const dt = x === 'DOGUMSAL' && s.dogumsalTani;
+        const dt = s.tani && s.tani.x === x && s.tani;
         if (dt) metin += ` Tanı: ${dt.kod}${dt.belge ? ' (' + dt.belge + ')' : ''}.`;
         if (s.duzeltme && s.duzeltme.tur === x && !s.duzeltme.oto.includes(x)) metin += ` Bu nitelendirme bilirkişi değerlendirmesidir${s.duzeltme.gerekce ? ': ' + s.duzeltme.gerekce.replace(/\.?$/, '.') : '.'}${s.duzeltme.belge && !(dt && dt.belge) ? ' Dayanak: ' + s.duzeltme.belge.replace(/\.?$/, '.') : ''}`;
         s.engel.push(madde('1.9.3(1)-' + ETIKET[x].bent, metin));
@@ -744,5 +749,5 @@
   }
 
   
-  return { hesapla, araGenis, kdvOrani, ara, surumKimligi, metinSurumu, gerekliSurumler, indeksle, indeksYap, SUNUCULAR, KISILER, ETIKET, MUAF_ETIKETLER, UCRETSIZ_NEDEN, trunc2, r2, tl, tarihTR, normKod };
+  return { hesapla, araGenis, kdvOrani, ara, surumKimligi, metinSurumu, gerekliSurumler, indeksle, indeksYap, SUNUCULAR, KISILER, ETIKET, MUAF_ETIKETLER, TANI_KURAL, UCRETSIZ_NEDEN, trunc2, r2, tl, tarihTR, normKod };
 });
