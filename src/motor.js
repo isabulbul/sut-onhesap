@@ -407,7 +407,13 @@
       s.kesi = g.kesi || 'AYNI'; s.farkliBrans = !!g.farkliBrans;
       let et = g.etiketler ? [...g.etiketler] : etiketleri(b.veri || {}, s.kod);
       s.otoEtiketler = etiketleri(b.veri || {}, s.kod);
-      if (et.includes('DOGUMSAL_OLASI')) { et = et.filter((x) => x !== 'DOGUMSAL_OLASI'); if (vaka.dogumsalAnomali && !g.etiketler) et.push('DOGUMSAL'); }
+      const dogumsalTani = vaka.dogumsalAnomali && (vaka.dogumsalTani == null || /^Q\d{2}/i.test(String(vaka.dogumsalTani).trim()));
+      if (et.includes('DOGUMSAL_OLASI')) { et = et.filter((x) => x !== 'DOGUMSAL_OLASI'); if (dogumsalTani && !g.etiketler) et.push('DOGUMSAL'); }
+      if (g.muafDuzelt) {
+        const oto = s.otoEtiketler.filter((x) => MUAF_ETIKETLER.includes(x));
+        s.duzeltme = { tur: g.muafDuzelt, oto, gerekce: (g.muafGerekce || '').trim(), belge: (g.muafBelge || '').trim() };
+        if (g.muafDuzelt === 'YOK' && oto.length) s.gerekceler.push(madde('1.9.3(1)', `Bilirkişi değerlendirmesi: SUT listesine göre ${oto.map((x) => ETIKET[x].ad.toLocaleLowerCase('tr-TR')).join(', ')} kapsamında görünen işlem muaf sayılmamıştır.${s.duzeltme.gerekce ? ' Gerekçe: ' + s.duzeltme.gerekce.replace(/\.?$/, '.') : ''}${s.duzeltme.belge ? ' Dayanak: ' + s.duzeltme.belge.replace(/\.?$/, '.') : ''}`));
+      }
       const ii = b.veri ? indeksle(b.veri).istisnai : null;
       s.istisnai = !!(ii && (bul(ii, s.kod, t) || bul(ii, duz(s.kod), t) || bul(ii, 'P' + duz(s.kod), t))) || et.includes('EK1C');
       s.etiketler = et.filter((x) => x !== 'EK1C');
@@ -483,7 +489,10 @@
         if (ouAyaktan) { s.gerekceler.push(madde('1.9.3(1)', `${ETIKET[x].ad}: öğretim üyesinin 2.1.1 kapsamındaki ayakta tedavi hizmetleri için 1.9.3 istisnası uygulanmadı.`)); return; }
         if (ogretimUyesi && x === 'KVC') { s.gerekceler.push(madde('1.9.3(1)', 'Kardiyovasküler cerrahi: öğretim üyesi tarafından yapıldığından ilave ücret alınabilir.')); return; }
         if (ogretimUyesi && x === 'ISITSEL_IMPLANT' && yilYasi(s.tarih) != null && yilYasi(s.tarih) >= 18) { s.gerekceler.push(madde('1.9.3(1)', 'İşitsel implant: 18 yaşını doldurmuş hastaya öğretim üyesi tarafından yapıldığından ilave ücret alınabilir.')); return; }
-        s.engel.push(madde('1.9.3(1)-' + ETIKET[x].bent, dayanakMetni(x, s, yenidogan, dogum ? { gun: gy, dogum } : null)));
+        let metin = dayanakMetni(x, s, yenidogan, dogum ? { gun: gy, dogum } : null);
+        if (x === 'DOGUMSAL' && vaka.dogumsalTani) metin += ` Tanı: ${String(vaka.dogumsalTani).trim().toUpperCase()}${vaka.dogumsalBelge ? ' (' + String(vaka.dogumsalBelge).trim() + ')' : ''}.`;
+        if (s.duzeltme && s.duzeltme.tur === x && !s.duzeltme.oto.includes(x)) metin += ` Bu nitelendirme bilirkişi değerlendirmesidir${s.duzeltme.gerekce ? ': ' + s.duzeltme.gerekce.replace(/\.?$/, '.') : '.'}${s.duzeltme.belge ? ' Dayanak: ' + s.duzeltme.belge.replace(/\.?$/, '.') : ''}`;
+        s.engel.push(madde('1.9.3(1)-' + ETIKET[x].bent, metin));
         muafVar.push({ s, x });
       });
     });
@@ -493,7 +502,7 @@
         const ana = [...new Set(yatis.map((m) => `${m.s.kod} (${ETIKET[m.x].ad})`))].join(', ');
         satirlar.forEach((s) => {
           if (s.engel.length || !['ISLEM', 'MUAYENE', 'OTELCILIK'].includes(s.tur) || s.basvuru === 'AYAKTAN') return;
-          if (s.girdi.iliskisiz) { s.gerekceler.push(madde('1.9.3(1)', 'Muaf işlemle ilişkisiz olarak işaretlendi.')); return; }
+          if (s.girdi.iliskisiz) { s.gerekceler.push(madde('1.9.3(1)', `Bilirkişi değerlendirmesi: muaf işlemle ilişkisiz.${s.girdi.iliskisizGerekce ? ' Gerekçe: ' + String(s.girdi.iliskisizGerekce).trim().replace(/\.?$/, '.') : ''}`)); return; }
           s.engel.push(madde('1.9.3(1)', s.tur === 'OTELCILIK'
             ? 'Başvuru 1.9.3 kapsamındaki bir işleme ilişkin olduğundan otelcilik dahil hiçbir ilave ücret alınamaz. Madde otelcilik için istisna öngörmemektedir; nitekim 1.9.2 maddesindeki "otelcilik hizmetleri ve istisnai sağlık hizmetleri hariç" istisnası da 01.04.2018 tarihinde kaldırılarak "hiçbir ilave ücret alınamaz" ifadesine dönüştürülmüştür.'
             : `Aynı başvuruda yer alan ${ana} işlemine ilişkin sunulan sağlık hizmeti kabul edilmiştir. 1.9.3(1) fıkrasının sonundaki "ile bu işlemlere ilişkin sunulan sağlık hizmetlerinden" ibaresi 09.04.2020 değişikliğinden bu yana bentlerin tamamını kapsamaktadır; işlemle tıbbi bağı bulunmadığı belgelenmeyen hizmetler ilişkili sayılmıştır.`));
@@ -507,7 +516,7 @@
           if (s.engel.length || !['ISLEM', 'MUAYENE'].includes(s.tur) || s.basvuru !== 'AYAKTAN') return;
           const gunS = s.tur === 'MUAYENE' ? (s.gunler && s.gunler.length ? s.gunler : (s.girdi.tarihTahmini ? [] : [s.tarih])) : [s.tarih];
           if (!gunS.length || (s.tur === 'MUAYENE' && (s.bilinmeyenGun || 0) > 0) || !gunS.every((t) => gunler.has(t))) return;
-          if (s.girdi.iliskisiz) { s.gerekceler.push(madde('1.9.3(1)', 'Muaf işlemle ilişkisiz olarak işaretlendi.')); return; }
+          if (s.girdi.iliskisiz) { s.gerekceler.push(madde('1.9.3(1)', `Bilirkişi değerlendirmesi: muaf işlemle ilişkisiz.${s.girdi.iliskisizGerekce ? ' Gerekçe: ' + String(s.girdi.iliskisizGerekce).trim().replace(/\.?$/, '.') : ''}`)); return; }
           const ana = [...new Set(gunS.flatMap((t) => gunler.get(t)))].join(', ');
           s.engel.push(madde('1.9.3(1)', `Aynı gün (${gunS.map(tarihTR).join(', ')}) ayaktan başvuruda yapılan ${ana} işlemine ilişkin sunulan sağlık hizmeti kabul edilmiştir. 1.9.3(1) fıkrasının sonundaki "ile bu işlemlere ilişkin sunulan sağlık hizmetlerinden" ibaresi ayaktan ve yatarak tedavi ayrımı yapmamaktadır; ayaktan tedavide başvuru aynı gün yapılan başvuru olduğundan yalnız o gün sunulan hizmetler ilişkili sayılmıştır.`));
         });

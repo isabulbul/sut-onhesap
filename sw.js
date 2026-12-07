@@ -2,7 +2,7 @@
    Uygulama dosyaları önce ağdan istenir (güncelleme gelsin diye), ağ yoksa önbellekten verilir.
    SUT sürüm dosyaları (data/sut-*.json) adı değişmediği sürece aynı kaldığı için önce önbellekten verilir.
    İlk açılışta en güncel SUT sürümü indirilip saklanır; eski tarihler seçildikçe o sürümler de saklanır. */
-const SURUM = '20261207152652';
+const SURUM = '20261207153339';
 // SUT veri dosyalarının biçimi değişince artırılır: eski önbellekteki SUT dosyaları taşınmaz, yeniden indirilir
 const VERI = 'v2'; // v2: EK-2/A-2 başlık satırları (BT, MRG…) kodlara açıldı
 const ONBELLEK = 'sut-onhesap-' + VERI + '-' + SURUM;
