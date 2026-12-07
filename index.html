@@ -323,8 +323,12 @@ details p{max-width:72ch}
 .oh-no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--birincil);color:var(--uzeri-birincil);font:700 13.5px var(--sans);flex:none}
 .oh-acik{margin:0 0 12px;color:var(--yazi-2);font-size:14px;line-height:1.5}
 #v-onhesap .lines:empty{display:none}
-.chk.oh-kontrol{font-size:13.5px;color:var(--yazi-2);margin:8px 0 2px;min-height:0;font-weight:400;align-items:flex-start}
-.oh-kontrol input{width:17px;height:17px;min-height:17px;margin:0;accent-color:var(--birincil)}
+.oh-kontrol-not{display:block;font-size:13.5px;color:var(--ok);margin:6px 0 0;font-weight:500}
+.oh-tarih{width:160px;margin:0}.row:has(>.oh-tarih){align-items:flex-end;flex-wrap:wrap;justify-content:flex-end}.oh-tarih input{margin-top:2px}
+.line.oh-yeni .oh-tarih input{box-shadow:0 0 0 2px var(--odak)}
+.oh-odenen-f{margin-top:14px}.oh-odenen{max-width:260px}
+.fs.fs-odenen .fs-ad{font-weight:600}.fs-fazla .fs-tut{color:var(--kirmizi)}
+@media(max-width:600px){.oh-tarih{width:100%}.row:has(>.oh-tarih){width:100%;justify-content:space-between}}
 .fis-asama{display:grid;gap:10px}
 .fis-asama + .fis-asama{margin-top:14px;padding-top:14px;border-top:1px dashed var(--cizgi-guclu)}
 .fis-asama-bas{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -508,7 +512,7 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
 <div id="yukleme" class="load">SUT listeleri yükleniyor… <span id="ilerleme"></span></div>
 
 <main id="v-onhesap" class="band fw" hidden>
- <header class="sayfa-bas"><span class="sayfa-ik"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span><div><h1>Hasta ön hesabı</h1><p>İşlem öncesinde özel hastanenin SUT’a göre isteyebileceği en yüksek tutarı hesaplar.</p></div><button type="button" class="g sayfa-d" data-ik="yenile" id="ohYeni">Temizle</button></header>
+ <header class="sayfa-bas"><span class="sayfa-ik"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span><div><h1>Hasta ön hesabı</h1><p>Özel hastanenin SUT’a göre isteyebileceği en yüksek tutarı hesaplar. Ödeme yaptıysanız fazla ödediğiniz tutarı gösterir.</p></div><button type="button" class="g sayfa-d" data-ik="yenile" id="ohYeni">Temizle</button></header>
  <div class="grid">
   <div>
    <fieldset><legend>Hastane</legend>
@@ -526,17 +530,18 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
     </div>
    </fieldset>
    <fieldset class="oh-asama"><legend><span class="oh-no" aria-hidden="true">1</span>Muayene ve tetkikler</legend>
-    <p class="oh-acik">Doktora muayene olduğunuz gün ve muayenede istenen tahlil, röntgen, MR gibi tetkikler. Hastanede kalmadan (ayaktan) yapılır.</p>
+    <p class="oh-acik">Doktor muayeneleri ve muayenede istenen tahlil, röntgen, MR gibi tetkikler. Hastanede kalmadan (ayaktan) yapılır. Yapılacak ya da yapılmış olabilir; her satırın tarihini yazın.</p>
     <div class="f">
-     <label data-ipucu="Muayeneye gideceğiniz gün. Muayene ve tetkik fiyatları bu tarihte geçerli SUT listesinden alınır.">Muayene günü<input type="date" id="ohTarihA"></label>
-     <label data-ipucu="Aile hekiminizin sevkiyle gittiyseniz muayene katılım payı yarıya iner (SUT 1.8.1)." class="chk"><input type="checkbox" id="ohSevk">Aile hekimi sevkiyle gidiyorum</label>
-     <label data-ipucu="Muayene olacağınız bölümü seçin. Aynı bölümü yeniden seçerseniz muayene sayısı artar." style="grid-column:1/-1">Muayene ekle<select id="ohBrans"><option value="">Bölüm seçin</option></select></label>
+     <label data-ipucu="İlk muayene günü. Yeni eklenen muayene ve tetkikler bu tarihi alır; farklı gündekilerin tarihini satırında değiştirin. Fiyatlar her satırın tarihinde geçerli SUT listesinden alınır.">Muayene günü<input type="date" id="ohTarihA"></label>
+     <label data-ipucu="Aile hekiminizin sevkiyle gittiyseniz muayene katılım payı yarıya iner (SUT 1.8.1)." class="chk"><input type="checkbox" id="ohSevk">Aile hekimi sevkiyle</label>
+     <label data-ipucu="Muayene olduğunuz ya da olacağınız bölümü seçin. Her muayene ayrı satırdır; aynı bölüme ikinci kez gittiyseniz bölümü yeniden seçip tarihini yazın. Aynı hastanede aynı bölüme, ücretli muayeneden itibaren 10 gün içindeki muayene kontrol muayenesidir; ücret istenemez (SUT 2.2.1.B-1(2))." style="grid-column:1/-1">Muayene ekle<select id="ohBrans"><option value="">Bölüm seçin</option></select></label>
      <div style="grid-column:1/-1"><label data-ipucu="Doktorun istediği tahlil ya da tetkiki yazın: kan tahlili, idrar tahlili, akciğer röntgeni, ultrason, bel MR… Listeden seçtiğinizde hesaba eklenir. Birden çok SUT kodunu alt alta ya da virgülle ayırarak yapıştırabilirsiniz (ör. L107020, L102890, 906610); bulunan kodlar tek düğmeyle eklenir." for="ohAraA">Tahlil ya da tetkik ekle</label>
      <input id="ohAraA" placeholder="ör. kan tahlili, bel MR ya da kodlar: L107020, L102890" autocomplete="off">
      <div id="ohSonucA" class="sug oh-sug" hidden></div></div>
     </div>
     <div class="lines" id="ohKalemlerA"></div>
     <div id="ohBirlikteA" class="birlikte-kutu" aria-live="polite" hidden></div>
+    <div class="f oh-odenen-f"><label data-ipucu="Hesabı ödemeden sonra kontrol ediyorsanız hastaneye muayene ve tetkikler için ödediğiniz toplam tutarı yazın (katılım payı dahil). Fiş fazla ödediğiniz tutarı gösterir. Boş bırakırsanız yalnız üst sınır hesaplanır." class="oh-odenen">Ödediğiniz tutar (TL)<input type="number" id="ohOdenenA" min="0" step="0.01" inputmode="decimal" placeholder="ödediyseniz" data-sayac="yok"></label></div>
    </fieldset>
    <fieldset class="oh-asama"><legend><span class="oh-no" aria-hidden="true">2</span>Ameliyat ya da tedavi</legend>
     <p class="oh-acik">Doktorun önerdiği ameliyat ya da işlem. Yoksa bu bölümü boş bırakın.</p>
@@ -545,12 +550,15 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
      <label data-ipucu="Ameliyatın ya da işlemin yapılacağı gün. Fiyatlar bu tarihte geçerli SUT listesinden alınır.">İşlem günü<input type="date" id="ohTarih"></label>
      <label data-ipucu="Standart odada oda farkı istenemez. İki ya da tek kişilik oda isterseniz her gece için oda farkı eklenir." data-oh="YATARAK">Oda<select id="ohOda" data-hap><option value="" data-kisa="Standart">Standart oda</option><option value="IKI" data-kisa="İki kişilik">İki kişilik oda</option><option value="TEK" data-kisa="Tek kişilik">Tek kişilik oda</option></select></label>
      <label data-ipucu="Hastanede kalacağınız gece sayısı. Oda farkı gece sayısıyla çarpılır." data-oh="YATARAK">Kaç gece<input type="number" id="ohGece" min="1" value="1"></label>
+     <label data-ipucu="Günübirlik tedavide standart yatakta oda farkı istenemez. Günübirlik tedavi odası isterseniz gündüz yatak bedelinin en fazla 3 katı fark istenebilir (SUT 1.9.4)." data-oh="GUNUBIRLIK" style="grid-column:1/-1">Oda<select id="ohOdaG" data-hap><option value="" data-kisa="Standart">Standart</option><option value="GUNUBIRLIK" data-kisa="Günübirlik oda">Günübirlik tedavi odası</option></select></label>
+     <label data-ipucu="Bazı tedavilerde muafiyet işlemin adından değil hastalığınızdan doğar. Doğuştan bir bozukluk (doğumsal anomali) için yapılan ameliyatlardan ve yanık tedavisinden hiçbir fark alınamaz (SUT 1.9.3(1)-c, -f). Tanınız epikrizde ya da raporda yazar: doğumsal anomalide Q, yanıkta T20–T32 ile başlayan kod." style="grid-column:1/-1">Tedavinin nedeni<select id="ohNeden" data-hap><option value="" data-kisa="Diğer">Diğer</option><option value="DOGUMSAL" data-kisa="Doğuştan bozukluk">Doğuştan bir bozukluk (doğumsal anomali)</option><option value="YANIK">Yanık</option></select></label>
      <div style="grid-column:1/-1"><label data-ipucu="Doktorun söylediği ameliyatın ya da işlemin adını veya SUT kodunu yazın; listeden seçtiğinizde hesaba eklenir. Birden çok kodu alt alta ya da virgülle ayırarak yapıştırabilirsiniz." for="ohAra">Ameliyat ya da işlem ekle</label>
      <input id="ohAra" placeholder="ör. kasık fıtığı, diz protezi, sezaryen, 604710" autocomplete="off">
      <div id="ohSonuc" class="sug oh-sug" hidden></div></div>
     </div>
     <div class="lines" id="ohKalemler"></div>
     <div id="ohBirlikte" class="birlikte-kutu" aria-live="polite" hidden></div>
+    <div class="f oh-odenen-f"><label data-ipucu="Hesabı ödemeden sonra kontrol ediyorsanız hastaneye ameliyat ya da tedavi (oda farkı dahil) için ödediğiniz toplam tutarı yazın (katılım payı dahil). Fiş fazla ödediğiniz tutarı gösterir. Boş bırakırsanız yalnız üst sınır hesaplanır." class="oh-odenen">Ödediğiniz tutar (TL)<input type="number" id="ohOdenen" min="0" step="0.01" inputmode="decimal" placeholder="ödediyseniz" data-sayac="yok"></label></div>
    </fieldset>
    <section class="ek" id="ohBilgi"></section>
   </div>
@@ -886,12 +894,20 @@ const OH = { hazir: false, kalemler: [], son: null, no: 0 };
 const bugun = () => new Date().toISOString().slice(0, 10);
 const muafAd = (et) => (et || []).filter((x) => M.MUAF_ETIKETLER.includes(x)).map((x) => M.ETIKET[x].ad);
 const ohGunEkle = (t, n) => { const d = new Date(t + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const ohKaydet = () => store.set('sut-onhesap-v2', { kalemler: OH.kalemler, sunucu: $('ohSunucu').value, basvuru: $('ohBasvuru').value, tarih: $('ohTarih').value, tarihA: $('ohTarihA').value, oda: $('ohOda').value, gece: $('ohGece').value, kisi: $('ohKisi').value, yas: $('ohYas').value, yasGun: $('ohYasGun').value, ogretim: $('ohOgretim').checked, engelli: $('ohEngelli').checked, sevk: $('ohSevk').checked });
+const ohKaydet = () => store.set('sut-onhesap-v2', { kalemler: OH.kalemler, sunucu: $('ohSunucu').value, basvuru: $('ohBasvuru').value, tarih: $('ohTarih').value, tarihA: $('ohTarihA').value, oda: $('ohOda').value, odaG: $('ohOdaG').value, neden: $('ohNeden').value, odenenA: $('ohOdenenA').value, odenen: $('ohOdenen').value, gece: $('ohGece').value, kisi: $('ohKisi').value, yas: $('ohYas').value, yasGun: $('ohYasGun').value, ogretim: $('ohOgretim').checked, engelli: $('ohEngelli').checked, sevk: $('ohSevk').checked });
 function ohGorunurluk() { { const buyuk = +$('ohYas').value >= 1; $('ohYasGunKutu').hidden = buyuk; if (buyuk) $('ohYasGun').value = ''; sayacYenile($('ohYasGunKutu')); } const b = $('ohBasvuru').value, s = $('ohSunucu').value; document.querySelectorAll('[data-oh]').forEach((el) => (el.hidden = !(el.dataset.oh === b || el.dataset.oh === s))); }
 function ohYukle(k) {
-  const gun = (x) => (x && x >= bugun() ? x : bugun()); // geçmiş tarihler bugüne çekilir
+  const gun = (x) => x || bugun(); // geçmiş tarih serbest: ödemeden sonra kontrol de yapılır
   k = k || {};
-  OH.kalemler = (k.kalemler || []).map((x) => ({ ...x, asama: x.asama || (x.tur === 'MUAYENE' ? 'A' : 'Y') })); $('ohSunucu').value = k.sunucu || 'OZEL2'; $('ohBasvuru').value = k.basvuru || 'YATARAK'; $('ohOda').value = k.oda || ''; $('ohGece').value = k.gece || 1; $('ohKisi').value = k.kisi || 'NORMAL'; $('ohYas').value = k.yas ?? 0; $('ohYasGun').value = k.yasGun ?? ''; sayacYenile(); $('ohOgretim').checked = !!k.ogretim; $('ohEngelli').checked = !!k.engelli; $('ohSevk').checked = !!k.sevk; $('ohTarih').value = gun(k.tarih); $('ohTarihA').value = gun(k.tarihA);
+  const tA = gun(k.tarihA);
+  OH.kalemler = (k.kalemler || []).flatMap((x) => {
+    x = { ...x, asama: x.asama || (x.tur === 'MUAYENE' ? 'A' : 'Y') };
+    if (x.tur !== 'MUAYENE' || (!(+x.adet > 1) && !x.kontrol)) { delete x.kontrol; return [x]; }
+    const n = Math.max(1, +x.adet || 1), L = [];
+    for (let j = 0; j < n; j++) { const y = { ...x, adet: 1 }; delete y.kontrol; if (j) y.tarih = ohGunEkle(x.tarih || tA, j * 11); L.push(y); }
+    if (x.kontrol) { const y = { ...x, adet: 1, tarih: ohGunEkle(x.tarih || tA, 2) }; delete y.kontrol; L.push(y); }
+    return L;
+  }); $('ohSunucu').value = k.sunucu || 'OZEL2'; $('ohBasvuru').value = k.basvuru || 'YATARAK'; $('ohOda').value = k.oda || ''; $('ohOdaG').value = k.odaG || ''; $('ohNeden').value = k.neden || ''; $('ohOdenenA').value = k.odenenA || ''; $('ohOdenen').value = k.odenen || ''; $('ohGece').value = k.gece || 1; $('ohKisi').value = k.kisi || 'NORMAL'; $('ohYas').value = k.yas ?? 0; $('ohYasGun').value = k.yasGun ?? ''; sayacYenile(); $('ohOgretim').checked = !!k.ogretim; $('ohEngelli').checked = !!k.engelli; $('ohSevk').checked = !!k.sevk; $('ohTarih').value = gun(k.tarih); $('ohTarihA').value = gun(k.tarihA);
   if (!k.kalemler) OH.kalemler = [];
   sayacYenile();
 }
@@ -919,10 +935,9 @@ function ohHazirla() {
     const e = store.get('sut-onhesap-v1', null);
     if (e) k = { ...e, kalemler: (e.kalemler || []).map((x) => ({ ...x, asama: x.tur === 'MUAYENE' || e.basvuru === 'AYAKTAN' ? 'A' : 'Y' })), basvuru: e.basvuru === 'AYAKTAN' ? 'YATARAK' : e.basvuru };
   }
-  const gun = (x) => (x && x >= bugun() ? x : bugun()); // geçmiş tarihler bugüne çekilir
   ohYukle(k);
 
-  ['ohSunucu', 'ohBasvuru', 'ohOda', 'ohGece', 'ohKisi', 'ohYas', 'ohYasGun', 'ohOgretim', 'ohTarih', 'ohTarihA', 'ohEngelli', 'ohSevk'].forEach((id) => $(id).addEventListener('input', () => { ohGorunurluk(); ohKaydet(); ohHesapla(); }));
+  ['ohSunucu', 'ohBasvuru', 'ohOda', 'ohOdaG', 'ohNeden', 'ohOdenenA', 'ohOdenen', 'ohGece', 'ohKisi', 'ohYas', 'ohYasGun', 'ohOgretim', 'ohTarih', 'ohTarihA', 'ohEngelli', 'ohSevk'].forEach((id) => $(id).addEventListener('input', () => { ohGorunurluk(); ohKaydet(); ohHesapla(); }));
   for (const [a, girdi] of [['A', 'ohAraA'], ['Y', 'ohAra']]) {
     let z; $(girdi).addEventListener('input', () => { clearTimeout(z); z = setTimeout(() => ohAra(a), 160); });
     $(girdi).addEventListener('paste', (e) => {
@@ -930,9 +945,9 @@ function ohHazirla() {
       e.preventDefault(); $(girdi).value = m.split(/[\r\n\t,;]+/).map((x) => x.trim()).filter(Boolean).join(', '); clearTimeout(z); ohAra(a);
     });
   }
-  $('ohBrans').addEventListener('change', () => { const b = $('ohBrans').value; if (!b) return; const var_ = OH.kalemler.find((k) => k.asama === 'A' && k.tur === 'MUAYENE' && String(k.brans) === String(b)); if (var_) var_.adet = (+var_.adet || 1) + 1; else OH.kalemler.push({ tur: 'MUAYENE', brans: b, muayene: 'EK2A', basvuru: 'AYAKTAN', adet: 1, asama: 'A' }); $('ohBrans').value = ''; ohKaydet(); ohHesapla(); });
+  $('ohBrans').addEventListener('change', () => { const b = $('ohBrans').value; if (!b) return; const var_ = OH.kalemler.some((k) => k.asama === 'A' && k.tur === 'MUAYENE' && String(k.brans) === String(b)); const i = OH.kalemler.push({ tur: 'MUAYENE', brans: b, muayene: 'EK2A', basvuru: 'AYAKTAN', adet: 1, asama: 'A' }) - 1; $('ohBrans').value = ''; ohKaydet(); ohHesapla(); if (var_) OH.tarihOdak = i; }); // ikinci muayene: tarihini yazması için alan odaklanır
   for (const id of ['ohKalemlerA', 'ohKalemler']) {
-    $(id).addEventListener('input', (e) => { const r = e.target.closest('[data-i]'); if (!r) return; const k = OH.kalemler[+r.dataset.i]; if (e.target.dataset.kontrol != null) k.kontrol = e.target.checked; else k.adet = e.target.value; ohKaydet(); ohHesapla(); });
+    $(id).addEventListener('input', (e) => { const r = e.target.closest('[data-i]'); if (!r) return; const k = OH.kalemler[+r.dataset.i]; if (e.target.dataset.tarih != null) { if (!e.target.value) return; k.tarih = e.target.value === $('ohTarihA').value ? undefined : e.target.value; } else k.adet = e.target.value; ohKaydet(); ohHesapla(); });
     $(id).addEventListener('click', (e) => { const r = e.target.closest('[data-i]'); if (!r || !e.target.matches('[data-sil]')) return; OH.kalemler.splice(+r.dataset.i, 1); ohKaydet(); ohHesapla(); });
   }
   $('ohKopyala').addEventListener('click', async () => { if (!OH.metin) { $('ohKopyala').textContent = 'Önce işlem seçin'; setTimeout(() => ($('ohKopyala').textContent = 'Hesabı kopyala'), 2200); return; } try { await panoyaYaz(null, OH.metin); $('ohKopyala').textContent = 'Kopyalandı'; } catch (e) { $('ohKopyala').textContent = 'Kopyalanamadı'; } setTimeout(() => ($('ohKopyala').textContent = 'Hesabı kopyala'), 2200); });
@@ -1000,15 +1015,15 @@ function ohVaka(asama) {
   OH.kalemler.forEach((k, i) => {
     if (k.asama !== asama) return;
     const x = { ...k, adet: Math.max(1, +k.adet || 1), ohSira: i };
-    if (A) x.basvuru = 'AYAKTAN';
-    if (x.tur === 'MUAYENE') {
-      x.tarih = t;
-      if (k.kontrol) { x.gunler = [...Array.from({ length: x.adet }, (_, j) => ohGunEkle(t, j * 11)), ohGunEkle(t, 2)]; x.adet += 1; }
-    }
+    if (A) { x.basvuru = 'AYAKTAN'; x.tarih = k.tarih || t; } // her satır kendi gününde; aynı bölümdeki 10 gün kuralını motor muayene günlerinden uygular
+    if (x.tur === 'MUAYENE') x.adet = 1;
+    if (!A && x.tur === 'ISLEM' && $('ohNeden').value) x.etiketler = [$('ohNeden').value]; // tanıdan doğan muafiyet (hastanın beyanı)
     kal.push(x);
   });
   if (!A && bas === 'YATARAK' && $('ohOda').value && kal.length) kal.push({ tur: 'OTELCILIK', oda: $('ohOda').value, gun: Math.max(1, +$('ohGece').value || 1), banyo: true });
-  return { tarih: t, sunucu: sun, sinif: kol.includes(sinif) ? sinif : (kol.find((c) => /^ÖH/.test(c)) || sinif), basvuru: bas, acilDurum: 'ACIL_HAL', ogretimUyesiMesaiDisi: $('ohOgretim').checked, disEngelli: $('ohEngelli').checked, iliskiliMuafiyet: true, kisi: { statu: $('ohKisi').value || 'NORMAL', yas: $('ohYas').value === '' ? null : +$('ohYas').value, yasGun: $('ohYasGunKutu').hidden || $('ohYasGun').value === '' ? null : +$('ohYasGun').value }, kalemler: kal, belgeler: { yaziliOnay: true, ek1b: true, ek1d: false }, kdvDahil: true, dosya: {}, ...(A ? { ek2aPaket: true, aileHekimiSevki: $('ohSevk').checked } : {}) };
+  if (!A && bas === 'GUNUBIRLIK' && $('ohOdaG').value && kal.length) kal.push({ tur: 'OTELCILIK', oda: 'GUNUBIRLIK', gun: 1, banyo: true });
+  const ilkGun = kal.reduce((m, x) => (x.tarih && x.tarih < m ? x.tarih : m), t); // geçmişe tarihli satır varsa SUT sürümü ondan seçilir
+  return { tarih: A ? ilkGun : t, sunucu: sun, sinif: kol.includes(sinif) ? sinif : (kol.find((c) => /^ÖH/.test(c)) || sinif), basvuru: bas, acilDurum: 'ACIL_HAL', ogretimUyesiMesaiDisi: $('ohOgretim').checked, disEngelli: $('ohEngelli').checked, iliskiliMuafiyet: true, kisi: { statu: $('ohKisi').value || 'NORMAL', yas: $('ohYas').value === '' ? null : +$('ohYas').value, yasGun: $('ohYasGunKutu').hidden || $('ohYasGun').value === '' ? null : +$('ohYasGun').value }, kalemler: kal, belgeler: { yaziliOnay: true, ek1b: true, ek1d: false }, kdvDahil: true, dosya: {}, ...(A ? { ek2aPaket: true, aileHekimiSevki: $('ohSevk').checked } : {}) };
 }
 async function ohHesapla() {
   const no = ++OH.no;
@@ -1018,19 +1033,21 @@ async function ohHesapla() {
   try { [rA, rY] = await Promise.all([calis(vA), calis(vY)]); if (no !== OH.no) return; } catch (e) { $('ohMeta').textContent = 'Hesap yapılamadı: ' + e.message; return; }
   OH.son = { A: rA, Y: rY }; ohCiz(rA, rY, vA, vY);
 }
-function ohSatir(s) {
+function ohSatir(s, gunGoster) {
   const oda = { TEK: 'Tek kişilik oda', IKI: 'İki kişilik oda', GUNUBIRLIK: 'Günübirlik' };
   let ad, alt = [];
-  if (s.tur === 'OTELCILIK') { ad = `${oda[s.girdi.oda] || 'Oda'} farkı, ${s.adet} gece`; if (!(s.engel && s.engel.length)) alt.push(`gecelik standart yatak bedeli ${tl(r2k(s))} (KDV hariç) × en fazla ${String(s.carpan || 0).replace('.', ',')} kat`); }
-  else if (s.tur === 'MUAYENE') { const n = s.faturaAdet != null ? s.faturaAdet : s.adet; ad = s.ad + (n > 1 ? ` × ${n}` : ''); if (!s.hata) alt.push(`SGK'nın ödediği ${tl(s.kdvliBedel)}${n > 1 ? ' (muayene başına)' : ''}`); }
+  const gun = gunGoster && s.tarih ? `, ${M.tarihTR(s.tarih)}` : '';
+  if (s.tur === 'OTELCILIK' && s.girdi.oda === 'GUNUBIRLIK') { ad = 'Günübirlik tedavi odası farkı'; if (!(s.engel && s.engel.length)) alt.push(`gündüz yatak bedeli ${tl(r2k(s))} (KDV hariç) × en fazla ${String(s.carpan || 0).replace('.', ',')} kat`); }
+  else if (s.tur === 'OTELCILIK') { ad = `${oda[s.girdi.oda] || 'Oda'} farkı, ${s.adet} gece`; if (!(s.engel && s.engel.length)) alt.push(`gecelik standart yatak bedeli ${tl(r2k(s))} (KDV hariç) × en fazla ${String(s.carpan || 0).replace('.', ',')} kat`); }
+  else if (s.tur === 'MUAYENE') { const n = s.faturaAdet != null ? s.faturaAdet : s.adet; ad = s.ad + gun + (n > 1 ? ` × ${n}` : ''); if (!s.hata && n > 0) alt.push(`SGK'nın ödediği ${tl(s.kdvliBedel)}${n > 1 ? ' (muayene başına)' : ''}`); }
   else if (s.kapsamDisi) { ad = `${s.kod} ${s.ad}`; alt.push('diş tedavisi (EK-2/Ç)', 'SGK ödemez', 'ücret hastanenin kendi fiyatı, SUT sınırı yok'); }
-  else if (s.paketIci) { ad = `${s.kod} ${s.ad}`; }
-  else { ad = `${s.kod} ${s.ad}`; if (!s.hata) alt.push(s.listeKod === '2C' ? 'ameliyat paketi (EK-2/C)' : s.listeKod === '2Ç' ? 'diş tedavisi (EK-2/Ç)' : s.basvuru === 'AYAKTAN' && s.ek2a2 ? 'muayene ücretine ek faturalanır (EK-2/A-2)' : 'hizmet başı (EK-2/B)', `SGK'nın ödediği ${tl(s.kdvliBedel)}`); }
+  else if (s.paketIci) { ad = `${s.kod} ${s.ad}${gun}`; }
+  else { ad = `${s.kod} ${s.ad}${gun}`; if (!s.hata) alt.push(s.listeKod === '2C' ? 'ameliyat paketi (EK-2/C)' : s.listeKod === '2Ç' ? 'diş tedavisi (EK-2/Ç)' : s.basvuru === 'AYAKTAN' && s.ek2a2 ? 'muayene ücretine ek faturalanır (EK-2/A-2)' : 'hizmet başı (EK-2/B)', `SGK'nın ödediği ${tl(s.kdvliBedel)}`); }
   if (s.hata) alt = [s.hata];
   const muaf = s.engel && s.engel.length;
   if (s.paketIci) alt.push('muayene ücretine dahil (EK-2/A)', 'SGK ayrıca ödemez', 'fark istenemez (SUT 1.9.1(1)-c)');
-  else if (muaf) alt.push(`fark alınamaz (SUT ${s.engel[0].no})`); else if (!s.hata && s.carpan && s.tur !== 'OTELCILIK') alt.push(`fark en fazla %${Math.round(s.carpan * 100)}`);
-  if ((s.kontrolGunler || []).length) alt.push(`${s.kontrolGunler.length > 1 ? s.kontrolGunler.length + ' ' : ''}kontrol muayenesi: fark yok (SUT 2.2.1.B-1(2))`);
+  else if (muaf) alt.push(`fark alınamaz (SUT ${s.engel[0].no})`); else if (!s.hata && s.carpan && s.tur !== 'OTELCILIK' && !(s.tur === 'MUAYENE' && s.faturaAdet === 0)) alt.push(`fark en fazla %${Math.round(s.carpan * 100)}`);
+  if ((s.kontrolGunler || []).length) alt.push(`kontrol muayenesi: SGK'ya faturalanmaz, hastane ücret isteyemez (SUT 2.2.1.B-1(2))`);
   const tut = muaf || s.hata || s.kapsamDisi ? 0 : s.ilaveMaxKdv || 0;
   const html = `<div class="fs"><div class="fs-ust"><span class="fs-ad">${esc(ad)}</span><span class="fs-tut${tut || s.kapsamDisi ? '' : ' sifir'}">${s.kapsamDisi ? 'serbest' : esc(M.tl(tut))}</span></div><div class="fs-alt${muaf && !s.paketIci ? ' alinamaz' : ''}">${esc(alt.join(' · '))}</div>${(s.birlikte || []).length ? `<div class="fs-etiket">${s.birlikte.map((b) => `<span class="fs-birlikte">${esc(b.kod)} ile birlikte faturalanamaz</span>`).join('')}</div>` : ''}</div>`;
   const metin = `• ${ad}: ${s.kapsamDisi ? 'SGK ödemez, ücret hastanenin fiyatı (SUT sınırı yok)' : s.paketIci ? 'muayene ücretine dahil (EK-2/A); SGK ayrıca ödemez, fark istenemez (SUT 1.9.1(1)-c)' : muaf ? 'fark alınamaz (SUT ' + s.engel[0].no + ')' : 'en fazla ' + tl(tut)}${(() => { const a = muaf ? alt.filter((x) => !/^fark alınamaz/.test(x)) : alt; return a.length && !s.paketIci ? '\n  ' + a.join(' · ') : ''; })()}${(s.birlikte || []).length ? '\n  ' + s.birlikte.map((x) => x.kod).join(', ') + ' ile birlikte faturalanamaz' : ''}`;
@@ -1049,33 +1066,42 @@ function ohCiz(rA, rY, vA, vY) {
     $(id).innerHTML = OH.kalemler.map((k, i) => {
       if (k.asama !== asama) return '';
       const s = satirBul(k, i); const ad = s ? s.ad : (k.kod || '');
-      const kontrol = k.tur === 'MUAYENE' ? `<label class="chk oh-kontrol" data-ipucu="Tahlil ve tetkik sonuçlarını göstermek için 10 gün içinde aynı bölüme yeniden muayene olacaksanız işaretleyin. Bu kontrol muayenesidir; hastane fark isteyemez (SUT 2.2.1.B-1(2))."><input type="checkbox" data-kontrol ${k.kontrol ? 'checked' : ''}>Sonuçlar için 10 gün içinde tekrar muayene olacağım</label>` : '';
-      return `<div class="line" data-i="${i}"><div class="hd"><div class="hd-sol"><span class="tip">${k.tur === 'MUAYENE' ? 'Muayene' : asama === 'A' ? 'Tetkik' : 'İşlem'}</span><strong>${esc(s && s.kod && k.tur !== 'MUAYENE' ? s.kod : '')}</strong> ${esc(ad)}${kontrol}</div><div class="row" style="flex:none"><label class="oh-adet">${k.tur === 'MUAYENE' ? 'Sayı' : 'Adet'}<input type="number" min="1" value="${esc(k.adet || 1)}"></label><button type="button" class="x sil" data-ik="sil" data-sil aria-label="Kaldır">Kaldır</button></div></div></div>`;
+      const kont = s && (s.kontrolGunler || []).length ? `<span class="oh-kontrol-not">Kontrol muayenesi: aynı bölümdeki ${esc(M.tarihTR((s.kontrolIlk || [])[0] || ''))} tarihli ücretli muayeneden sonraki 10 gün içinde; hastane bu muayene için ücret isteyemez</span>` : '';
+      const tarihAlan = asama === 'A' ? `<label class="oh-tarih">Tarih<input type="date" data-tarih value="${esc(k.tarih || $('ohTarihA').value)}"></label>` : '';
+      return `<div class="line" data-i="${i}"><div class="hd"><div class="hd-sol"><span class="tip">${k.tur === 'MUAYENE' ? 'Muayene' : asama === 'A' ? 'Tetkik' : 'İşlem'}</span><strong>${esc(s && s.kod && k.tur !== 'MUAYENE' ? s.kod : '')}</strong> ${esc(ad)}${kont}</div><div class="row" style="flex:none">${tarihAlan}${k.tur === 'MUAYENE' ? '' : `<label class="oh-adet">Adet<input type="number" min="1" value="${esc(k.adet || 1)}"></label>`}<button type="button" class="x sil" data-ik="sil" data-sil aria-label="Kaldır">Kaldır</button></div></div></div>`;
     }).join('') || bos;
   }
   ipuclari($('ohKalemlerA'));
+  if (OH.tarihOdak != null) { const i = OH.tarihOdak; OH.tarihOdak = null; setTimeout(() => { const el = document.querySelector(`#ohKalemlerA .line[data-i="${i}"] input[data-tarih]`); if (el) { el.closest('.line').classList.add('oh-yeni'); el.focus(); el.select && el.select(); } }, 60); } // tarih alanı Türkçe biçime çevrildikten sonra odaklanır
   const ciftler = [...ohBirlikteCiz(rA, $('ohBirlikteA')), ...ohBirlikteCiz(rY, $('ohBirlikte'))];
   const S = M.SUNUCULAR[vA.sunucu];
   const asamalar = [rA && { r: rA, v: vA, no: 1, ad: 'Muayene ve tetkikler', ek: 'ayaktan' }, rY && { r: rY, v: vY, no: 2, ad: 'Ameliyat ya da tedavi', ek: $('ohBasvuru').selectedOptions[0].textContent.replace(/\s*\(.*\)/, '').toLocaleLowerCase('tr-TR') }].filter(Boolean);
   $('ohFisAlt').textContent = asamalar.length ? `${S.ad}, ${asamalar.map((a) => M.tarihTR(a.v.tarih)).filter((x, i, l) => l.indexOf(x) === i).join(' ve ')}` : S.ad;
   if (!asamalar.length) { OH.metin = ''; $('ohAltBar').hidden = true; $('ohCetvel').innerHTML = '<p class="fis-bos">Muayene, tetkik ya da ameliyat eklediğinizde hesap burada görünür.</p>'; ['ohIlave', 'ohKatilim', 'ohToplam'].forEach((id) => ($(id).textContent = '–')); $('ohDamga').hidden = true; $('ohBilgi').innerHTML = ''; $('ohMeta').textContent = ''; return; }
-  let html = ''; const metinler = []; let ilave = 0, katT = 0;
+  let html = ''; const metinler = []; let ilave = 0, katT = 0, odT = 0, fazlaT = 0, odVar = false;
   for (const a of asamalar) {
     const r = a.r; let ic = ''; const mt = [];
     const sira = (s) => (s.tur === 'MUAYENE' ? 0 : s.tur === 'OTELCILIK' ? 2 : 1);
     const paket = r.satirlar.filter((s) => s.paketIci && !s.hata);
-    for (const s of r.satirlar.filter((s) => !paket.includes(s)).sort((x, y) => sira(x) - sira(y))) { const x = ohSatir(s); ic += x.html; mt.push(x.metin); }
+    const gunGoster = a.no === 1 && new Set(r.satirlar.map((s) => s.tarih)).size > 1;
+    for (const s of r.satirlar.filter((s) => !paket.includes(s)).sort((x, y) => sira(x) - sira(y) || String(x.tarih).localeCompare(String(y.tarih)))) { const x = ohSatir(s, gunGoster); ic += x.html; mt.push(x.metin); }
     if (paket.length) {
       const bas = `${paket.length} tetkik muayene ücretine dahil`;
       ic += `<div class="fs fs-grup"><div class="fs-ust"><span class="fs-ad">${esc(bas)}</span><span class="fs-tut sifir">${esc(M.tl(0))}</span></div><div class="fs-alt">SGK'ya ayrıca faturalanmaz, fark istenemez (SUT 2.2.1.B-1(1), 1.9.1(1)-c)</div><details><summary>Tetkikleri göster</summary><ul>${paket.map((s) => `<li><b>${esc(s.kod)}</b> ${esc(s.ad)}${s.adet > 1 ? ` × ${s.adet}` : ''}</li>`).join('')}</ul></details></div>`;
       mt.push(`• ${bas}: fark istenemez (SUT 2.2.1.B-1(1), 1.9.1(1)-c)\n${paket.map((s) => `  - ${s.kod} ${s.ad}${s.adet > 1 ? ` × ${s.adet}` : ''}`).join('\n')}`);
     }
     const kat = r.katilim || { kalemler: [], toplam: 0 };
-    kat.kalemler.forEach((k) => { const kad = k.ad.replace('Hekim muayenesi katılım payı', 'Muayene katılım payı'); const kalt = (k.engel && k.engel.replace(/\((?=\d\.\d)/, '(SUT ')) || `${k.tahsilEden === 'Eczane' ? 'eczanede' : /aylık/i.test(k.tahsilEden) ? 'gelir ya da aylığınızdan kesilir' : 'hastanede ödenir'} (SUT ${k.madde})`; ic += `<div class="fs"><div class="fs-ust"><span class="fs-ad">${esc(kad)}</span><span class="fs-tut${k.tutar ? '' : ' sifir'}">${esc(M.tl(k.tutar))}</span></div><div class="fs-alt">${esc(kalt)}</div></div>`; mt.push(`• ${kad}: ${tl(k.tutar)}\n  ${kalt}`); });
+    kat.kalemler.filter((k) => k.tutar || k.engel).forEach((k) => { const kad = k.ad.replace('Hekim muayenesi katılım payı', 'Muayene katılım payı'); const kalt = (k.engel && k.engel.replace(/\((?=\d\.\d)/, '(SUT ')) || `${k.tahsilEden === 'Eczane' ? 'eczanede' : /aylık/i.test(k.tahsilEden) ? 'gelir ya da aylığınızdan kesilir' : 'hastanede ödenir'} (SUT ${k.madde})`; ic += `<div class="fs"><div class="fs-ust"><span class="fs-ad">${esc(kad)}</span><span class="fs-tut${k.tutar ? '' : ' sifir'}">${esc(M.tl(k.tutar))}</span></div><div class="fs-alt">${esc(kalt)}</div></div>`; mt.push(`• ${kad}: ${tl(k.tutar)}\n  ${kalt}`); });
     const ai = r.toplam.azami || 0, ak = kat.toplam || 0, at = Math.round((ai + ak) * 100) / 100;
     ilave += ai; katT += ak;
     const cok = asamalar.length > 1;
-    html += `<section class="fis-asama"><div class="fis-asama-bas"><b>${cok ? `<span class="oh-no">${a.no}</span>` : ''}${esc(a.ad)}</b><span>${esc(M.tarihTR(a.v.tarih))} · ${esc(a.ek)}</span></div><div class="fis-liste">${ic}</div>${cok ? `<div class="fis-ara"><span>Bu aşamada en fazla</span><b>${esc(tl(at))}</b></div>` : ''}</section>`;
+    const odStr = $(a.no === 1 ? 'ohOdenenA' : 'ohOdenen').value, od = odStr === '' ? null : Math.round(+odStr * 100) / 100;
+    if (od != null && !(a.r.satirlar.some((s) => s.kapsamDisi))) {
+      const fz = Math.max(0, Math.round((od - at) * 100) / 100); odT += od; fazlaT += fz; odVar = true;
+      ic += `<div class="fs fs-odenen"><div class="fs-ust"><span class="fs-ad">Ödediğiniz</span><span class="fs-tut">${esc(tl(od))}</span></div></div><div class="fs fs-odenen${fz ? ' fs-fazla' : ''}"><div class="fs-ust"><span class="fs-ad">${fz ? 'Fazla ödediğiniz' : 'Fazla ödeme yok'}</span><span class="fs-tut${fz ? '' : ' sifir'}">${esc(tl(fz))}</span></div><div class="fs-alt">ödediğiniz ${esc(tl(od))} − SUT'a göre en fazla ${esc(tl(at))}</div></div>`;
+      mt.push(`• Ödediğiniz: ${tl(od)}; SUT'a göre en fazla ${tl(at)}; fazla ödenen: ${tl(fz)}`);
+    }
+    html += `<section class="fis-asama"><div class="fis-asama-bas"><b>${cok ? `<span class="oh-no">${a.no}</span>` : ''}${esc(a.ad)}</b><span>${esc((() => { const g = [...new Set(r.satirlar.map((s) => s.tarih).filter(Boolean))].sort(); return g.length > 1 ? `${M.tarihTR(g[0])} – ${M.tarihTR(g[g.length - 1])}` : M.tarihTR(a.v.tarih); })())} · ${esc(a.ek)}</span></div><div class="fis-liste">${ic}</div>${cok ? `<div class="fis-ara"><span>Bu aşamada en fazla</span><b>${esc(tl(at))}</b></div>` : ''}</section>`;
     metinler.push(`${a.no}. ${a.ad} (${M.tarihTR(a.v.tarih)}, ${a.ek})`, ...mt, ...(cok ? [`  Bu aşamada en fazla: ${tl(at)}`] : []), '');
   }
   $('ohCetvel').innerHTML = html;
@@ -1085,13 +1111,13 @@ function ohCiz(rA, rY, vA, vY) {
   const disDisi = sat.filter((s) => s.kapsamDisi);
   $('ohEngelliKutu').hidden = !sat.some((s) => s.listeKod === '2Ç') && !$('ohEngelli').checked;
   $('ohIlave').textContent = tl(ilave); $('ohKatilim').textContent = tl(katT); $('ohToplam').textContent = disDisi.length ? (top ? tl(top) + ' + diş ücreti' : 'sınır yok') : tl(top);
-  $('ohAltBar').hidden = false; $('ohAltTutar').textContent = $('ohToplam').textContent;
+  $('ohAltBar').hidden = false; $('ohAltEtiket').textContent = odVar ? (fazlaT > 0 ? 'Fazla ödediğiniz' : 'Fazla ödeme yok') : 'Ödeyebileceğiniz en fazla'; $('ohAltTutar').textContent = odVar ? tl(fazlaT) : $('ohToplam').textContent;
   ['ohToplam', 'ohAltTutar'].forEach((id) => { const m = /^(.*\d) TL$/.exec($(id).textContent); if (m) $(id).innerHTML = `${esc(m[1])}<small>TL</small>`; });
   const d = $('ohDamga'); d.hidden = false;
   const kisiMuafD = sat.some((s) => (s.engel || []).some((e) => /^1\.9\.2/.test(e.no)));
   const IK_BILGI = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
-  d.className = 'damga ' + (ilave === 0 && !disDisi.length ? 'uygun' : 'notr');
-  d.innerHTML = IK_BILGI + (disDisi.length ? `<div><b>Diş tedavisinde fiyat serbest</b><small>Özel sağlık kuruluşunda SGK ödemez; SUT sınırı uygulanmaz.</small></div>` : ilave === 0 ? `<div><b>Hastane farkı ödenmez</b><small>${katT ? 'Yalnız yasal katılım payı ödenir.' : kisiMuafD ? 'Sigorta durumunuz nedeniyle fark ve katılım payı alınmaz.' : 'SUT\'a göre bu tedavi için fark istenemez.'}</small></div>` : `<div><b>En fazla ${esc(tl(top))} ödersiniz</b><small>KDV dahil üst sınır; hastane daha azını isteyebilir.</small></div>`);
+  d.className = 'damga ' + (odVar ? (fazlaT > 0 ? '' : 'uygun') : ilave === 0 && !disDisi.length ? 'uygun' : 'notr');
+  d.innerHTML = odVar ? (fazlaT > 0 ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg><div><b>${esc(tl(fazlaT))} fazla ödemişsiniz</b><small>Ödediğiniz ${esc(tl(odT))}, SUT'a göre en fazla ödemeniz gereken tutarı aşıyor.</small></div>` : `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><div><b>Fazla ödeme görünmüyor</b><small>Ödediğiniz ${esc(tl(odT))}, SUT'a göre üst sınırın içinde.</small></div>`) : IK_BILGI + (disDisi.length ? `<div><b>Diş tedavisinde fiyat serbest</b><small>Özel sağlık kuruluşunda SGK ödemez; SUT sınırı uygulanmaz.</small></div>` : ilave === 0 ? `<div><b>Hastane farkı ödenmez</b><small>${katT ? 'Yalnız yasal katılım payı ödenir.' : kisiMuafD ? 'Sigorta durumunuz nedeniyle fark ve katılım payı alınmaz.' : 'SUT\'a göre bu tedavi için fark istenemez.'}</small></div>` : `<div><b>En fazla ${esc(tl(top))} ödersiniz</b><small>KDV dahil üst sınır; hastane daha azını isteyebilir.</small></div>`);
   const tarihListe = [...new Set(asamalar.map((a) => M.tarihTR(a.v.tarih)))]; const tarihler = tarihListe.join(' ve '); const tarihEk = tarihListe.length > 1 ? 'tarihlerinde' : 'tarihinde';
   $('ohMeta').textContent = `Tutarlar KDV dahil; ${tarihler} ${tarihEk} yürürlükteki SUT listeleriyle hesaplandı.`;
   const b = [];
@@ -1112,8 +1138,8 @@ function ohCiz(rA, rY, vA, vY) {
   const farkNotu = !kisiMuaf; // kişi muafsa fark üst sınırıyla ilgili notlar gösterilmez
   if (ilave > 0) b.push("Hesaplanan tutar SUT'un izin verdiği üst sınırdır: SGK'nın hastaneye ödediği bedelin en fazla iki katı. Hastane daha az isteyebilir, daha fazlasını isteyemez.");
   if (farkNotu && satA.some((s) => s.paketIci) || satA.some((s) => s.tur === 'ISLEM' && s.ek2a2)) b.push("Muayene günü istenen tahlil ve tetkiklerin çoğu (kan ve idrar tahlilleri, röntgen, ultrason gibi) muayene ücretine dahildir. Hastane bunları SGK'ya ayrıca faturalayamaz ve sizden fark isteyemez (SUT 2.2.1.B-1(1), 1.9.1(1)-c). MR, tomografi gibi EK-2/A-2 listesindeki tetkikler ise ayrıca faturalanır; bunlar için fark istenebilir.");
-  if (farkNotu && satA.some((s) => (s.kontrolGunler || []).length)) b.push("Sonuçlarınızı göstermek için 10 gün içinde aynı hastanede aynı bölüme yaptığınız muayene kontrol muayenesidir: SGK'ya faturalanmaz, hastane fark isteyemez (SUT 2.2.1.B-1(2))." + ((rA && rA.katilim && rA.katilim.toplam) ? ' Bu muayenenin katılım payı SUT\'ta ayrıca düzenlenmediğinden hesaba üst sınır olarak eklendi.' : ''));
-  if (farkNotu && satA.some((s) => s.tur === 'MUAYENE' && s.adet > 1 && !(s.kontrolGunler || []).length)) b.push("Aynı bölüme, ücret ödediğiniz muayeneden sonraki 10 gün içinde aynı hastanede yapılan muayeneler kontrol muayenesidir; hastane bunlar için fark isteyemez (SUT 2.2.1.B-1(2)). Muayene sayısını artırdığınızda hesap, muayenelerin arasında 10 günden fazla olduğunu varsayar.");
+  if (farkNotu && satA.some((s) => (s.kontrolGunler || []).length)) b.push("Aynı hastanede aynı bölüme, ücretli muayeneden itibaren 10 gün içinde yapılan muayene kontrol muayenesidir: SGK'ya faturalanmaz; hastane bu muayene için muayene ücreti, fark ya da katılım payı isteyemez (SUT 2.2.1.B-1(2)). O gün yapılan tahlil, tetkik ya da tedaviler ayrıca hesaplanır.")
+  if (farkNotu && rA && new Set(satA.filter((s) => s.tur === 'MUAYENE').map((s) => String(s.girdi.brans))).size < satA.filter((s) => s.tur === 'MUAYENE').length && !satA.some((s) => (s.kontrolGunler || []).length)) b.push("Aynı bölümdeki muayeneler arasında 10 günden fazla olduğundan her biri ayrı ücretli muayene olarak hesaplandı. Aradaki süre 10 gün ya da daha azsa tarihleri düzeltin; o muayene kontrol muayenesi sayılır.")
   if (farkNotu && rA && rY && satA.some((s) => s.tur === 'MUAYENE') && vY.tarih > vA.tarih) b.push("Ameliyat ya da işlem muayeneden sonra randevuyla başka bir gün yapılırsa o gün için yeniden muayene ücreti istenmez; yalnız yapılan işlem faturalanır (SUT 2.2.1.B-1(3)).");
   if (farkNotu && satY.some((s) => s.listeKod === '2C' && !s.hata)) b.push("Ameliyat paket fiyatı (EK-2/C), hastaneye yatışınızdan sonraki yatak, muayene, ameliyat, anestezi, ilaç, sarf malzemesi ve tahlilleri kapsar; bunlar için ayrıca fark istenemez (SUT 2.2.2.B-1). Yatıştan önce, muayene gününde yapılanlar bu pakete girmez. Ayrıca istenebilecek fark, standart dışı oda tercihidir.");
   if (farkNotu && satY.some((s) => s.listeKod === '2C' && !s.hata)) b.push("Taburcu olduktan sonraki 10 gün içinde aynı hastanede aynı bölüme yapılan kontrol muayeneleri ve bu muayenede istenen rutin tahlil, EKG ve röntgenler ameliyat paketine dahildir; bunlar için ücret ya da fark istenemez (SUT 2.2.2.B-3). MR, tomografi gibi EK-2/A-2 listesindeki tetkikler bu kapsamın dışındadır.");
@@ -1127,11 +1153,14 @@ function ohCiz(rA, rY, vA, vY) {
     if (malzeme.length) { const m = malzeme.map(kucuk).join('; '); b.push(`${s.ad}: bu işlemde kullanılan ${m} işlem fiyatına dahil değildir, SGK'ya ayrıca faturalanır. Bedelini SGK öder; hastane bunun için sizden fark isteyemez (SUT 1.9.1(1)-c). Hastane SGK'nın ödemediği bir ${malzeme.length === 1 && malzeme[0].split(/\s+/).length <= 3 ? kucuk(malzeme[0]) : 'ürün'} önerirse fiyatını işlemden önce yazılı isteyin.`); }
     if (islem.length) b.push(`${s.ad}: ${islem.map(kucuk).join('; ')} ayrıca faturalanır ve bu hesaba dahil değildir; bunun için de SUT sınırları içinde fark istenebilir.`);
   });
-  if (farkNotu && sat.some((s) => s.tur === 'OTELCILIK')) b.push('Oda farkı, standart yatak bedelinin tek kişilik odada (banyo, TV ve telefon varsa) en fazla 3 katı, iki kişilik odada en fazla 1,5 katıdır (SUT 1.9.4).');
+  if (farkNotu && sat.some((s) => s.tur === 'OTELCILIK' && s.girdi.oda === 'GUNUBIRLIK')) b.push('Günübirlik tedavide oda farkı, günübirlik tedavi odası tercih edildiyse gündüz yatak bedelinin en fazla 3 katıdır; standart yatakta oda farkı istenemez (SUT 1.9.4).');
+  if (farkNotu && sat.some((s) => s.tur === 'OTELCILIK' && s.girdi.oda !== 'GUNUBIRLIK')) b.push('Oda farkı, standart yatak bedelinin tek kişilik odada (banyo, TV ve telefon varsa) en fazla 3 katı, iki kişilik odada en fazla 1,5 katıdır (SUT 1.9.4).');
   if (farkNotu) b.push('Hastane, farkı işlemden önce size yazılı olarak bildirip onayınızı almak zorundadır (SUT 1.9.1(5)). Hastanede kaldıysanız taburcu olurken aldığınız hizmetleri ve ödediğiniz farkı gösteren belgeyi isteyin (SUT 1.9.1(7)).');
   if (farkNotu) b.push('Acil durumlarda, acil hal sürdüğü sürece fark alınamaz.');
+  if (rY && $('ohNeden').value) b.push(`Bu hesapta tedavinin ${$('ohNeden').value === 'YANIK' ? 'yanık tedavisi' : 'doğuştan bir bozukluk (doğumsal anomali) için'} olduğu kabul edildi (SUT 1.9.3(1)-${$('ohNeden').value === 'YANIK' ? 'c' : 'f'}). Muafiyet tanınıza bağlıdır: epikrizde ya da raporda tanı kodunun (${$('ohNeden').value === 'YANIK' ? 'T20–T32' : 'Q'} ile başlayan) yazılmasını isteyin; hastane fark isterse bu belgeyle itiraz edebilirsiniz.`);
   b.push('SGK kapsamında olmayan hizmetler (estetik amaçlı işlemler, kurumun ödemediği özel tercihler gibi) bu hesaba girmez; fiyatlarını hastaneden yazılı olarak isteyin.');
   asamalar.flatMap((a) => a.r.uyarilar).filter((u, i, l) => l.indexOf(u) === i && /yüklü sürümlerde yok|bulunamadı/i.test(u)).forEach((u) => b.unshift(u));
+  if (odVar && fazlaT > 0) b.unshift(`Fazla ödediğiniz ${tl(fazlaT)} için önce hastaneye yazılı olarak iade başvurusu yapın; sonuç alamazsanız e-Devlet üzerinden tüketici hakem heyetine başvurabilirsiniz. Ödediğiniz tutarda SGK'nın ödemediği bir hizmet ya da ürün (estetik işlem, SGK'nın karşılamadığı malzeme gibi) varsa o kısım bu hesapta yoktur; onu düşerek değerlendirin.`);
   if (kisiMetin) b.unshift(kisiMetin);
   const kutuMetin = (() => { const x = document.createElement('div'); x.innerHTML = kutu; return x.textContent.trim(); })();
   if (kutuMetin) b.unshift(kutuMetin);
@@ -1140,7 +1169,7 @@ function ohCiz(rA, rY, vA, vY) {
   const kosul = [`Hastane: ${S.ad}`, `Sigorta: ${secMetin('ohKisi')}`];
   { const y = +$('ohYas').value || 0, g = $('ohYasGunKutu').hidden ? '' : $('ohYasGun').value; kosul.push(y >= 1 ? `Yaş: ${y}` : g !== '' ? `Yaş: ${g} günlük${+g <= 28 ? ' (yenidoğan)' : ''}` : 'Yaş: 1 yaşından küçük'); }
   if (rA && $('ohSevk').checked) kosul.push('Aile hekimi sevkiyle');
-  if (rY) kosul.push(`Ameliyat/tedavi: ${secMetin('ohBasvuru')}${$('ohBasvuru').value === 'YATARAK' ? `, ${$('ohOda').value ? secMetin('ohOda').toLocaleLowerCase('tr-TR') : 'standart oda'}, ${$('ohGece').value || 1} gece` : ''}`);
+  if (rY) kosul.push(`Ameliyat/tedavi: ${secMetin('ohBasvuru')}${$('ohBasvuru').value === 'YATARAK' ? `, ${$('ohOda').value ? secMetin('ohOda').toLocaleLowerCase('tr-TR') : 'standart oda'}, ${$('ohGece').value || 1} gece` : $('ohBasvuru').value === 'GUNUBIRLIK' ? `, ${$('ohOdaG').value ? 'günübirlik tedavi odası' : 'standart yatak'}` : ''}${$('ohNeden').value ? `, neden: ${secMetin('ohNeden').toLocaleLowerCase('tr-TR')}` : ''}`);
   if (S.ilave === 'OGRETIM_UYESI' && $('ohOgretim').checked) kosul.push('Öğretim üyesine mesai dışında yaptırılacak');
   if ($('ohEngelli').checked && !$('ohEngelliKutu').hidden) kosul.push('%40 ve üzeri engelli ya da özel gereksinimli çocuk');
   OH.metin = [
@@ -1148,6 +1177,7 @@ function ohCiz(rA, rY, vA, vY) {
     ...metinler,
     ...(ciftler.length ? [...ciftler.map(([x, y]) => `DİKKAT: ${x.kod} ${x.ad} ile ${y.kod} ${y.ad} birlikte faturalanamaz; hastane ikisinden yalnız birinin bedelini isteyebilir. SUT açıklaması (${y.kaynak}): "${y.cumle}"`), ''] : []),
     `Hastane farkı en fazla: ${tl(ilave)}`, `Katılım payı: ${tl(katT)}`,
+    ...(odVar ? [`Ödediğiniz: ${tl(odT)}; fazla ödenen: ${tl(fazlaT)}`] : []),
     disDisi.length ? 'Diş tedavisi özel sağlık kuruluşunda: SGK ödemez, ücret hastanenin fiyatı (SUT sınırı yok).' : (top ? `Ödeyebileceğiniz en fazla: ${tl(top)} (KDV dahil üst sınır; hastane daha azını isteyebilir)` : `Ödeyebileceğiniz en fazla: ${tl(0)} (hastane fark${katT ? '' : ' ve katılım payı'} isteyemez)`),
     muafSat.length ? 'Not: Bu tedavi SUT 1.9.3 kapsamında; oda farkı dahil ilave ücret alınamaz.' : '', '',
     'Bilmeniz gerekenler', ...b.map((x) => `• ${x}`), '',
