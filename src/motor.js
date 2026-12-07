@@ -423,8 +423,9 @@
     const islemler = satirlar.filter((s) => s.tur === 'ISLEM' && !s.hata);
     islemler.forEach((s) => { s.birimPuan = s.puan * (1 + s.ilavePuanOrani); s.carpanlar = Array(s.adet).fill(1); });
     const seanslar = new Map();
-    islemler.forEach((s) => { if (s.seans != null && !s.paketIci) { if (!seanslar.has(s.seans)) seanslar.set(s.seans, []); seanslar.get(s.seans).push(s); } });
-    for (const [no, grup] of seanslar) {
+    islemler.forEach((s) => { if (s.seans != null && !s.paketIci) { const a = `${s.tarih || ''}|${s.seans}`; if (!seanslar.has(a)) seanslar.set(a, []); seanslar.get(a).push(s); } });
+    for (const [, grup] of seanslar) {
+      const no = grup[0].seans;
       const birimler = []; grup.forEach((s) => { for (let u = 0; u < s.adet; u++) birimler.push({ s, u }); });
       if (birimler.length < 2) continue;
       const C = grup.filter((s) => s.listeKod === '2C'), B = grup.filter((s) => s.listeKod === '2B');

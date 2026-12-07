@@ -792,7 +792,7 @@ if (document.getElementById('yanDaralt')) {
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', gorunumUygula);
 setInterval(gorunumUygula, 10 * 60 * 1000); // gökyüzü saatle değişir
 
-new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches('input[type=date]')) tarihAlani(n); n.querySelectorAll && n.querySelectorAll('input[type=date]').forEach(tarihAlani); if (n.matches('input[type=number]')) sayacAlani(n); n.querySelectorAll && n.querySelectorAll('input[type=number]').forEach(sayacAlani); } }).observe(document.body, { childList: true, subtree: true });
+new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches('input[type=date]')) tarihAlani(n); n.querySelectorAll && n.querySelectorAll('input[type=date]').forEach(tarihAlani); if (n.matches('input[type=number]')) sayacAlani(n); n.querySelectorAll && n.querySelectorAll('input[type=number]').forEach(sayacAlani); if (n.matches('select[data-hap]')) hapSecici(n); n.querySelectorAll && n.querySelectorAll('select[data-hap]').forEach(hapSecici); } }).observe(document.body, { childList: true, subtree: true });
 
 const balon = document.createElement('div'); balon.className = 'ipucu-balon'; balon.id = 'ipucuBalon'; balon.setAttribute('role', 'tooltip'); balon.hidden = true;
 document.body.appendChild(balon);
