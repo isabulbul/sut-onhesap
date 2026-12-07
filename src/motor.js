@@ -333,6 +333,7 @@
           if (kt.bilinmeyen > 0) s.notlar.push(`${kt.bilinmeyen} muayenenin günü belli değil; fiyatı kalemin tarihinden alındı ve 10 gün kuralı (2.2.1.B-1(2)) bunlara uygulanamadı.`);
         }
         s.faturaAdet = s.gunGruplari.reduce((a, o) => a + o.fatura, 0);
+        s.katilimGunleri = gunler.filter((d) => !d.kontrol).map((d) => d.t); // katılım payı yalnız faturalanan muayenelerden, her biri kendi tarihindeki tutarla
         Object.assign(s, { kod: ilk.kod, ad: ilk.ad, liste: ilk.liste, birim: ilk.birim, bedel: r2(s.gunGruplari.reduce((a, o) => a + o.birim * o.fatura, 0)) });
         s.matrah = s.bedel; satirlar.push(s); return;
       }
@@ -669,18 +670,24 @@
     const out = { kalemler: [], toplam: 0 };
     const muaf = (no) => kisi.katilimMuaf && kisi.katilimMuaf.includes(no);
     satirlar.filter((s) => !s.hata && !s.kapsamDisi && (s.tur === 'MUAYENE' || (s.kod && duz(s.kod) === '520021') || (s.listeKod === '2Ç' && s.kod === '401010'))).forEach((s) => {
-      const mv = mvBul(s.tarih); const P = (mv && mv.parametreler) || {};
       const yesil = s.kod && duz(s.kod) === '520021';
-      let birim = (P.muayene_katilim || {})[sunucu.katilim] || 0; const notlar = []; let engel = null;
+      const gunler = s.tur === 'MUAYENE' && s.katilimGunleri ? s.katilimGunleri : Array(s.faturaAdet ?? s.adet).fill(s.tarih);
+      const tutarOf = (t) => { const mv = mvBul(t); return ((mv && mv.parametreler && mv.parametreler.muayene_katilim) || {})[sunucu.katilim] || 0; };
+      const P = ((mvBul(s.tarih) || {}).parametreler) || {};
+      const notlar = []; let engel = null;
       if (muaf('1.8.1')) engel = `${kisi.ad}: muayene katılım payı alınmaz (1.8.5)`;
       else if (vaka.isKazasi) engel = 'İş kazası/meslek hastalığı nedeniyle sağlanan hizmet: katılım payı alınmaz (1.8.5(1))';
       else if (vaka.kronikMuaf) engel = 'EK-1/A kronik hastalık kapsamında muayene: katılım payı alınmaz (1.8.5(7))';
       else if (s.basvuru === 'ACIL' && !yesil) engel = 'Acil serviste verilen hizmetler: muayene katılım payı alınmaz (1.8.5(5))';
-      if (!engel && vaka.aileHekimiSevki) { birim = r2(birim * 0.5); notlar.push('Aile hekimi sevki: %50 azaltılarak (1.8.1(1))'); }
+      const sevkOran = !engel && vaka.aileHekimiSevki ? 0.5 : 1;
+      if (sevkOran < 1) notlar.push('Aile hekimi sevki: %50 azaltılarak (1.8.1(1))');
       if (!engel && vaka.onGunFarkliSunucu && P.on_gun_artis) notlar.push(`10 gün içinde aynı branşta farklı sunucu: +${P.on_gun_artis} TL (eczanede veya aylıktan tahsil edilir, 1.8.1(6))`);
-      notlar.push(`${tarihTR(s.tarih)} tarihindeki tutar: ${tl(birim)} × ${s.adet}`);
+      const grup = new Map(); gunler.forEach((t) => { const b = r2(tutarOf(t) * sevkOran); const o = grup.get(b) || { b, n: 0, t }; o.n++; grup.set(b, o); });
+      const tutar = r2([...grup.values()].reduce((a, o) => a + o.b * o.n, 0));
+      notlar.push([...grup.values()].map((o) => `${o.n} muayene × ${tl(o.b)} (${tarihTR(o.t)} tarihindeki tutar)`).join('; '));
+      const kontrolSay = (s.kontrolGunler || []).length; if (kontrolSay) notlar.push(`${kontrolSay} kontrol muayenesi faturalanmadığından katılım payı alınmaz (2.2.1.B-1(2))`);
       const tahsilEden = yesil ? 'Eczane (yeşil alan muayenesi)' : kisi.gelirAylik ? 'Kurumca gelir/aylıktan mahsup' : sunucu.tahsil === 'SUNUCU' ? 'Sağlık hizmeti sunucusu' : 'Eczane';
-      out.kalemler.push({ ad: `Hekim muayenesi katılım payı (${s.ad})`, madde: '1.8.1(1)', tutar: engel ? 0 : r2(birim * s.adet), ek: !engel && vaka.onGunFarkliSunucu ? (P.on_gun_artis || 0) : 0, tahsilEden, notlar, engel });
+      out.kalemler.push({ ad: `Hekim muayenesi katılım payı (${s.ad})`, madde: '1.8.1(1)', tutar: engel ? 0 : tutar, ek: !engel && vaka.onGunFarkliSunucu ? (P.on_gun_artis || 0) : 0, tahsilEden, notlar, engel });
     });
     satirlar.filter((s) => s.tur === 'MALZEME' && s.ek3 && /^EK-3C-[23]$|^EK-3D$/.test(s.ek3.l)).forEach((s) => {
       let engel = null;
