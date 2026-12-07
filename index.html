@@ -264,9 +264,10 @@ th{font-weight:600;font-size:12.5px;color:var(--yazi-2)}td.n,th.n{text-align:rig
 .sayac{display:flex;align-items:stretch;margin-top:5px;max-width:200px}
 .sayac input[type=number]{margin:0;border-radius:0;text-align:center;min-width:0;flex:1 1 auto;position:relative;z-index:0}
 .sayac input[type=number]:focus{z-index:1}
-.sayac button.sayac-d{flex:0 0 40px;min-height:0;height:auto;padding:0;border-radius:0;border:1px solid var(--cizgi-guclu);background:var(--yuzey-2);color:var(--birincil);font:500 20px/1 var(--sans);box-shadow:none;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.sayac button.sayac-d{display:grid;place-items:center;flex:0 0 40px;min-height:0;height:auto;padding:0;border-radius:0;border:1px solid var(--cizgi-guclu);background:var(--yuzey-2);color:var(--birincil);font:500 20px/1 var(--sans);box-shadow:none;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .sayac button.sayac-d:first-child{border-radius:var(--r-m) 0 0 var(--r-m);margin-right:-1px}
 .sayac button.sayac-d:last-child{border-radius:0 var(--r-m) var(--r-m) 0;margin-left:-1px}
+.sayac button.sayac-d svg{display:block;pointer-events:none}
 .sayac button.sayac-d:hover:not(:disabled){background:var(--birincil-acik);border-color:color-mix(in srgb,var(--birincil) 45%,var(--cizgi-guclu));position:relative;z-index:1}
 .sayac button.sayac-d:active:not(:disabled){transform:none;background:color-mix(in srgb,var(--birincil) 18%,var(--yuzey))}
 .sayac button.sayac-d:disabled{opacity:1;color:color-mix(in srgb,var(--yazi-2) 45%,transparent);cursor:default}.oh-adet{width:128px;margin:0}.row:has(>.oh-adet){align-items:flex-end}.oh-adet .sayac{margin-top:2px}
@@ -701,8 +702,8 @@ function sayacAlani(i) {
   const st = i.getAttribute('step'); if (st && st !== '1') return;
   i.dataset.sayacHazir = '1'; i.inputMode = 'numeric';
   const k = document.createElement('div'); k.className = 'sayac';
-  const dugme = (y, ad, isaret) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sayac-d'; b.tabIndex = -1; b.setAttribute('aria-label', ad); b.textContent = isaret; b.dataset.y = y; return b; };
-  const eksi = dugme(-1, 'Azalt', '−'), arti = dugme(1, 'Artır', '+');
+  const dugme = (y, ad, isaret) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sayac-d'; b.tabIndex = -1; b.setAttribute('aria-label', ad); b.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="${isaret}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`; b.dataset.y = y; return b; }; // metin karakteri yerine çizim: − ve + yazı tipinde farklı yükseklikte durur
+  const eksi = dugme(-1, 'Azalt', 'M6 12h12'), arti = dugme(1, 'Artır', 'M12 6v12M6 12h12');
   i.parentNode.insertBefore(k, i); k.append(eksi, i, arti);
   const sinir = () => ({ min: i.min !== '' ? +i.min : -Infinity, max: i.max !== '' ? +i.max : Infinity });
   const durum = () => { const { min, max } = sinir(); const v = i.value === '' ? null : +i.value; eksi.disabled = v == null || v <= min; arti.disabled = v != null && v >= max; };
