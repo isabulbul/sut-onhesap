@@ -325,10 +325,6 @@ details p{max-width:72ch}
 #v-onhesap .lines:empty{display:none}
 .oh-kontrol-not{display:block;font-size:13.5px;color:var(--ok);margin:6px 0 0;font-weight:500}
 .oh-kalem .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.oh-kalem .hd-sol{flex:1;min-width:0}
-.line .f>label:not(.chk){align-self:start}
-.line .oh-kf{margin-top:10px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px}.oh-kf>label{flex:0 1 auto;min-width:0}.oh-kf>.oh-k-tarih{flex:0 0 220px}.oh-kf>.oh-k-genis{flex:1 1 100%}.oh-kf>.oh-k-sayi,.oh-kf>.oh-adet{flex:0 0 160px}.oh-kf .chk{min-height:44px;white-space:nowrap;align-items:center}
-.oh-kf .oh-adet{width:auto}.oh-kf .seg button.seg-d{white-space:normal;line-height:1.15;padding-top:6px;padding-bottom:6px}.oh-kf .oh-k-tarih .tarih-kutu{max-width:none}
-@media(max-width:600px){.oh-kf>.oh-k-tarih,.oh-kf>.oh-k-sayi,.oh-kf>.oh-adet{flex:1 1 100%}}
 .line.oh-yeni .oh-k-tarih input{box-shadow:0 0 0 2px var(--odak)}
 .oh-odenen-f{margin-top:14px}.oh-odenen{max-width:260px}
 .fs.fs-odenen .fs-ad{font-weight:600}.fs-fazla .fs-tut{color:var(--kirmizi)}
@@ -506,6 +502,20 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
 
 @media (prefers-reduced-transparency:reduce){.fw{--fw-glass:light-dark(#f7f5f2,#2c211b);--fw-strong:light-dark(#fbfaf8,#3a2b23)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.fw{--fw-glass:light-dark(rgb(250 248 245 / .94),rgb(44 33 27 / .96))}}
+
+.line .f{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px 18px;align-items:start}
+.line .f>label{min-width:0}
+.line .f>label:not(.chk){display:block;align-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.line .f>label:has(>textarea){white-space:normal}
+.line .f>label:not(.chk)>input,.line .f>label:not(.chk)>select,.line .f>label:not(.chk)>.sayac,.line .f>label:not(.chk)>.tarih-kutu{width:100%;max-width:none}
+.line .f>.chk,.line .f>label:has(>.seg),.line .f>label:has(>textarea),.line .f>.alt-grup,.line .f>.gun-izgara,.line .f>details,.line .f>p{grid-column:1/-1}
+.line .f>.chk{min-height:40px}
+@media(min-width:601px){.line .f>.chk{white-space:nowrap}}
+.line .f .seg button.seg-d{white-space:normal;line-height:1.15;padding-top:6px;padding-bottom:6px}
+.line .f input:not([type=checkbox]):not([type=radio]),.line .f select{height:44px;min-height:44px;box-sizing:border-box}
+.line .f .sayac{height:44px;box-sizing:border-box;margin-top:5px}
+.line .f .sayac input[type=number]{height:38px;min-height:38px;margin:0}
+.fw .line .f .sayac button.sayac-d{height:38px;flex-basis:38px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
