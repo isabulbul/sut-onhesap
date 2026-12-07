@@ -192,10 +192,12 @@ details.kutu[open]>summary{margin-bottom:10px}
 .line .hd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .line .hd strong{font:700 14px var(--mono)}
 .line .hd-sol{min-width:0;flex:1 1 200px}
+.line .hd-sag{display:flex;gap:8px;align-items:flex-end;flex:none;margin-left:auto}
 .line .tip{display:inline-block;font-size:11.5px;font-weight:650;color:var(--birincil);background:var(--birincil-acik);border-radius:4px;padding:1px 6px;margin-right:8px;vertical-align:1px}
 .line .f{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin-top:12px;padding:14px;background:var(--yuzey-2);border-radius:var(--r-m)}
+.line .kucuk-alan{width:84px;margin:0;font-size:12px}.line .kucuk-alan input{min-height:36px;padding:6px 8px;margin-top:2px}
 button.kucuk{min-height:36px;padding:0 12px;font-size:13.5px}
-@media(max-width:640px){.line .hd{flex-wrap:wrap}}
+@media(max-width:640px){.line .hd{flex-wrap:wrap}.line .hd-sag{width:100%;justify-content:flex-end}}
 .ekle{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .sug{border:1px solid var(--cizgi);border-radius:var(--r-m);max-height:320px;overflow:auto;margin-top:6px;background:var(--yuzey);box-shadow:var(--golge-2)}
 .sug button{display:block;width:100%;text-align:left;background:transparent;color:var(--yazi);border:0;border-bottom:1px solid var(--cizgi);border-radius:0;font-weight:400;padding:9px 12px;min-height:0}
@@ -270,7 +272,8 @@ th{font-weight:600;font-size:12.5px;color:var(--yazi-2)}td.n,th.n{text-align:rig
 .sayac button.sayac-d svg{display:block;pointer-events:none}
 .sayac button.sayac-d:hover:not(:disabled){background:var(--birincil-acik);border-color:color-mix(in srgb,var(--birincil) 45%,var(--cizgi-guclu));position:relative;z-index:1}
 .sayac button.sayac-d:active:not(:disabled){transform:none;background:color-mix(in srgb,var(--birincil) 18%,var(--yuzey))}
-.sayac button.sayac-d:disabled{opacity:1;color:color-mix(in srgb,var(--yazi-2) 45%,transparent);cursor:default}.oh-adet{width:128px;margin:0}.row:has(>.oh-adet){align-items:flex-end}.oh-adet .sayac{margin-top:2px}
+.sayac button.sayac-d:disabled{opacity:1;color:color-mix(in srgb,var(--yazi-2) 45%,transparent);cursor:default}
+.line .kucuk-alan:has(.sayac){width:118px}.line .kucuk-alan .sayac{margin-top:2px}.line .kucuk-alan .sayac button.sayac-d{flex-basis:32px;font-size:17px}.line .kucuk-alan .sayac button.sayac-d svg{width:14px;height:14px}
 .birlikte-kutu{display:flex;gap:10px;margin:12px 0 4px;padding:12px 14px;border-radius:var(--r-m);background:var(--vurgu-acik);border:1px solid color-mix(in srgb,var(--vurgu) 45%,transparent);border-left:4px solid var(--vurgu);color:var(--yazi)}
 .birlikte-kutu[hidden]{display:none}
 .birlikte-kutu svg{width:20px;height:20px;flex:none;margin-top:1px;fill:none;stroke:var(--vurgu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -516,6 +519,12 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
 .line .f .sayac{height:44px;box-sizing:border-box;margin-top:5px}
 .line .f .sayac input[type=number]{height:38px;min-height:38px;margin:0}
 .fw .line .f .sayac button.sayac-d{height:38px;flex-basis:38px}
+
+.line .hd-sag{align-items:flex-end}
+.line .hd-sag>button{height:44px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
+.line .hd-sag .sayac{height:44px;box-sizing:border-box;margin-top:4px}
+.line .hd-sag .sayac input[type=number]{height:38px;min-height:38px;margin:0;padding:0 4px}
+.fw .line .hd-sag .sayac button.sayac-d{height:38px;flex-basis:38px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -950,10 +959,9 @@ function ohKalemFormu(k, i) {
     } else if (b === 'GUNUBIRLIK') alan.push(`<label class="oh-k-genis"${ip('Günübirlik tedavide standart yatakta oda farkı istenemez. Standart üstü bir otelcilik hizmetini (ör. ayrı oda) siz isterseniz gündüz yatak bedelinin en fazla 3 katı fark istenebilir (SUT 1.9.4).')}>Oda<select data-f="oda" data-hap>${o([['', 'Standart'], ['GUNUBIRLIK', 'Standart üstü (isteğimle)']], k.oda)}</select></label>`);
     alan.push(`<label class="oh-k-genis"${ip('Bazı tedavilerde muafiyet işlemin adından değil hastalığınızdan doğar. Doğuştan bir bozukluk (doğumsal anomali) için yapılan ameliyatlardan ve yanık tedavisinden hiçbir fark alınamaz (SUT 1.9.3(1)-c, -f). Tanınız epikrizde ya da raporda yazar: doğumsal anomalide Q, yanıkta T20–T32 ile başlayan kod.')}>Tedavinin nedeni<select data-f="neden" data-hap>${o([['', 'Diğer'], ['DOGUMSAL', 'Doğuştan bozukluk'], ['YANIK', 'Yanık']], k.neden)}</select></label>`);
   }
-  if (k.tur !== 'MUAYENE') alan.push(`<label class="oh-adet">Adet<input type="number" min="1" data-f="adet" value="${esc(k.adet || 1)}"></label>`);
   if ($('ohSunucu').value === 'DEVLET_UNIV') alan.push(`<label class="chk"${ip('Devlet üniversitesi hastanesinde fark yalnız öğretim üyesine mesai dışında özel olarak yaptırılan hizmette istenebilir (SUT 1.9.1(1)-b). Her muayene ve işlem için ayrı işaretlenir.')}><input type="checkbox" data-f="ogretim"${k.ogretim ? ' checked' : ''}>Öğretim üyesine mesai dışında</label>`);
   const tip = k.tur === 'MUAYENE' ? 'Muayene' : k.asama === 'A' ? 'Tetkik' : 'İşlem';
-  return `<div class="line oh-kalem" data-i="${i}"><div class="hd"><div class="hd-sol"><span class="tip">${tip}</span><strong class="oh-kod">${esc(k.tur !== 'MUAYENE' ? k.kod || '' : '')}</strong> <span class="oh-ad">${esc(k.ad || ohBransAd(k.brans) || '')}</span><span class="oh-kontrol-not" hidden></span></div><button type="button" class="x sil" data-ik="sil" data-sil aria-label="Kaldır">Kaldır</button></div><div class="f oh-kf">${alan.join('')}</div></div>`;
+  return `<div class="line oh-kalem" data-i="${i}"><div class="hd"><div class="hd-sol"><span class="tip">${tip}</span><strong class="oh-kod">${esc(k.tur !== 'MUAYENE' ? k.kod || '' : '')}</strong> <span class="oh-ad">${esc(k.ad || ohBransAd(k.brans) || '')}</span><span class="oh-kontrol-not" hidden></span></div><div class="hd-sag">${k.tur !== 'MUAYENE' ? `<label class="kucuk-alan"${ip('Bu işlemden kaç kez yapıldığı ya da yapılacağı.')}>Adet<input type="number" min="1" data-f="adet" value="${esc(k.adet || 1)}"></label>` : ''}<button type="button" class="x sil" data-ik="sil" data-sil aria-label="Kaldır">Kaldır</button></div></div><div class="f oh-kf">${alan.join('')}</div></div>`;
 }
 function ohEklendi(i) {
   ohListeCiz(); ohKaydet(); ohHesapla();
@@ -977,7 +985,7 @@ function ohSifirla() {
   }
 }
 function ohHazirla() {
-  if (OH.hazir) return; OH.hazir = true;
+  if (OH.hazir || !SON) return; OH.hazir = true; // veri yüklenmeden (sekme değişimiyle) çağrılırsa bekler; yükleme bitince route yeniden çağırır
   const sira = ['OZEL2', 'OZEL3', 'AFILASYON', 'VAKIF_UNIV', 'OTM', 'ODM', 'DEVLET_UNIV', 'EAH', 'BAKANLIK3', 'RESMI2', 'ADSM'];
   $('ohSunucu').innerHTML = sira.filter((k) => M.SUNUCULAR[k]).map((k) => `<option value="${k}">${esc(M.SUNUCULAR[k].ad)}${M.SUNUCULAR[k].ilave === 'YOK' ? ' (kamu; yalnız oda farkı)' : ''}</option>`).join('');
   $('ohKisi').innerHTML = Object.entries(M.KISILER).map(([k, v]) => `<option value="${k}">${esc(v.ad)}</option>`).join('');
