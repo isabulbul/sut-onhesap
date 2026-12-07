@@ -218,7 +218,7 @@
     const dogum = vaka.kisi && /^\d{4}-\d{2}-\d{2}$/.test(vaka.kisi.dogumTarihi || '') ? vaka.kisi.dogumTarihi : null;
     const gunYasi = (t) => (dogum && t ? gunFarkiG(dogum, t) : yasGun);
     const yilYasi = (t) => { if (!dogum || !t) return yas; let y = +t.slice(0, 4) - +dogum.slice(0, 4); if (t.slice(5) < dogum.slice(5)) y--; return y; };
-    const ek2aPaket = vaka.ek2aPaket === true; // varsayılan kapalı: tetkikler EK-2/B üzerinden ayrıca hesaplanır
+    const ek2aPaket = vaka.ek2aPaket !== false;
 
     const girdiKalemler = [...(vaka.kalemler || [])];
     const vMuayene = vaka.muayene || 'EK2A';
@@ -413,7 +413,12 @@
       s.etiketler = et.filter((x) => x !== 'EK1C');
       satirlar.push(s);
     });
-    satirlar.forEach((s) => { if (s.paketIciAday && !bransYildiz) s.paketIci = true; });
+    const muayeneVar = satirlar.some((x) => x.tur === 'MUAYENE' && !x.hata && x.liste === 'EK-2/A');
+    satirlar.forEach((s) => {
+      if (!s.paketIciAday || bransYildiz) return;
+      if (muayeneVar) s.paketIci = true;
+      else s.notlar.push('Dosyada EK-2/A muayenesi bulunmadığından muayene ücretine dahil sayılmadı; hizmet başı hesaplandı.');
+    });
 
     const islemler = satirlar.filter((s) => s.tur === 'ISLEM' && !s.hata);
     islemler.forEach((s) => { s.birimPuan = s.puan * (1 + s.ilavePuanOrani); s.carpanlar = Array(s.adet).fill(1); });
