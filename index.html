@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="simge-180.png">
 <link rel="icon" type="image/png" href="simge-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* hasta modu: yalnız ön hesap (iPhone sürümü <html data-mod="hasta"> ile, ya da adrese ?hasta eklenerek) */if(document.documentElement.dataset.mod==="hasta"||/[?&]hasta\b/.test(location.search))document.documentElement.classList.add("hasta")</script>
+<script>/* hasta modu: yalnız ön hesap (iPhone sürümü <html data-mod="hasta"> ile, ya da adrese ?hasta eklenerek) */if(document.documentElement.dataset.mod==="hasta"||/[?&]hasta\b/.test(location.search))document.documentElement.classList.add("hasta");/* görünüm: tema ve zemin (bkz. gorunumUygula) */try{var g=JSON.parse(localStorage.getItem("sut-gorunum")||"{}");if(g.tema==="light"||g.tema==="dark")document.documentElement.dataset.theme=g.tema;document.documentElement.classList.add("fw","zemin-"+(["tas","kahve","gok"].indexOf(g.zemin)>=0?g.zemin:"tas"))}catch(e){document.documentElement.classList.add("fw","zemin-tas")}</script>
 <title>SUT Ön Hesap</title>
 <style>
 
@@ -45,6 +45,7 @@ h2{font:650 18px/1.3 var(--sans);margin:28px 0 10px}
 
 
 .kabuk{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100dvh}
+.yan{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;gap:18px;padding:18px 12px;background:var(--yuzey);border-right:1px solid var(--cizgi);z-index:20}
 nav{display:flex;flex-direction:column;gap:2px}
 nav a{display:flex;gap:10px;align-items:center;padding:8px 10px;min-height:40px;border-radius:var(--r-m);color:var(--yazi-2);text-decoration:none;font-weight:500;font-size:14.5px;transition:background-color .15s,color .15s}
 nav a:hover{background:var(--yuzey-2);color:var(--yazi)}
@@ -53,13 +54,16 @@ nav a[aria-current]{background:var(--birincil-acik);color:var(--birincil);font-w
 .icerik{min-width:0;outline:0}
 @media(max-width:900px){
  .kabuk{grid-template-columns:minmax(0,1fr)}
- nav{flex-direction:row;overflow-x:auto;flex:1 1 0;scrollbar-width:none}nav a{white-space:nowrap;padding:8px 10px}
+ .yan{height:auto;flex-direction:row;align-items:center;gap:6px 12px;padding:8px 12px;border-right:0;border-bottom:1px solid var(--cizgi);flex-wrap:wrap}
+ nav{flex-direction:row;overflow-x:auto;flex:1 1 0;scrollbar-width:none}nav a{white-space:nowrap;padding:8px 10px;flex:none}
 }
 @media(max-width:560px){nav a span,.yan-dugme span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}nav a{padding:10px}}
 
 
 .band{padding:28px clamp(16px,3vw,40px) 72px;max-width:1440px}
 .load{padding:60px clamp(16px,3vw,40px);color:var(--yazi-2)}
+
+.hasta .yan{display:none}
 .hasta .kabuk{grid-template-columns:minmax(0,1fr)}
 .hasta .band,.hasta .load{padding-top:calc(env(safe-area-inset-top) + 16px);padding-left:calc(env(safe-area-inset-left) + clamp(14px,3vw,40px));padding-right:calc(env(safe-area-inset-right) + clamp(14px,3vw,40px))}
 .oh-alt-bar{display:none}
@@ -289,7 +293,7 @@ details p{max-width:72ch}
 .sayfa-ik{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:10px;background:var(--birincil-acik);color:var(--birincil)}
 .sayfa-ik .ik{width:20px;height:20px}
 .sayfa-bas .sayfa-d{margin-left:auto;flex:none}
-.sayfa-bas>div{flex:1 1 0;min-width:0}
+.sayfa-bas>div:not(.ray){flex:1 1 0;min-width:0}
 @media (max-width:560px){.sayfa-bas{flex-wrap:wrap}.sayfa-bas .sayfa-d{margin-left:0;width:100%}}
 .sayfa-bas h1{font:650 19px/1.3 var(--sans);margin:0}
 .sayfa-bas p{margin:2px 0 0;color:var(--yazi-2);font-size:14px;max-width:70ch}
@@ -362,11 +366,14 @@ dialog::backdrop{background:rgb(8 13 25 / .5);backdrop-filter:blur(2px)}
  --odak:light-dark(#0a6cdf,#7cb6ff);--golge-1:none;--golge-2:0 14px 30px -14px var(--fw-drop);
  color:var(--yazi)}
 
-body:has(#v-onhesap.fw:not([hidden]))::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
- background:radial-gradient(90% 70% at 30% 0%,light-dark(#f6f3ee,rgb(201 142 84 / .38)) 0%,transparent 62%),radial-gradient(80% 80% at 100% 100%,light-dark(#a8a198,#4a2a1b) 0%,transparent 70%),linear-gradient(162deg,light-dark(#e2ddd5,#2d1e16),light-dark(#bdb6ac,#130c08))}
-body:has(#v-onhesap.fw:not([hidden])){background:light-dark(#cfc9c0,#1a110c)}
+html.fw body{background:light-dark(#cfc9c0,#1a110c)}
+html.fw body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;transition:opacity .4s;
+ background:radial-gradient(90% 70% at 30% 0%,light-dark(#f6f3ee,#4d443d) 0%,transparent 60%),radial-gradient(80% 80% at 100% 100%,light-dark(#a8a198,#110d0b) 0%,transparent 70%),linear-gradient(160deg,light-dark(#e2ddd5,#2e2824),light-dark(#bdb6ac,#191512))}
+html.fw.zemin-kahve body::before{background:radial-gradient(75% 60% at 18% 0%,light-dark(#fbf1e4,rgb(201 142 84 / .42)) 0%,transparent 62%),radial-gradient(60% 55% at 92% 100%,light-dark(#b98a62,#4a2a1b) 0%,transparent 70%),radial-gradient(50% 45% at 70% 35%,light-dark(transparent,rgb(120 70 40 / .35)) 0%,transparent 70%),linear-gradient(165deg,light-dark(#e6d3bc,#2d1e16),light-dark(#c9a585,#130c08))}
+html.fw.zemin-gok body::before{background:radial-gradient(58% 64% at 12% 14%,var(--gok1,#5fb0ff) 0%,transparent 70%),radial-gradient(52% 60% at 88% 10%,var(--gok2,#a6ecff) 0%,transparent 70%),radial-gradient(64% 70% at 84% 92%,var(--gok3,#b7a0ff) 0%,transparent 72%),radial-gradient(56% 60% at 8% 96%,var(--gok4,#ffd2e2) 0%,transparent 70%),var(--gok0,#8fbff5)}
+html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
 
-.fw fieldset,.fw .fis,.fw .sayfa-bas,.fw .oh-bilgi{background:var(--fw-glass);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:0;border-radius:28px;
+.fw fieldset,.fw .fis,.fw .sayfa-bas,.fw .oh-bilgi,.fw .son-liste,.fw #raporBilgi,.fw details.kutu,.fw .ozet-kart,.fw .birak{background:var(--fw-glass);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:0;border-radius:28px;
  box-shadow:inset 0 0 0 1px var(--fw-rim-low),inset 1.5px 2px 1px -1px var(--fw-rim),inset -2px -3px 6px -3px light-dark(rgb(40 30 20 / .1),rgb(0 0 0 / .35)),0 3px 8px -2px var(--fw-contact),6px 22px 48px -22px var(--fw-drop)}
 .fw fieldset{padding:20px 22px 22px;margin-bottom:18px}
 .fw legend{font:650 18px/1.25 var(--sans);letter-spacing:-.02em;margin-bottom:14px;display:flex;align-items:center;gap:10px}
@@ -438,12 +445,38 @@ body:has(#v-onhesap.fw:not([hidden])){background:light-dark(#cfc9c0,#1a110c)}
 .fw .fs summary{color:var(--fw-fg)}
 .fw .oh-bilgi{padding:20px 22px}
 
+.fw .yan{background:var(--fw-glass);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border-right:0;box-shadow:inset -1px 0 0 var(--fw-rim-low),10px 0 34px -26px var(--fw-drop)}
+.fw nav a{border-radius:999px;color:var(--fw-muted)}
+.fw nav a:hover{background:var(--fw-well);color:var(--fw-fg)}
+.fw nav a[aria-current]{background:var(--fw-raised);color:var(--fw-fg);box-shadow:inset 0 1px 0 var(--fw-rim-soft),0 4px 12px -6px var(--fw-drop)}
+.fw .kontrol li button,.fw .secenek{border:0;border-radius:16px;background:var(--fw-well);box-shadow:inset 0 0 0 1px var(--fw-rim-low)}
+.fw .kontrol li button:hover{background:var(--fw-well-h)}
+.fw .takvim{background:var(--fw-strong);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:0;border-radius:22px;box-shadow:inset 0 0 0 1px var(--fw-rim-low),0 24px 50px -20px var(--fw-drop)}
+.fw dialog::backdrop{background:light-dark(rgb(60 40 25 / .28),rgb(0 0 0 / .5));backdrop-filter:blur(3px)}
+.fw table th{color:var(--fw-muted)}
+
+.ray{display:flex;align-items:center;gap:8px;min-width:max-content;padding:6px;border-radius:999px;width:max-content;flex:none;background:var(--fw-glass);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);box-shadow:inset 0 0 0 1px var(--fw-rim-low),inset 1px 1.5px 1px -1px var(--fw-rim),0 10px 26px -16px var(--fw-drop)}
+.fw .ray button.ray-tema,.fw .ray button.ray-tema:hover{width:38px;height:38px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--fw-well);color:var(--fw-fg);box-shadow:inset 0 1px 0 var(--fw-rim-soft),inset 0 0 0 1px var(--fw-rim-low);transform:none}
+.fw .ray button.ray-tema:hover{background:var(--fw-well-h)}
+.ray-tema svg{width:20px;height:20px}
+.ray-ayrac{width:1px;height:22px;background:var(--fw-rim-low);flex:none}
+.fw .ray button.zemin,.fw .ray button.zemin:hover{width:30px;height:30px;min-height:0;padding:0;border:0;border-radius:50%;transform:none;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .45),0 2px 6px rgb(0 0 0 / .18)}
+.fw .ray button.zemin[aria-pressed=true]{box-shadow:inset 0 0 0 1px rgb(255 255 255 / .5),0 0 0 2.5px var(--fw-strong),0 0 0 4.5px var(--fw-fg)}
+.fw .ray button.zemin-tas{background:linear-gradient(160deg,light-dark(#e7e3dc,#5a514a),light-dark(#a8a299,#1f1a16))}
+.fw .ray button.zemin-kahve{background:radial-gradient(70% 70% at 30% 20%,light-dark(#fbf1e4,rgb(214 156 96 / .8)),transparent 70%),linear-gradient(160deg,light-dark(#d8bfa2,#4a2f20),light-dark(#a87d58,#160d09))}
+.fw .ray button.zemin-gok{background:radial-gradient(70% 70% at 20% 20%,#9be7ff,transparent 70%),radial-gradient(70% 70% at 90% 90%,#ff8fb1,transparent 70%),#7b5cff}
+.fw .yan .ray{margin-top:auto;align-self:center}
+.sayfa-bas .ray{margin-left:auto}.sayfa-bas .ray+.sayfa-d{margin-left:0}
+@media(max-width:560px){.sayfa-bas>div:not(.ray){flex:1 1 calc(100% - 60px)}.sayfa-bas .ray{margin-left:0}.sayfa-bas .ray+.sayfa-d{width:auto;flex:1 1 auto}}
+@media(max-width:900px){.fw .yan .ray{margin-top:0}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
+
 @media(max-width:1100px){
  .fw .oh-alt-bar:not([hidden]){background:var(--fw-strong);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-top:0;box-shadow:inset 0 1px 0 var(--fw-rim-low),0 -12px 32px -20px var(--fw-drop)}
  .fw .oh-alt-bar b{font:400 26px/1.1 var(--sans);letter-spacing:-.03em;color:var(--fw-fg)}
  .fw .oh-alt-bar b small{display:inline;font:500 14px var(--sans);letter-spacing:0;color:var(--fw-muted);margin-left:4px}
 }
-@media(max-width:600px){.fw fieldset,.fw .fis,.fw .sayfa-bas,.fw .oh-bilgi{border-radius:24px}.fw fieldset{padding:18px 16px 18px}.fw .fis-top .son dd{font-size:40px}}
+@media(max-width:600px){.fw fieldset,.fw .fis,.fw .sayfa-bas,.fw .oh-bilgi,.fw .son-liste,.fw #raporBilgi,.fw .ozet-kart{border-radius:24px}.fw fieldset{padding:18px 16px 18px}.fw .fis-top .son dd{font-size:40px}}
 
 @media (prefers-reduced-transparency:reduce){.fw{--fw-glass:light-dark(#f7f5f2,#2c211b);--fw-strong:light-dark(#fbfaf8,#3a2b23)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.fw{--fw-glass:light-dark(rgb(250 248 245 / .94),rgb(44 33 27 / .96))}}
@@ -692,6 +725,42 @@ function hapSecici(sel) {
   sel.classList.add('seg-gizli'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true'); sel.after(g); yenile();
 }
 document.querySelectorAll('select[data-hap]').forEach(hapSecici);
+const ZEMINLER = [['tas', 'Taş', 'zemin-tas'], ['kahve', 'Kahve', 'zemin-kahve'], ['gok', 'Günün saati', 'zemin-gok']]; // sınıf adları açık yazılı: iPhone derlemesi kullanılmayan CSS'i metinden arar
+const gorunumOku = () => { try { return JSON.parse(localStorage.getItem('sut-gorunum')) || {}; } catch { return {}; } };
+const gorunumYaz = (g) => { try { localStorage.setItem('sut-gorunum', JSON.stringify(g)); } catch { /* özel gezinti */ } };
+const koyuMu = (g) => g.tema === 'dark' || (g.tema !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+const gokRenkleri = (h) => h >= 21 || h < 5 ? ['#3a2a7a', '#14407a', '#5a2a6e', '#07091c', '#0c1030'] : h < 8 ? ['#c8a6ff', '#8fc6ff', '#ffd8a8', '#e9b8c8', '#ffb49a'] : h < 17 ? ['#a6ecff', '#b7a0ff', '#ffd2e2', '#8fbff5', '#5fb0ff'] : ['#d04fd8', '#ff7d98', '#2f6df2', '#7b4fe0', '#6a45ff'];
+function gorunumUygula() {
+  const g = gorunumOku(), r = document.documentElement;
+  if (g.tema === 'light' || g.tema === 'dark') r.dataset.theme = g.tema; else delete r.dataset.theme;
+  const z = ZEMINLER.some(([id]) => id === g.zemin) ? g.zemin : 'tas';
+  r.classList.add('fw'); ZEMINLER.forEach(([id, , sinif]) => r.classList.toggle(sinif, id === z));
+  const [c1, c2, c3, c4, c0] = gokRenkleri(new Date().getHours());
+  [c0, c1, c2, c3, c4].forEach((v, i) => r.style.setProperty('--gok' + i, v));
+  const k = koyuMu(g);
+  document.querySelectorAll('.ray').forEach((ray) => {
+    const t = ray.querySelector('.ray-tema'); t.setAttribute('aria-label', k ? 'Açık temaya geç' : 'Koyu temaya geç'); t.title = t.getAttribute('aria-label');
+    ray.querySelectorAll('.zemin').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.z === z)));
+  });
+}
+function gorunumDegistir(f) {
+  const uygula = () => { const g = gorunumOku(); f(g); gorunumYaz(g); gorunumUygula(); };
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(uygula); else uygula();
+}
+function rayKur() {
+  const ray = document.createElement('div'); ray.className = 'ray'; ray.setAttribute('role', 'group'); ray.setAttribute('aria-label', 'Görünüm');
+  ray.innerHTML = `<button type="button" class="ray-tema"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></button><span class="ray-ayrac" aria-hidden="true"></span>`
+    + ZEMINLER.map(([id, ad, sinif]) => `<button type="button" class="zemin ${sinif}" data-z="${id}" title="Zemin: ${ad}" aria-label="Zemin: ${ad}"></button>`).join('');
+  ray.querySelector('.ray-tema').addEventListener('click', () => gorunumDegistir((g) => { g.tema = g.tema === 'dark' ? 'light' : koyuMu(g) ? 'light' : 'dark'; }));
+  ray.querySelectorAll('.zemin').forEach((b) => b.addEventListener('click', () => gorunumDegistir((g) => { g.zemin = b.dataset.z; })));
+  const yan = document.querySelector('.yan'), dd = document.getElementById('dosyalarBtn');
+  if (yan && getComputedStyle(yan).display !== 'none' && dd) yan.insertBefore(ray, dd);
+  else { const bas = document.querySelector('#v-onhesap .sayfa-bas'); bas.insertBefore(ray, bas.querySelector('.sayfa-d')); }
+}
+rayKur(); gorunumUygula();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', gorunumUygula);
+setInterval(gorunumUygula, 10 * 60 * 1000); // gökyüzü saatle değişir
+
 new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches('input[type=date]')) tarihAlani(n); n.querySelectorAll && n.querySelectorAll('input[type=date]').forEach(tarihAlani); if (n.matches('input[type=number]')) sayacAlani(n); n.querySelectorAll && n.querySelectorAll('input[type=number]').forEach(sayacAlani); } }).observe(document.body, { childList: true, subtree: true });
 
 const balon = document.createElement('div'); balon.className = 'ipucu-balon'; balon.id = 'ipucuBalon'; balon.setAttribute('role', 'tooltip'); balon.hidden = true;
