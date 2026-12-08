@@ -526,6 +526,10 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
 .line .hd-sag .sayac input[type=number]{height:38px;min-height:38px;margin:0;padding:0 4px}
 .fw .line .hd-sag .sayac button.sayac-d{height:38px;flex-basis:38px}
 .oh-ara-not{margin:0;padding:10px 14px;font-size:13px;color:var(--yazi-2);border-top:1px solid var(--cizgi)}
+.oh-kalem .hd-sag .oh-k-tarih{width:200px;margin:0}.oh-kalem .hd-sag .oh-k-tarih .tarih-kutu{margin-top:4px}
+.oh-kalem .hd-sag .kucuk-alan{width:150px}
+.line .hd-sag>button.oh-sil{width:44px;padding:0;justify-content:center;gap:0}
+@media(max-width:600px){.oh-kalem .hd-sag{width:100%;flex-wrap:nowrap}.oh-kalem .hd-sag .oh-k-tarih{flex:1;width:auto}.oh-kalem .hd-sag .kucuk-alan{width:112px}.oh-kalem .hd-sag{gap:8px}.line .hd-sag>button.oh-sil{width:36px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -949,7 +953,8 @@ const ohBransAd = (b) => { if (b == null || typeof SON === 'undefined' || !SON) 
 function ohKalemFormu(k, i) {
   const o = (L, v) => L.map(([a, b]) => `<option value="${a}"${a === (v || '') ? ' selected' : ''}>${esc(b)}</option>`).join('');
   const ip = (t) => ` data-ipucu="${esc(t)}"`;
-  const alan = [`<label class="oh-k-tarih"${ip('Bu ' + (k.tur === 'MUAYENE' ? 'muayenenin' : k.asama === 'A' ? 'tetkiğin' : 'işlemin') + ' yapıldığı ya da yapılacağı gün. Fiyat bu tarihte geçerli SUT listesinden alınır.')}>Tarih<input type="date" data-f="tarih" value="${esc(k.tarih || bugun())}"></label>`];
+  const alan = [];
+  const tarihAlan = `<label class="oh-k-tarih"${ip('Bu ' + (k.tur === 'MUAYENE' ? 'muayenenin' : k.asama === 'A' ? 'tetkiğin' : 'işlemin') + ' yapıldığı ya da yapılacağı gün. Fiyat bu tarihte geçerli SUT listesinden alınır.')}>Tarih<input type="date" data-f="tarih" value="${esc(k.tarih || bugun())}"></label>`;
   if (k.tur === 'MUAYENE') alan.push(`<label class="chk"${ip('Bu bölüme aile hekiminizin sevkiyle geldiyseniz işaretleyin; bu muayenenin katılım payı yarıya iner (SUT 1.8.1). Sevk her muayene için ayrıdır.')}><input type="checkbox" data-f="sevk"${k.sevk ? ' checked' : ''}>Aile hekimi sevkiyle</label>`);
   if (k.asama === 'Y') {
     const b = k.basvuru || 'YATARAK';
@@ -962,7 +967,7 @@ function ohKalemFormu(k, i) {
   }
   if ($('ohSunucu').value === 'DEVLET_UNIV') alan.push(`<label class="chk"${ip('Devlet üniversitesi hastanesinde fark yalnız öğretim üyesine mesai dışında özel olarak yaptırılan hizmette istenebilir (SUT 1.9.1(1)-b). Her muayene ve işlem için ayrı işaretlenir.')}><input type="checkbox" data-f="ogretim"${k.ogretim ? ' checked' : ''}>Öğretim üyesine mesai dışında</label>`);
   const tip = k.tur === 'MUAYENE' ? 'Muayene' : k.asama === 'A' ? 'Tetkik' : 'İşlem';
-  return `<div class="line oh-kalem" data-i="${i}"><div class="hd"><div class="hd-sol"><span class="tip">${tip}</span><strong class="oh-kod">${esc(k.tur !== 'MUAYENE' ? k.kod || '' : '')}</strong> <span class="oh-ad">${esc(k.ad || ohBransAd(k.brans) || '')}</span><span class="oh-kontrol-not" hidden></span></div><div class="hd-sag">${k.tur !== 'MUAYENE' ? `<label class="kucuk-alan"${ip('Bu işlemden kaç kez yapıldığı ya da yapılacağı.')}>Adet<input type="number" min="1" data-f="adet" value="${esc(k.adet || 1)}"></label>` : ''}<button type="button" class="x sil" data-ik="sil" data-sil aria-label="Kaldır">Kaldır</button></div></div><div class="f oh-kf">${alan.join('')}</div></div>`;
+  return `<div class="line oh-kalem" data-i="${i}"><div class="hd"><div class="hd-sol"><span class="tip">${tip}</span><strong class="oh-kod">${esc(k.tur !== 'MUAYENE' ? k.kod || '' : '')}</strong> <span class="oh-ad">${esc(k.ad || ohBransAd(k.brans) || '')}</span><span class="oh-kontrol-not" hidden></span></div><div class="hd-sag">${tarihAlan}${k.tur !== 'MUAYENE' ? `<label class="kucuk-alan"${ip('Bu işlemden kaç kez yapıldığı ya da yapılacağı.')}>Adet<input type="number" min="1" data-f="adet" value="${esc(k.adet || 1)}"></label>` : ''}<button type="button" class="x sil oh-sil" data-ik="sil" data-sil aria-label="Kaldır" title="Kaldır"></button></div></div>${alan.length ? `<div class="f oh-kf">${alan.join('')}</div>` : ''}</div>`;
 }
 function ohEklendi(i) {
   ohListeCiz(); ohKaydet(); ohHesapla();
