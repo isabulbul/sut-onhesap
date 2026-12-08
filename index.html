@@ -532,6 +532,14 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
 .oh-kalem .hd-sag .oh-k-tarih,.oh-kalem .hd-sag .kucuk-alan,.oh-adet-bos{flex:0 0 auto}
 .oh-adet-bos{display:block;width:132px}
 @media(max-width:600px){.oh-kalem .hd-sag{width:100%;flex-wrap:nowrap;gap:8px}.oh-kalem .hd-sag .oh-k-tarih{width:158px}.oh-kalem .hd-sag .kucuk-alan,.oh-adet-bos{width:112px}.line .hd-sag>button.oh-sil{width:36px;margin-left:auto}}
+.oh-kalem .hd-sag .oh-k-tarih{width:136px}
+.oh-kalem .hd-sag .oh-k-tarih .tarih-kutu>input.tarih{padding-left:12px;padding-right:34px}
+.oh-kalem .hd-sag .kucuk-alan,.oh-kalem .hd-sag .oh-adet-bos{width:108px}
+@media(max-width:600px){.oh-kalem .hd-sag .oh-k-tarih{width:136px}.oh-kalem .hd-sag .kucuk-alan,.oh-kalem .hd-sag .oh-adet-bos{width:108px}}
+.fw .oh-kalem .hd-sag .sayac button.sayac-d,.fw .oh-kalem .hd-sag .sayac button.sayac-d:first-child,.fw .oh-kalem .hd-sag .sayac button.sayac-d:last-child{flex:0 0 32px;width:32px;height:32px}
+.oh-kalem .hd-sag .sayac input[type=number]{padding:0;min-width:2.2ch}
+.oh-kalem .hd-sag .oh-k-tarih,.oh-kalem .hd-sag .oh-k-tarih{width:144px}
+@media(max-width:600px){.oh-kalem .hd-sag .oh-k-tarih{width:144px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -969,7 +977,7 @@ function ohKalemFormu(k, i) {
   }
   if ($('ohSunucu').value === 'DEVLET_UNIV') alan.push(`<label class="chk"${ip('Devlet üniversitesi hastanesinde fark yalnız öğretim üyesine mesai dışında özel olarak yaptırılan hizmette istenebilir (SUT 1.9.1(1)-b). Her muayene ve işlem için ayrı işaretlenir.')}><input type="checkbox" data-f="ogretim"${k.ogretim ? ' checked' : ''}>Öğretim üyesine mesai dışında</label>`);
   const tip = k.tur === 'MUAYENE' ? 'Muayene' : k.asama === 'A' ? 'Tetkik' : 'İşlem';
-  return `<div class="line oh-kalem" data-i="${i}"><div class="hd"><div class="hd-sol"><span class="tip">${tip}</span><strong class="oh-kod">${esc(k.tur !== 'MUAYENE' ? k.kod || '' : '')}</strong> <span class="oh-ad">${esc(k.ad || ohBransAd(k.brans) || '')}</span><span class="oh-kontrol-not" hidden></span></div><div class="hd-sag">${tarihAlan}${k.tur !== 'MUAYENE' ? `<label class="kucuk-alan"${ip('Bu işlemden kaç kez yapıldığı ya da yapılacağı.')}>Adet<input type="number" min="1" data-f="adet" value="${esc(k.adet || 1)}"></label>` : '<span class="oh-adet-bos" aria-hidden="true"></span>'}<button type="button" class="x sil oh-sil" data-ik="sil" data-sil aria-label="Kaldır" title="Kaldır"></button></div></div>${alan.length ? `<div class="f oh-kf">${alan.join('')}</div>` : ''}</div>`;
+  return `<div class="line oh-kalem" data-i="${i}"><div class="hd"><div class="hd-sol"><span class="tip">${tip}</span><strong class="oh-kod">${esc(k.tur !== 'MUAYENE' ? k.kod || '' : '')}</strong> <span class="oh-ad">${esc(k.ad || ohBransAd(k.brans) || '')}</span><span class="oh-kontrol-not" hidden></span></div><div class="hd-sag">${tarihAlan}${k.tur !== 'MUAYENE' ? `<label class="kucuk-alan"${ip('Bu işlemden kaç kez yapıldığı ya da yapılacağı.')}>Adet<input type="number" min="1" max="99" data-f="adet" value="${esc(k.adet || 1)}"></label>` : '<span class="oh-adet-bos" aria-hidden="true"></span>'}<button type="button" class="x sil oh-sil" data-ik="sil" data-sil aria-label="Kaldır" title="Kaldır"></button></div></div>${alan.length ? `<div class="f oh-kf">${alan.join('')}</div>` : ''}</div>`;
 }
 function ohEklendi(i) {
   ohListeCiz(); ohKaydet(); ohHesapla();
