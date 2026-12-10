@@ -546,6 +546,8 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
 .oh-sevk-sw input[type=checkbox]:checked{background:radial-gradient(circle at 32px 50%,#fff 10.5px,transparent 11px),var(--fw-acik,var(--birincil))}
 .oh-sevk-sw input[type=checkbox]:focus-visible{outline:2px solid var(--odak);outline-offset:2px}
 .oh-kalem .hd-sag .oh-k-sevk{width:108px}
+.oh-ozet{display:block;margin-top:4px;font-size:13.5px;color:var(--yazi-2)}
+.line .hd-sol>button.oh-ac{display:flex;width:fit-content;margin-top:8px;min-height:40px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -983,7 +985,17 @@ function ohKalemFormu(k, i) {
   }
   if ($('ohSunucu').value === 'DEVLET_UNIV') alan.push(`<label class="chk"${ip('Devlet üniversitesi hastanesinde fark yalnız öğretim üyesine mesai dışında özel olarak yaptırılan hizmette istenebilir (SUT 1.9.1(1)-b). Her muayene ve işlem için ayrı işaretlenir.')}><input type="checkbox" data-f="ogretim"${k.ogretim ? ' checked' : ''}>Öğretim üyesine mesai dışında</label>`);
   const tip = k.tur === 'MUAYENE' ? 'Muayene' : k.asama === 'A' ? 'Tetkik' : 'İşlem';
-  return `<div class="line oh-kalem" data-i="${i}"><div class="hd"><div class="hd-sol"><span class="tip">${tip}</span><strong class="oh-kod">${esc(k.tur !== 'MUAYENE' ? k.kod || '' : '')}</strong> <span class="oh-ad">${esc(k.ad || ohBransAd(k.brans) || '')}</span><span class="oh-kontrol-not" hidden></span></div><div class="hd-sag">${tarihAlan}${sevkAlan}${k.tur !== 'MUAYENE' ? `<label class="kucuk-alan"${ip('Bu işlemden kaç kez yapıldığı ya da yapılacağı.')}>Adet<input type="number" min="1" max="99" data-f="adet" value="${esc(k.adet || 1)}"></label>` : ''}<button type="button" class="x sil oh-sil" data-ik="sil" data-sil aria-label="Kaldır" title="Kaldır"></button></div></div>${alan.length ? `<div class="f oh-kf">${alan.join('')}</div>` : ''}</div>`;
+  const katla = k.asama === 'Y' && alan.length > 0, acik = !katla || !!k.acik; // ameliyat ayrıntıları varsayılan kapalı (bilirkişi kalemleri gibi)
+  let ozet = '';
+  if (katla && !acik) {
+    const b = k.basvuru || 'YATARAK', p = [(OH_BAS.find((x) => x[0] === b) || [, ''])[1]];
+    if (k.oda === 'IKI' || k.oda === 'TEK') p.push(`${k.oda === 'IKI' ? 'iki' : 'tek'} kişilik oda, ${Math.max(1, +k.gece || 1)} gece`); else if (k.oda === 'GUNUBIRLIK') p.push('standart üstü oda'); else if (b === 'YATARAK' || b === 'GUNUBIRLIK') p.push('standart oda');
+    if (k.neden === 'DOGUMSAL') p.push('doğuştan bozukluk'); else if (k.neden === 'YANIK') p.push('yanık');
+    if (k.ogretim) p.push('öğretim üyesine mesai dışında');
+    ozet = `<span class="oh-ozet">${esc(p.join(', '))}</span>`;
+  }
+  const acBtn = katla ? `<button type="button" class="g kucuk oh-ac" data-ik="${acik ? 'yukari' : 'asagi'}" data-ac aria-expanded="${acik}" aria-label="${acik ? 'Ayrıntıları kapat' : 'Ayrıntıları aç'}"><span>${acik ? 'Kapat' : 'Ayrıntılar'}</span></button>` : '';
+  return `<div class="line oh-kalem" data-i="${i}"><div class="hd"><div class="hd-sol"><span class="tip">${tip}</span><strong class="oh-kod">${esc(k.tur !== 'MUAYENE' ? k.kod || '' : '')}</strong> <span class="oh-ad">${esc(k.ad || ohBransAd(k.brans) || '')}</span><span class="oh-kontrol-not" hidden></span>${ozet}${acBtn}</div><div class="hd-sag">${tarihAlan}${sevkAlan}${k.tur !== 'MUAYENE' ? `<label class="kucuk-alan"${ip('Bu işlemden kaç kez yapıldığı ya da yapılacağı.')}>Adet<input type="number" min="1" max="99" data-f="adet" value="${esc(k.adet || 1)}"></label>` : ''}<button type="button" class="x sil oh-sil" data-ik="sil" data-sil aria-label="Kaldır" title="Kaldır"></button></div></div>${alan.length && acik ? `<div class="f oh-kf">${alan.join('')}</div>` : ''}</div>`;
 }
 function ohEklendi(i) {
   ohListeCiz(); ohKaydet(); ohHesapla();
@@ -1038,7 +1050,9 @@ function ohHazirla() {
       if (f === 'basvuru' || f === 'oda') { ohListeCiz(); setTimeout(() => { const y = document.querySelector(`.oh-kalem[data-i="${r.dataset.i}"] [data-f="${f}"] + .seg .seg-d.on`); if (y) y.focus(); }, 30); }
       ohKaydet(); ohHesapla();
     });
-    $(id).addEventListener('click', (e) => { const r = e.target.closest('[data-i]'); if (!r || !e.target.closest('[data-sil]')) return; OH.kalemler.splice(+r.dataset.i, 1); ohListeCiz(); ohKaydet(); ohHesapla(); });
+    $(id).addEventListener('click', (e) => { const r = e.target.closest('[data-i]'); if (!r) return;
+      if (e.target.closest('[data-ac]')) { const k = OH.kalemler[+r.dataset.i]; k.acik = !k.acik; ohListeCiz(); ohKaydet(); const y = document.querySelector(`.oh-kalem[data-i="${r.dataset.i}"] [data-ac]`); if (y) y.focus(); return; }
+      if (!e.target.closest('[data-sil]')) return; OH.kalemler.splice(+r.dataset.i, 1); ohListeCiz(); ohKaydet(); ohHesapla(); });
   }
 
   $('ohKopyala').addEventListener('click', async () => { if (!OH.metin) { $('ohKopyala').textContent = 'Önce işlem seçin'; setTimeout(() => ($('ohKopyala').textContent = 'Hesabı kopyala'), 2200); return; } try { await panoyaYaz(null, OH.metin); $('ohKopyala').textContent = 'Kopyalandı'; } catch (e) { $('ohKopyala').textContent = 'Kopyalanamadı'; } setTimeout(() => ($('ohKopyala').textContent = 'Hesabı kopyala'), 2200); });
