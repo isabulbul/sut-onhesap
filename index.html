@@ -993,9 +993,18 @@ function ohKalemFormu(k, i) {
   }
   if ($('ohSunucu').value === 'DEVLET_UNIV') alan.push(`<label class="chk"${ip('Devlet üniversitesi hastanesinde fark yalnız öğretim üyesine mesai dışında özel olarak yaptırılan hizmette istenebilir (SUT 1.9.1(1)-b). Her muayene ve işlem için ayrı işaretlenir.')}><input type="checkbox" data-f="ogretim"${k.ogretim ? ' checked' : ''}>Öğretim üyesine mesai dışında</label>`);
   const tip = k.tur === 'MUAYENE' ? 'Muayene' : k.asama === 'A' ? 'Tetkik' : 'İşlem';
-  const katla = k.asama === 'Y' && alan.length > 0, acik = !katla || !!k.acik; // ameliyat ayrıntıları varsayılan kapalı (bilirkişi kalemleri gibi)
+  const coklu = k.tur === 'MUAYENE' && Math.max(1, +k.adet || 1) > 1;
+  const katla = (k.asama === 'Y' || coklu) && alan.length > 0, acik = !katla || !!k.acik; // ameliyat ayrıntıları ve ek muayene günleri varsayılan kapalı (bilirkişi kalemleri gibi)
   let ozet = '';
-  if (katla && !acik) {
+  if (katla && !acik && coklu) {
+    const n = Math.min(99, +k.adet), g = k.ekGunler || [], gir = [], bos = [];
+    for (let j = 1; j < n; j++) (g[j - 1] ? gir : bos).push(j + 1);
+    const p = [];
+    if (gir.length) p.push(gir.map((j) => `${j}. muayene ${M.tarihTR(g[j - 2])}`).join(', '));
+    if (bos.length) p.push(`${bos.map((j) => j + '.').join(', ')} muayene günü girilmedi`);
+    if (k.ogretim) p.push('öğretim üyesine mesai dışında');
+    ozet = `<span class="oh-ozet">${esc(p.join('; '))}</span>`;
+  } else if (katla && !acik) {
     const b = k.basvuru || 'YATARAK', p = [(OH_BAS.find((x) => x[0] === b) || [, ''])[1]];
     if (k.oda === 'IKI' || k.oda === 'TEK') p.push(`${k.oda === 'IKI' ? 'iki' : 'tek'} kişilik oda, ${Math.max(1, +k.gece || 1)} gece`); else if (k.oda === 'GUNUBIRLIK') p.push('standart üstü oda'); else if (b === 'YATARAK' || b === 'GUNUBIRLIK') p.push('standart oda');
     if (k.neden === 'DOGUMSAL') p.push('doğuştan bozukluk'); else if (k.neden === 'YANIK') p.push('yanık');
@@ -1069,7 +1078,7 @@ function ohHazirla() {
       ohListeCiz(); setTimeout(() => { const y = document.querySelector(`.oh-kalem[data-i="${r.dataset.i}"] [data-f="adet"]`); if (y) y.focus(); }, 30);
     });
     $(id).addEventListener('click', (e) => { const r = e.target.closest('[data-i]'); if (!r) return;
-      if (e.target.closest('[data-ac]')) { const k = OH.kalemler[+r.dataset.i]; k.acik = !k.acik; ohListeCiz(); ohKaydet(); const y = document.querySelector(`.oh-kalem[data-i="${r.dataset.i}"] [data-ac]`); if (y) y.focus(); return; }
+      if (e.target.closest('[data-ac]')) { const k = OH.kalemler[+r.dataset.i]; k.acik = !k.acik; ohListeCiz(); ohKaydet(); ohHesapla(); const y = document.querySelector(`.oh-kalem[data-i="${r.dataset.i}"] [data-ac]`); if (y) y.focus(); return; }
       if (!e.target.closest('[data-sil]')) return; OH.kalemler.splice(+r.dataset.i, 1); ohListeCiz(); ohKaydet(); ohHesapla(); });
   }
 
