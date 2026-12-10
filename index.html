@@ -991,7 +991,7 @@ function ohKalemFormu(k, i) {
   const coklu = k.tur === 'MUAYENE' && Math.max(1, +k.adet || 1) > 1;
   const IP_SEVK = 'Bu bölüme aile hekiminizin sevkiyle geldiyseniz işaretleyin; bu muayenenin katılım payı yarıya iner (SUT 1.8.1). Sevk her muayene için ayrı işaretlenir.';
   const IP_OGR = 'Devlet üniversitesi hastanesinde fark yalnız öğretim üyesine mesai dışında özel olarak yaptırılan hizmette istenebilir (SUT 1.9.1(1)-b). Her muayene ve işlem için ayrı işaretlenir.';
-  const IP_GUN = 'Bu muayenenin yapıldığı ya da yapılacağı gün. Aynı bölümde ücretli muayeneden itibaren 10 gün içindeki muayene kontrol muayenesidir, ücreti istenemez (SUT 2.2.1.B-1(2)). Boş bırakırsanız ayrı ücretli muayene sayılır.';
+  const IP_GUN = 'Bu muayenenin yapıldığı ya da yapılacağı gün. Aynı bölümde ücretli muayeneden itibaren 10 gün içindeki muayene kontrol muayenesidir, ücreti istenemez (SUT 2.2.1.B-1(2)); özel hastane, tıp ve dal merkezinde göz hastalıklarında bu süre 15 gündür (SUT 2.4.4.I(3)). Boş bırakırsanız ayrı ücretli muayene sayılır.';
   const sw = (ust, ipT, attr, on, aria) => `<label class="oh-k-sevk"><span class="oh-k-ust"${ip(ipT)}>${ust}</span><span class="oh-sevk-sw"><input type="checkbox" ${attr} aria-label="${esc(aria)}"${on ? ' checked' : ''}></span></label>`;
   if (coklu) { // birden çok muayene: her muayene kendi satırında günü, sevki ve (devlet üniversitesinde) öğretim üyesiyle
     const n = Math.min(99, +k.adet), g = k.ekGunler || [], sv = k.ekSevk || [], og = k.ekOgretim || [];
@@ -999,7 +999,7 @@ function ohKalemFormu(k, i) {
       const ilk = j === 0, gun = ilk ? `<input type="date" data-f="tarih" value="${esc(k.tarih || bugun())}">` : `<input type="date" data-g="${j - 1}" value="${esc(g[j - 1] || '')}">`;
       alan.push(`<div class="oh-ek-gun"><label class="oh-k-tarih2"${ip(IP_GUN)}>${j + 1}. muayene günü${gun}</label>${sw('Sevk', IP_SEVK, ilk ? 'data-f="sevk"' : `data-gs="${j - 1}"`, ilk ? k.sevk : sv[j - 1], `${j + 1}. muayene aile hekimi sevkiyle`)}${duU ? sw('Öğretim üyesi', IP_OGR, ilk ? 'data-f="ogretim"' : `data-go="${j - 1}"`, ilk ? k.ogretim : og[j - 1], `${j + 1}. muayene öğretim üyesine mesai dışında`) : ''}</div>`);
     }
-    alan.push(`<p class="oh-gun-not">Günü boş bırakılan muayene ayrı ücretli muayene sayılır. Aynı bölümde 10 gün içindeki muayeneler kontrol muayenesidir, ücreti istenemez.</p>`);
+    alan.push(`<p class="oh-gun-not">Günü boş bırakılan muayene ayrı ücretli muayene sayılır. Aynı bölümde 10 gün (özel hastanede göz hastalıklarında 15 gün) içindeki muayeneler kontrol muayenesidir, ücreti istenemez.</p>`);
   }
   if (k.asama === 'Y') {
     const b = k.basvuru || 'YATARAK';
@@ -1229,7 +1229,7 @@ function ohSatir(s, gunGoster, basGoster) {
   const muaf = s.engel && s.engel.length;
   if (s.paketIci) alt.push('muayene ücretine dahil (EK-2/A)', 'SGK ayrıca ödemez', 'fark istenemez (SUT 1.9.1(1)-c)');
   else if (muaf) alt.push(`fark alınamaz (SUT ${s.engel[0].no})`); else if (!s.hata && s.carpan && s.tur !== 'OTELCILIK' && !(s.tur === 'MUAYENE' && s.faturaAdet === 0)) alt.push(`fark en fazla %${Math.round(s.carpan * 100)}`);
-  if ((s.kontrolGunler || []).length) alt.push(`kontrol muayenesi: SGK'ya faturalanmaz, hastane ücret isteyemez (SUT 2.2.1.B-1(2))`);
+  if ((s.kontrolGunler || []).length) alt.push(`kontrol muayenesi: SGK'ya faturalanmaz, hastane ücret isteyemez (SUT ${s.kontrolMadde || '2.2.1.B-1(2)'})`);
   const tut = muaf || s.hata || s.kapsamDisi ? 0 : s.ilaveMaxKdv || 0;
   const html = `<div class="fs"><div class="fs-ust"><span class="fs-ad">${esc(ad)}</span><span class="fs-tut${tut || s.kapsamDisi ? '' : ' sifir'}">${s.kapsamDisi ? 'serbest' : esc(M.tl(tut))}</span></div><div class="fs-alt${muaf && !s.paketIci ? ' alinamaz' : ''}">${esc(alt.join(' · '))}</div>${(s.birlikte || []).length ? `<div class="fs-etiket">${s.birlikte.map((b) => `<span class="fs-birlikte">${esc(b.kod)} ile birlikte faturalanamaz</span>`).join('')}</div>` : ''}</div>`;
   const metin = `• ${ad}: ${s.kapsamDisi ? 'SGK ödemez, ücret hastanenin fiyatı (SUT sınırı yok)' : s.paketIci ? 'muayene ücretine dahil (EK-2/A); SGK ayrıca ödemez, fark istenemez (SUT 1.9.1(1)-c)' : muaf ? 'fark alınamaz (SUT ' + s.engel[0].no + ')' : 'en fazla ' + tl(tut)}${(() => { const a = muaf ? alt.filter((x) => !/^fark alınamaz/.test(x)) : alt; return a.length && !s.paketIci ? '\n  ' + a.join(' · ') : ''; })()}${(s.birlikte || []).length ? '\n  ' + s.birlikte.map((x) => x.kod).join(', ') + ' ile birlikte faturalanamaz' : ''}`;
