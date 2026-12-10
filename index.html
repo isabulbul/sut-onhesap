@@ -979,6 +979,7 @@ function ohYeniKalem(x) {
   if ($('ohSunucu').value === 'DEVLET_UNIV') y.ogretim = false;
   return OH.kalemler.push(y) - 1;
 }
+const OH_IVF = ['P621043', 'P621044', 'P621045', 'P621046']; // tüp bebek (yardımcı üreme yöntemi)
 const OH_BAS = [['YATARAK', 'Yatarak'], ['GUNUBIRLIK', 'Günübirlik'], ['AYAKTAN', 'Ayaktan'], ['ACIL', 'Acil']];
 const ohBransAd = (b) => { if (b == null || typeof SON === 'undefined' || !SON) return ''; const x = ((SON.ek2a || {}).branslar || []).find((y) => String(y.k) === String(b)); return x ? x.a + ' muayenesi' : ''; };
 function ohKalemFormu(k, i) {
@@ -1011,6 +1012,8 @@ function ohKalemFormu(k, i) {
     alan.push(`<label class="oh-k-genis"${ip('Bazı tedavilerde muafiyet işlemin adından değil hastalığınızdan doğar. Doğuştan bir bozukluk (doğumsal anomali) için yapılan ameliyatlardan ve yanık tedavisinden hiçbir fark alınamaz (SUT 1.9.3(1)-c, -f). Tanınız epikrizde ya da raporda yazar: doğumsal anomalide Q, yanıkta T20–T32 ile başlayan kod.')}>Tedavinin nedeni<select data-f="neden" data-hap>${o([['', 'Diğer'], ['DOGUMSAL', 'Doğuştan bozukluk'], ['YANIK', 'Yanık']], k.neden)}</select></label>`);
   }
   if (duU && !coklu) alan.push(`<label class="chk"${ip(IP_OGR)}><input type="checkbox" data-f="ogretim"${k.ogretim ? ' checked' : ''}>Öğretim üyesine mesai dışında</label>`);
+  if (k.tur === 'MUAYENE') alan.push(`<label class="chk"${ip('Sağlık raporuyla belgelenmiş, EK-1/A listesindeki bir kronik hastalığınız için o hastalığın bölümünde muayene olduysanız işaretleyin; bu muayeneden katılım payı alınmaz (SUT 1.8.5(7)). Aynı muayenede listede olmayan başka bir hastalığınıza da bakıldıysa katılım payı alınır.')}><input type="checkbox" data-f="kronik"${k.kronik ? ' checked' : ''}>Kronik hastalık muayenesi (EK-1/A)</label>`);
+  if (k.tur === 'ISLEM' && OH_IVF.includes('P' + String(k.kod || '').replace(/^P/, ''))) alan.push(`<label class="oh-k-genis"${ip('Tüp bebek tedavisinde katılım payı hastanede ödenir: 1. denemede bedelin %30\'u, 2. denemede %25\'i, 3. denemede %20\'si (SUT 1.8.4). Tedavi, bir hastalığın başka yöntemle tedavi edilememesi nedeniyle yapılıyorsa katılım payı alınmaz.')}>Kaçıncı deneme<select data-f="yuyDeneme">${[['1', '1. deneme'], ['2', '2. deneme'], ['3', '3. deneme'], ['Z', 'Tıbbi zorunluluk (hastalık tedavisi)']].map(([v, a]) => `<option value="${v}"${(k.yuyDeneme || '1') === v ? ' selected' : ''}>${a}</option>`).join('')}</select></label>`);
   const tip = k.tur === 'MUAYENE' ? 'Muayene' : k.asama === 'A' ? 'Tetkik' : 'İşlem';
   const katla = alan.length > 0, acik = !!k.acik; // ayrıntılar (ameliyat bilgileri, muayene günleri, öğretim üyesi) varsayılan kapalı, bilirkişi kalemleri gibi
   let ozet = '';
@@ -1020,14 +1023,17 @@ function ohKalemFormu(k, i) {
     for (let j = 0; j < n; j++) { if (g[j]) p.push(`${j + 1}. muayene ${M.tarihTR(g[j])}${ek(j) ? ` (${ek(j)})` : ''}`); else bos.push(j); }
     let t = p.join(', ');
     if (bos.length) t += `${t ? '; ' : ''}${bos.map((j) => j + 1 + '.').join(', ')} muayene günü girilmedi`;
+    if (k.kronik) t += '; kronik hastalık muayenesi';
     ozet = `<span class="oh-ozet">${esc(t)}</span>`;
   } else if (katla && !acik && k.asama === 'A') {
-    ozet = k.ogretim ? '<span class="oh-ozet">öğretim üyesine mesai dışında</span>' : '';
+    const p = [duU && k.ogretim && 'öğretim üyesine mesai dışında', k.tur === 'MUAYENE' && k.kronik && 'kronik hastalık muayenesi'].filter(Boolean);
+    ozet = p.length ? `<span class="oh-ozet">${esc(p.join(', '))}</span>` : '';
   } else if (katla && !acik) {
     const b = k.basvuru || 'YATARAK', p = [(OH_BAS.find((x) => x[0] === b) || [, ''])[1]];
     if (k.oda === 'IKI' || k.oda === 'TEK') p.push(`${k.oda === 'IKI' ? 'iki' : 'tek'} kişilik oda, ${Math.max(1, +k.gece || 1)} gece`); else if (k.oda === 'GUNUBIRLIK') p.push('standart üstü oda'); else if (b === 'YATARAK' || b === 'GUNUBIRLIK') p.push('standart oda');
     if (k.neden === 'DOGUMSAL') p.push('doğuştan bozukluk'); else if (k.neden === 'YANIK') p.push('yanık');
-    if (k.ogretim) p.push('öğretim üyesine mesai dışında');
+    if (duU && k.ogretim) p.push('öğretim üyesine mesai dışında');
+    if (OH_IVF.includes('P' + String(k.kod || '').replace(/^P/, ''))) p.push(k.yuyDeneme === 'Z' ? 'tıbbi zorunluluk' : `${k.yuyDeneme || 1}. deneme`);
     ozet = `<span class="oh-ozet">${esc(p.join(', '))}</span>`;
   }
   const acBtn = katla ? `<button type="button" class="g kucuk oh-ac" data-ik="${acik ? 'yukari' : 'asagi'}" data-ac aria-expanded="${acik}" aria-label="${acik ? 'Ayrıntıları kapat' : 'Ayrıntıları aç'}"><span>${acik ? 'Kapat' : 'Ayrıntılar'}</span></button>` : '';
@@ -1178,6 +1184,8 @@ function ohVaka(asama) {
     x.basvuru = A ? 'AYAKTAN' : k.basvuru || 'YATARAK'; // her kalem kendi gününde ve tedavi şeklinde; 10 gün kuralını motor muayene günlerinden uygular
     if (k.tur === 'MUAYENE') x.aileHekimiSevki = !!k.sevk;
     if (du) x.ogretimUyesi = !!k.ogretim;
+    if (k.tur === 'MUAYENE' && k.kronik) x.kronik = true; // EK-1/A kronik hastalık muayenesi (1.8.5(7))
+    if (k.tur === 'ISLEM' && OH_IVF.includes('P' + String(k.kod || '').replace(/^P/, ''))) x.yuyDeneme = k.yuyDeneme || '1'; // tüp bebek katılım payı (1.8.4)
     if (k.tur === 'MUAYENE' && x.adet > 1) { // her muayene kendi günü ve sevkiyle ayrı kalem; boş gün bilinmeyen sayılır (ücretli, 10 gün kuralına girmez)
       const n = x.adet; x.adet = 1; x.aileHekimiSevki = !!k.sevk; if (du) x.ogretimUyesi = !!k.ogretim; kal.push(x);
       for (let j = 0; j < n - 1; j++) {
@@ -1201,6 +1209,12 @@ function ohVaka(asama) {
       if (/ANA DAL/.test(grp(ilk.brans))) { const yan = L.find((y, j) => j > 0 && /YAN DAL/.test(grp(y.brans))); if (yan) ilk = yan; } // ilk başvuru ana dal, sonraki yan dal: yan dal EK-2/A'dan (2.2.1.B-1(7))
       kal.forEach((x) => { if (x.tur === 'MUAYENE' && !x.tarihTahmini && x.tarih === ilk.tarih && String(x.brans) !== String(ilk.brans) && L.some((y) => String(y.brans) === String(x.brans))) { x.muayene = 'NORMAL_POL'; x.ayniGun = ilk.brans; } });
     }
+    const c2 = new Set(((SON.ek2c) || []).map((e) => e.k));
+    OH.kalemler.forEach((k) => {
+      if (k.asama !== 'Y' || k.tur !== 'ISLEM' || (k.basvuru || 'YATARAK') !== 'YATARAK' || !k.tarih) return;
+      if (c2.has('P' + String(k.kod || '').replace(/^P/, ''))) return;
+      kal.forEach((x) => { if (x.tarih !== k.tarih || x.tarihTahmini) return; if (x.tur === 'MUAYENE') { x.muayene = 'NORMAL_POL'; x.ayniGunYatis = k.kod; } else if (x.tur === 'ISLEM') x.paketDisi = true; });
+    });
   }
   const B = kal.map((x) => x.basvuru);
   const bas = A ? 'AYAKTAN' : B.includes('YATARAK') ? 'YATARAK' : B.includes('GUNUBIRLIK') ? 'GUNUBIRLIK' : B.includes('ACIL') ? 'ACIL' : 'AYAKTAN';
@@ -1222,7 +1236,7 @@ function ohSatir(s, gunGoster, basGoster) {
   if (s.tur === 'OTELCILIK' && s.girdi.oda === 'GUNUBIRLIK') { ad = 'Günübirlik otelcilik farkı (standart üstü)'; if (!(s.engel && s.engel.length)) alt.push(`gündüz yatak bedeli ${tl(r2k(s))} (KDV hariç) × en fazla ${String(s.carpan || 0).replace('.', ',')} kat`); }
   else if (s.tur === 'OTELCILIK') { ad = `${oda[s.girdi.oda] || 'Oda'} farkı, ${s.adet} gece`; if (!(s.engel && s.engel.length)) alt.push(`gecelik standart yatak bedeli ${tl(r2k(s))} (KDV hariç) × en fazla ${String(s.carpan || 0).replace('.', ',')} kat`); }
   else if (s.tur === 'MUAYENE') { const n = s.faturaAdet != null ? s.faturaAdet : s.adet; ad = s.ad + gun + (n > 1 ? ` × ${n}` : ''); if (s.girdi && s.girdi.aileHekimiSevki) alt.push('aile hekimi sevkiyle'); if (s.girdi && s.girdi.ogretimUyesi) alt.push('öğretim üyesi, mesai dışı'); if (!s.hata && n > 0) alt.push(`SGK'nın ödediği ${tl(s.kdvliBedel)}${n > 1 ? ' (muayene başına)' : ''}`); }
-  else if (s.kapsamDisi) { ad = `${s.kod} ${s.ad}`; alt.push('diş tedavisi (EK-2/Ç)', 'SGK ödemez', 'ücret hastanenin kendi fiyatı, SUT sınırı yok'); }
+  else if (s.kapsamDisi) { ad = `${s.kod ? s.kod + ' ' : ''}${s.ad}`; alt.push(s.kapsamNeden === 'EK3B2' ? 'SGK bedelini karşılamayan malzeme (EK-3/B-2)' : s.kapsamNeden === 'PROVIZYON' ? 'SGK provizyonu yok' : 'diş tedavisi (EK-2/Ç)', 'SGK ödemez', 'ücret hastanenin kendi fiyatı, SUT sınırı yok'); }
   else if (s.paketIci) { ad = `${s.kod} ${s.ad}${gun}`; }
   else { ad = `${s.kod} ${s.ad}${gun}`; if (basGoster && s.basvuru) alt.push((OH_BAS.find((b) => b[0] === s.basvuru) || ['', ''])[1].toLocaleLowerCase('tr-TR')); if (!s.hata) alt.push(s.listeKod === '2C' ? 'ameliyat paketi (EK-2/C)' : s.listeKod === '2Ç' ? 'diş tedavisi (EK-2/Ç)' : s.basvuru === 'AYAKTAN' && s.ek2a2 ? 'muayene ücretine ek faturalanır (EK-2/A-2)' : 'hizmet başı (EK-2/B)', `SGK'nın ödediği ${tl(s.kdvliBedel)}`); }
   if (s.hata) alt = [s.hata];
@@ -1255,12 +1269,20 @@ function ohCiz(rA, rY, vA, vY) {
       const kg = L.flatMap((x) => (x.kontrolGunler || []).map((t, j) => [t, (x.kontrolIlk || [])[j] || '', x.kontrolSure || 10, x.kontrolMadde || '2.2.1.B-1(2)'])).sort((a, b) => (a[0] < b[0] ? -1 : 1));
       if (kg.length) msj.push(`Kontrol muayenesi: ${kg.map(([t, f, g]) => `${M.tarihTR(t)} (${M.tarihTR(f)} tarihli ücretli muayeneden sonraki ${g} gün içinde)`).join(', ')}. Hastane bu ${kg.length > 1 ? 'muayeneler' : 'muayene'} için ücret isteyemez (SUT ${[...new Set(kg.map((x) => x[3]))].join(', ')}).`);
       L.filter((x) => x.girdi.ayniGun != null).forEach((x) => msj.push(`${M.tarihTR(x.tarih)} muayenesi: aynı gün ${ohBransAd(x.girdi.ayniGun) || 'başka bölüm muayenesi'} ilk muayene sayıldığı için bu muayene normal poliklinik muayenesi (520030) bedelinden hesaplandı (SUT 2.2.1.B-1(6)). İlk gittiğiniz bölüm farklıysa muayeneleri o sırayla ekleyin.`));
-      const gunlerM = L.flatMap((x) => (x.girdi.tarihTahmini ? [] : x.gunler && x.gunler.length ? x.gunler : [x.tarih]));
-      (rY ? rY.satirlar : []).filter((y) => y.listeKod === '2C' && !y.hata && y.tarih).forEach((y) => {
-        const ky = OH.kalemler[y.girdi.ohSira] || {}, gece = (ky.basvuru || 'YATARAK') === 'YATARAK' && ky.oda ? Math.max(1, +ky.gece || 1) : 0;
-        const d = new Date(y.tarih + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + gece); const tab = d.toISOString().slice(0, 10); d.setUTCDate(d.getUTCDate() + 10); const son = d.toISOString().slice(0, 10);
-        const ic = gunlerM.filter((t) => t > tab && t <= son);
-        if (ic.length) msj.push(`${ic.map(M.tarihTR).join(', ')} muayenesi ${M.tarihTR(y.tarih)} tarihli ${y.kod} işleminden sonraki 10 gün içinde. Ameliyatı yapan bölümdeyse bu muayene ve rutin tetkikleri ameliyat paketine dahildir, ayrıca ücret istenemez (SUT 2.2.2.B-3).`);
+      L.filter((x) => x.girdi.ayniGunYatis != null).forEach((x) => msj.push(`${M.tarihTR(x.tarih)} muayenesi: aynı gün yatarak hizmet başı (EK-2/B) faturalanan ${x.girdi.ayniGunYatis} işlemi yapıldığından EK-2/A tutarı faturalanamaz; muayene normal poliklinik muayenesinden (520030), o günün tetkikleri ayrı ayrı hesaplandı (SUT 2.2.1.B-1(4)–(5)).`));
+    }
+    if (k.asama === 'A' && rY) {
+      const gunE = (t, n) => { const d = new Date(t + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+      const grupGun = (g) => ({ A: 15, B: 10, C: 8, D: 5, E: 3 })[String(g || '').charAt(0)] || 0;
+      const gunlerK = L.flatMap((x) => (x.girdi.tarihTahmini ? [] : x.gunler && x.gunler.length ? x.gunler : [x.tarih]));
+      const a2 = L.some((x) => x.ek2a2);
+      rY.satirlar.filter((y) => y.listeKod === '2C' && !y.hata && y.tarih && grupGun(y.grup)).forEach((y) => {
+        const gg = grupGun(y.grup), ky = OH.kalemler[y.girdi.ohSira] || {}, gece = (ky.basvuru || 'YATARAK') === 'YATARAK' && ky.oda ? Math.max(1, +ky.gece || 1) : 0;
+        const surSon = gunE(y.tarih, gg - 1), tab = gunE(y.tarih, gece) > surSon ? gunE(y.tarih, gece) : surSon, son = gunE(tab, 10);
+        const ic1 = gunlerK.filter((t) => t >= y.tarih && t <= surSon), ic2 = a2 ? [] : gunlerK.filter((t) => t > tab && t <= son);
+        const ne = k.tur === 'MUAYENE' ? 'muayene' : 'tetkik';
+        if (ic1.length) msj.push(`${ic1.map(M.tarihTR).join(', ')} ${ne}: ${M.tarihTR(y.tarih)} tarihli ${y.kod} işleminin ${String(y.grup).charAt(0)} grubu süresi (${gg} gün) içinde. Bu işlemle ilgiliyse tanıya dayalı işlem bedeline dahildir, ayrıca ücret istenemez (SUT 2.2.2.B-1(3)).`);
+        if (ic2.length) msj.push(`${ic2.map(M.tarihTR).join(', ')} ${ne}: ${y.kod} işleminden taburcu sayılan ${M.tarihTR(tab)} tarihinden sonraki 10 gün içinde. Ameliyatı yapan bölümdeyse ${k.tur === 'MUAYENE' ? 'bu muayene ve gerekli rutin tetkikler' : 'bu rutin tetkik'} ameliyat bedeline dahildir, ayrıca ücret istenemez (SUT 2.2.2.B-3).`);
       });
     }
     n.hidden = !msj.length; n.textContent = msj.join(' ');

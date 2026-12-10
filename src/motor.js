@@ -40,6 +40,24 @@
   };
   const SINIF3 = ['U1', 'U2', 'A1', 'A1 Dal', 'A2', 'A2 Dal'];
   const GOZ_BRANS = '2900'; // EK-2/A Göz Hastalıkları
+  const IVF_KOD = ['P621043', 'P621044', 'P621045', 'P621046']; // yardımcı üreme yöntemi (2.4.4.İ)
+  const trKucuk = (x) => String(x || '').toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const DURAK3B = new Set(['ve', 'veya', 'her', 'türlü', 'çeşitleri', 'disposable', 'ile', 'olan', 'ürünler', 'ürünleri', 'için', 'gibi', 'tek', 'çift', 'taraflı', 'yatarak', 'tedavilerde', 'cc', 'likler', 'sut', 'eki', 'listelerde', 'belirtilenler', 'hariç', 'vb', 'v', 'b']);
+  function ek3bEslesme(veri, ad) {
+    const L = veri && veri.ek3b; if (!L || !ad) return null;
+    const metin = ' ' + trKucuk(ad) + ' ', kel = metin.trim().split(' ');
+    const var_ = (k) => (k.length >= 5 ? kel.some((w) => w.startsWith(k)) : kel.includes(k));
+    for (const [tur, liste] of [['B1', L.b1 || []], ['B2', L.b2 || []]]) {
+      for (const e of liste) {
+        const ana = trKucuk(String(e.a).replace(/\(.*?\)/g, ' ')), har = /\(([^)]*)hariç\)/i.exec(e.a);
+        const k = ana.split(' ').filter((w) => w.length >= 3 && !DURAK3B.has(w) && !/^\d+$/.test(w)).slice(0, 2);
+        if (!k.length || !k.every(var_)) continue;
+        if (har && trKucuk(har[1]).split(' ').filter((w) => w.length >= 4).every(var_)) continue; // "(cerrahi steril eldiven hariç)"
+        return { tur, a: e.a, g: e.g };
+      }
+    }
+    return null;
+  }
 
   const KISILER = {
     NORMAL: { ad: 'Genel sağlık sigortalısı / bakmakla yükümlü olunan kişi' },
@@ -381,6 +399,10 @@
         s.kod = ''; s.birim = +g.tutar || 0; s.bedel = r2(s.birim * adet); s.matrah = 0; satirlar.push(s); return;
       }
       const kod = normKod(g.kod);
+      if (!kod && g.tur === 'MALZEME' && g.ad) { // kodsuz malzeme: yalnız adla (EK-3/B-1, EK-3/B-2 eşleştirmesi için)
+        s.tur = 'MALZEME'; s.kod = ''; s.ad = g.ad; s.liste = 'MALZEME'; s.birim = +g.fiyat || 0; s.bedel = r2(s.birim * adet); s.matrah = s.bedel;
+        const vb = baglam(t, '2B').veri; s.ek3b = ek3bEslesme(vb, g.ad); satirlar.push(s); return;
+      }
       if (!kod) return;
       s.kod = kod;
       const b3 = baglam(t, '2B');
@@ -390,6 +412,7 @@
         s.ad = (m3 && m3.a) || g.ad || kod; s.liste = m3 ? m3.l : s.tur;
         s.birim = !bos(g.fiyat) ? +g.fiyat : (m3 ? m3.fiyat : 0);
         s.bedel = r2((s.birim || 0) * adet); s.matrah = s.bedel; s.ek3 = m3;
+        if (!m3 && s.tur === 'MALZEME') s.ek3b = ek3bEslesme(b3.veri, g.ad || '');
         satirlar.push(s); return;
       }
       const cK = kod.startsWith('P') ? kod : 'P' + kod, bK = duz(kod);
@@ -466,8 +489,27 @@
       else s.notlar.push('Dosyada EK-2/A muayenesi bulunmadığından muayene ücretine dahil sayılmadı; hizmet başı hesaplandı.');
     });
 
+    satirlar.forEach((s) => { if (s.tur === 'MALZEME' && s.ek3b && s.ek3b.tur === 'B2') { s.kapsamDisi = true; s.kapsamNeden = 'EK3B2'; } });
+    if (vaka.provizyon === 'YOK') {
+      satirlar.forEach((s) => { if (['SGK_DISI', 'UCRETSIZ'].includes(s.tur) || s.kapsamDisi || s.basvuru === 'ACIL') return; s.kapsamDisi = true; s.kapsamNeden = 'PROVIZYON'; });
+      uyar('SGK provizyonu (hasta takip numarası) alınamamış ve SUT 1.7(2)-b\'deki istisnai hallerden biri yok: hizmetler SGK kapsamında faturalanamaz, ücret hastanenin kendi fiyatıdır. Acil servis başvuruları ayrıca SGK kapsamındadır (1.7(2)-ç).');
+    } else if (vaka.provizyon === 'ISTISNA') uyar('Prim borcu ya da gün yetersizliği nedeniyle provizyon verilmemiş olsa da SUT 1.7(2)-b\'deki istisnai hal (acil, iş kazası, trafik kazası, analık, 18 yaş altı, başkasının bakımına muhtaçlık vb.) bulunduğundan hizmetler SGK kapsamındadır; SUT sınırları geçerlidir.');
+
     const islemler = satirlar.filter((s) => s.tur === 'ISLEM' && !s.hata);
-    islemler.forEach((s) => { s.birimPuan = s.puan * (1 + s.ilavePuanOrani); s.carpanlar = Array(s.adet).fill(1); });
+    islemler.forEach((s) => {
+      const d = s.girdi && s.girdi.durum;
+      if (d !== 'YARIM' && d !== 'KOMPLIKASYON') return;
+      s.durum = d;
+      if (s.listeKod === '2C') {
+        if (s.ikizB) { Object.assign(s, { listeKod: '2B', liste: 'EK-2/B', kod: s.ikizB.k, puan: s.ikizB.p, ad: s.ikizB.a, ilavePuanOrani: 0 }); s.notlar = s.notlar.filter((n) => !/^\(\*\)|^EK-2\/C-1/.test(n)); s.notlar.push(d === 'YARIM' ? 'Tamamlanamayan işlem: tanıya dayalı işlem yerine hizmet başı (EK-2/B) faturalandırıldı' : 'Komplikasyon hizmeti: hizmet başı (EK-2/B) faturalandırıldı'); }
+        else s.notlar.push('Bu işlemin EK-2/B karşılığı yok; o zamana kadar verilen hizmetleri EK-2/B kodlarıyla ayrı ayrı girin (hizmet başı faturalandırılır).');
+      }
+      const risk = d === 'KOMPLIKASYON' && s.girdi.riskFaktoru;
+      s.durumIndirim = s.listeKod === '2B' && !risk ? 0.9 : 1;
+      const ivf = IVF_KOD.includes('P' + duz(s.kod || ''));
+      s.durumMadde = d === 'YARIM' ? (ivf ? '2.4.4.İ-1-3(3)' : '2.2.2.B-2(1)') : '2.2.2.C(1)';
+    });
+    islemler.forEach((s) => { s.birimPuan = s.puan * (1 + s.ilavePuanOrani) * (s.durumIndirim || 1); s.carpanlar = Array(s.adet).fill(1); });
     const seanslar = new Map();
     islemler.forEach((s) => { if (s.seans != null && !s.paketIci) { const a = `${s.tarih || ''}|${s.seans}`; if (!seanslar.has(a)) seanslar.set(a, []); seanslar.get(a).push(s); } });
     for (const [, grup] of seanslar) {
@@ -499,16 +541,54 @@
     }
     islemler.forEach((s) => {
       const k = s.baglam.katsayi;
+      if (s.durum) s.notlar.push(s.durumIndirim < 1 ? `EK-2/B bedeli %10 indirimli (${s.durumMadde})` : `Önceden bilinen risk faktörü/eşlik eden hastalık: %10 indirim uygulanmaz (${s.durumMadde})`);
       s.birim = trunc2(s.birimPuan * k);
       s.bedel = r2(s.carpanlar.reduce((a, c) => a + (c === 1 ? s.birim : trunc2(s.birimPuan * c * k)), 0));
       if (s.paketIci) { s.notlar.push('Ayaktan başvuruda EK-2/A tutarına dahildir; ayrıca faturalandırılamaz (2.2.1.B-1(1))'); s.matrah = 0; }
       else s.matrah = s.bedel;
     });
 
+    const anestOf = (s) => s.listeKod === '2B' && /^550\d{3}$/.test(duz(s.kod || '')) && s.bolum && /ANESTEZİ VE REANİMASYON/.test(s.bolum.p[0]) && !/TANI, TEDAVİ|ALGOLOJİ|Enjeksiyon|Blok|Radyofrekans|Nöro|Diğer/i.test(s.bolum.p[1] || '');
+    const cerrahiB = (s) => s.listeKod === '2B' && s.bolum && /^(4|6)\./.test(s.bolum.p[0]) && !anestOf(s);
+    const ozelAnest = (x) => { const gy = gunYasi(x.tarih); return (gy != null && gy >= 0 && gy <= 28) || ((yilYasi(x.tarih) ?? -1) >= 75 && !!(vaka.kisi && vaka.kisi.asa34)); };
+    const artirilmis = (b, ozel) => ((b && b.veri && b.veri.ek2b) || []).filter((y) => !y.t && /^550\d{3}$/.test(y.k) && /Toplam cerrahi puan/i.test(y.a) && (ozel ? y.k >= '550339' : y.k < '550270'))
+      .map((y) => { const m = /Toplam cerrahi puan\s*(\d+)\s*(?:-\s*(\d+)|ve üzeri)/i.exec(y.a); return m ? { k: y.k, a: +m[1], b: m[2] ? +m[2] : Infinity, p: y.p } : null; }).filter(Boolean);
+    for (const [, grup] of seanslar) {
+      const C = grup.filter(cerrahiB); if (C.reduce((a, x) => a + x.adet, 0) < 2 || grup.some((x) => x.listeKod === '2C')) continue;
+      const top = Math.round(C.reduce((a, x) => a + x.carpanlar.reduce((b, c) => b + x.birimPuan * c, 0), 0));
+      const ozel = ozelAnest(grup[0]), b0 = grup[0].baglam;
+      const e = artirilmis(b0, ozel).find((r) => top >= r.a && top <= r.b);
+      if (!e) continue;
+      const not = `Aynı seansta birden çok ameliyat: indirimli cerrahi puan toplamı ${top}; ${ozel ? 'yenidoğan/geriatrik (75 yaş üstü, ASA 3–4) ' : ''}tek artırılmış anestezi puanı ${e.k} (${tl(trunc2(e.p * b0.katsayi))}) alınır (EK-2/B 5. bölüm).`;
+      const A = satirlar.filter((x) => anestOf(x) && (x.tarih || '') === (grup[0].tarih || ''));
+      if (!A.length) { grup[0].notlar.push(not + ' Anestezi kalemi girilmemiş; faturada varsa ekleyin.'); continue; }
+      A.forEach((x, j) => {
+        if (j > 0) x.notlar.push(`Aynı seansta ikinci anestezi kalemi: tek anestezi puanı alınır, bu kalem ayrıca faturalandırılamaz. ${not}`);
+        else if (duz(x.kod) !== e.k) x.notlar.push(`${not} Faturadaki ${x.kod} yerine bu kod kullanılmalıdır.`);
+      });
+    }
+    satirlar.filter((x) => anestOf(x) && ozelAnest(x) && !/^55027\d|^55028\d|^55029\d|^55030\d|^55031\d|^55032\d|^55033\d|^55034\d/.test(duz(x.kod))).forEach((x) => x.notlar.push('Yenidoğan ya da 75 yaş üstü ASA 3–4 hasta: anestezi, ameliyatın grubuna göre 550270–550330 (birden çok ameliyatta 550339–550346) kodlarından faturalandırılır (EK-2/B 5. bölüm).'));
+
+    satirlar.filter((x) => x.kod && duz(x.kod) === '520032' && !x.hata).forEach((x) => {
+      const yakin = satirlar.filter((m) => m.tur === 'MUAYENE' && (m.girdi.muayene || 'EK2A') === 'EK2A' && m.tarih && x.tarih && Math.abs(gunFarkiG(m.tarih, x.tarih)) <= 9);
+      if (yakin.length) x.notlar.push(`Uzaktan değerlendirme ile ${yakin.map((m) => `${tarihTR(m.tarih)} tarihli ${m.ad}`).join(', ')} 10 gün içinde: aynı uzmanlık dalındaysa ilk başvurudan sonraki 520032 ya da EK-2/A tutarı faturalandırılamaz (2.2.1.B-4(4)–(5)).`);
+    });
+
+    satirlar.filter((x) => x.tur === 'ISLEM' && !x.hata).forEach((x) => {
+      const k = 'P' + duz(x.kod || ''), yol = (x.bolum && x.bolum.p ? x.bolum.p.join(' ') : '') + ' ' + (x.ad || '');
+      let m = null;
+      if (IVF_KOD.includes(k)) m = 'Yardımcı üreme yöntemi: SGK; evli, mevcut evliliğinde çocuğu olmayan, 23–39 yaş arası kadına, sağlık kurulu raporuyla ve en fazla üç deneme için öder (2.4.4.İ-1).';
+      else if (/FİZİK TEDAVİ VE REHABİLİTASYON/i.test(yol) && x.listeKod === '2C') m = 'Fizik tedavi: SGK; rapordan sonra 15 gün içinde başlanması, 5 iş gününden fazla ara verilmemesi ve son bir yılda aynı bölge için 30, iki bölge için 60 seans sınırı (EK-2/D-2 (*) ve G80 tanıları hariç) şartıyla öder (2.4.4.F).';
+      else if (/hiperbarik/i.test(yol)) m = 'Hiperbarik oksijen: SGK yalnız EK-2/D-3 listesindeki endikasyonlarda ve sağlık raporuyla öder (2.4.4.B).';
+      else if (/GENETİK/i.test(yol) || /^G\d/.test(x.kod || '')) m = 'Genetik tetkik: SGK, SUT 2.4.4.G\'deki rapor ve hekim şartları sağlanırsa öder.';
+      if (m) x.notlar.push(m + ' Şart sağlanmamışsa SGK ödemez; bu durumda SUT ilave ücret sınırı uygulanmaz.');
+    });
+
     const muafVar = [];
     satirlar.forEach((s) => {
       if (s.hata) { s.engel.push(madde('-', s.hata)); return; }
       if (s.kapsamDisi) return;
+      if (s.tur === 'MALZEME' && s.ek3b && s.ek3b.tur === 'B1') { s.engel.push(madde('3.1(13), EK-3/B-1', `"${s.ek3b.a}" EK-3/B-1 Listesinde işlem puanına dahil basit sıhhi sarf malzemesidir; işlem bedeline dahil olduğundan ayrıca faturalandırılamaz ve hastadan ayrıca ücret alınamaz.`)); return; }
       if (['MALZEME', 'ILAC', 'KAN'].includes(s.tur)) { s.engel.push(madde('1.9.1(1)-c', 'Ayrıca faturalandırılabilen tıbbi malzeme, ilaç ve kan bileşenleri için ilave ücret alınamaz.')); return; }
       if (['SGK_DISI', 'UCRETSIZ', 'OTELCILIK'].includes(s.tur)) return;
       if (s.paketIci) { s.engel.push(madde('1.9.1(1)-c', 'EK-2/A Listesindeki tutarlara dahil olan işlemler için ayrıca ilave ücret alınamaz.')); return; }
@@ -579,6 +659,8 @@
       }
       if (s.kapsamDisi) {
         const tah = bos(s.girdi.tahsil) ? 0 : +s.girdi.tahsil; s.ilaveMax = tah; s.ilaveMaxKdv = tah; s.carpan = 0;
+        if (s.kapsamNeden === 'EK3B2') { s.gerekceler.push(madde('3.1(7), EK-3/B-2', `"${s.ek3b.a}" EK-3/B-2 Listesinde Kurumca bedeli karşılanmayan tıbbi malzemedir; SGK ödemediğinden SUT ilave ücret sınırı uygulanmaz.`)); return; }
+        if (s.kapsamNeden === 'PROVIZYON') { s.gerekceler.push(madde('1.7(2)', 'Kişi için SGK provizyonu (hasta takip numarası) alınamamış ve SUT 1.7(2)-b\'deki istisnai hallerden biri bulunmamaktadır; hizmet SGK kapsamında faturalandırılamaz, SUT ilave ücret sınırı uygulanmaz.')); return; }
         s.gerekceler.push(s.ortodonti
           ? madde('2.4.1(4), 2.4.1.B-2(2)', 'Özel sağlık hizmeti sunucusundaki ortodontik tedavi; Kurum yalnız 18 yaşından önce başlamış ve sağlık kurulu raporu bulunan tedavilerde öder. Aksi halde Kurumca ödenmez ve SUT ilave ücret sınırı uygulanmaz.')
           : madde('2.4.1.B-1(1)', 'Özel sağlık hizmeti sunucularında yapılan ağız ve diş sağlığı tedavileri (%40 ve üzeri engelli kişiler ile özel gereksinimli çocuklar hariç) Kurumca ödenmez; SUT ilave ücret sınırı uygulanmaz, ücret sunucunun kendi fiyatıdır.'));
@@ -748,7 +830,7 @@
       const notlar = []; let engel = null;
       if (muaf('1.8.1')) engel = `${kisi.ad}: muayene katılım payı alınmaz (1.8.5)`;
       else if (vaka.isKazasi) engel = 'İş kazası/meslek hastalığı nedeniyle sağlanan hizmet: katılım payı alınmaz (1.8.5(1))';
-      else if (vaka.kronikMuaf) engel = 'EK-1/A kronik hastalık kapsamında muayene: katılım payı alınmaz (1.8.5(7))';
+      else if (vaka.kronikMuaf || (s.girdi && s.girdi.kronik)) engel = 'EK-1/A kronik hastalık kapsamında muayene: katılım payı alınmaz (1.8.5(7))';
       else if (s.basvuru === 'ACIL' && !yesil) engel = 'Acil serviste verilen hizmetler: muayene katılım payı alınmaz (1.8.5(5))';
       const sevk = s.girdi && s.girdi.aileHekimiSevki != null ? !!s.girdi.aileHekimiSevki : !!vaka.aileHekimiSevki; // kalem düzeyi (ön hesap) önceliklidir
       const sevkOran = !engel && sevk ? 0.5 : 1;
@@ -771,9 +853,10 @@
       if (ak && /^EK-3C/.test(s.ek3.l)) { const ust = r2(ak.tutar * 0.75); if (tutar > ust) { tutar = ust; notlar.push(`Brüt asgari ücretin %75'i (${tl(ust)}) ile sınırlandı`); } }
       out.kalemler.push({ ad: `Tıbbi malzeme katılım payı: ${s.ad}`, madde: '1.8.3', tutar: engel ? 0 : tutar, engel, notlar, tahsilEden: 'Malzemeyi temin eden' });
     });
-    satirlar.filter((s) => s.girdi && s.girdi.yuyDeneme).forEach((s) => {
-      const d = +s.girdi.yuyDeneme, o = d === 1 ? 0.3 : d === 2 ? 0.25 : 0.2, engel = muaf('1.8.4') ? `${kisi.ad}: YÜY katılım payı alınmaz` : null;
-      out.kalemler.push({ ad: `Yardımcı üreme yöntemi (${d}. deneme): ${s.ad}`, madde: '1.8.4(1)', tutar: engel ? 0 : r2(s.bedel * o), engel, notlar: [`Bedelin %${o * 100}'i`], tahsilEden: 'Sağlık hizmeti sunucusu' });
+    satirlar.filter((s) => s.girdi && s.girdi.yuyDeneme && !s.hata && !s.kapsamDisi && s.durum !== 'YARIM').forEach((s) => {
+      const z = s.girdi.yuyDeneme === 'Z', d = z ? 0 : +s.girdi.yuyDeneme, o = d === 1 ? 0.3 : d === 2 ? 0.25 : 0.2;
+      const engel = muaf('1.8.4') ? `${kisi.ad}: YÜY katılım payı alınmaz` : z ? 'Bir hastalığın tedavisinin başka tıbbi yöntemle mümkün olmaması nedeniyle yapılan yardımcı üreme yöntemi: katılım payı alınmaz (1.8.4(1))' : null;
+      out.kalemler.push({ ad: `Yardımcı üreme yöntemi (${z ? 'tıbbi zorunluluk' : d + '. deneme'}): ${s.ad}`, madde: '1.8.4(1)', tutar: engel ? 0 : r2(s.bedel * o), engel, notlar: z ? [] : [`Bedelin %${o * 100}'i`], tahsilEden: 'Sağlık hizmeti sunucusu' });
     });
     out.toplam = r2(out.kalemler.reduce((a, k) => a + k.tutar + (k.ek || 0), 0));
     if (out.kalemler.length && !bos(vaka.katilimTahsil)) { out.tahsil = +vaka.katilimTahsil; out.fazla = r2(Math.max(0, out.tahsil - out.toplam)); }
