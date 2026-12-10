@@ -310,11 +310,11 @@
     const kontrolMadde = (brans) => (kontrolGun(brans) === 15 ? '2.4.4.I(3)' : '2.2.1.B-1(2)');
     girdiKalemler.forEach((g, i) => {
       if ((g.tur || 'ISLEM') !== 'MUAYENE' || (g.basvuru || vaka.basvuru) === 'ACIL') return;
-      const ek2a = (g.muayene || 'EK2A') === 'EK2A'; // normal poliklinik (520030) olarak faturalanan başvuru da süreyi başlatır, kendisi kontrol sayılmaz
+      const ek2a = (g.muayene || 'EK2A') === 'EK2A'; // normal poliklinik (520030) olarak faturalanan başvuru da süreyi başlatır; süre içindeyse o da kontroldür
       const adet = Math.max(1, +g.adet || 1);
       const gunler = (Array.isArray(g.gunler) ? g.gunler.filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)) : []).sort().slice(0, adet);
       if (!gunler.length && !g.tarihTahmini) gunler.push(g.tarih || t0); // belgede günü olmayan (tahmini tarihli) muayene kurala girmez
-      const k = { kontrol: [], ilk: [], bilinmeyen: ek2a ? adet - gunler.length : 0, gunler, brans: String(g.brans), adet: ek2a ? adet : 0 }; if (ek2a) kontrol.set(i, k);
+      const k = { kontrol: [], ilk: [], bilinmeyen: ek2a ? adet - gunler.length : 0, gunler, brans: String(g.brans), adet: ek2a ? adet : 0 }; kontrol.set(i, k);
       const L = bransGun.get(String(g.brans)) || []; gunler.forEach((t) => L.push({ t, i, ek2a })); bransGun.set(String(g.brans), L);
     });
     const bransAdet = new Map(); for (const k of kontrol.values()) bransAdet.set(k.brans, (bransAdet.get(k.brans) || 0) + k.adet);
@@ -323,7 +323,7 @@
       L.sort((a, b) => a.t.localeCompare(b.t) || a.i - b.i);
       let pencereSon = null, pencereBas = null;
       for (const o of L) {
-        if (pencereSon && o.t <= pencereSon) { if (o.ek2a) { const k = kontrol.get(o.i); k.kontrol.push(o.t); k.ilk.push(pencereBas); } }
+        if (pencereSon && o.t <= pencereSon) { const k = kontrol.get(o.i); k.kontrol.push(o.t); k.ilk.push(pencereBas); }
         else { pencereBas = o.t; pencereSon = gunEkle(o.t, kontrolGun(brans) - 1); }
       }
     }
@@ -377,7 +377,7 @@
         if (s.gunGruplari.length > 1) s.notlar.push(`Muayeneler farklı fiyat dönemlerine düşüyor: ${s.gunGruplari.map((o) => `${o.adet} adet × ${tl(o.birim)}${o.ly ? ` (liste yürürlüğü ${tarihTR(o.ly)})` : ''}`).join(', ')}.`);
         if (kt) {
           s.gunler = kt.gunler; s.bilinmeyenGun = kt.bilinmeyen; s.kontrolGunler = kt.kontrol; s.kontrolIlk = kt.ilk; s.kontrolAciklama = kontrolAcikla(kt); s.kontrolSure = kontrolGun(g.brans); s.kontrolMadde = kontrolMadde(g.brans);
-          if (kt.kontrol.length) s.gerekceler.push(madde(s.kontrolMadde, `${kt.kontrol.length} muayene: ${s.kontrolAciklama.join(', ')}. Aynı uzmanlık dalına ücretli başvurudan itibaren ${s.kontrolSure} gün içindeki başvuru (kontrol muayenesi) olduğundan EK-2/A tutarı faturalandırılamaz; bu muayeneler için ilave ücret hesaplanmamıştır.`));
+          if (kt.kontrol.length) s.gerekceler.push(madde(s.kontrolMadde, `${kt.kontrol.length} muayene: ${s.kontrolAciklama.join(', ')}. Aynı uzmanlık dalına ücretli başvurudan itibaren ${s.kontrolSure} gün içindeki başvuru (kontrol muayenesi) olduğundan ${ilk.kod === '520030' ? 'normal poliklinik muayenesi (520030)' : 'EK-2/A tutarı'} faturalandırılamaz; bu muayeneler için ilave ücret hesaplanmamıştır.`));
           if (kt.bilinmeyen > 0) s.notlar.push(`${kt.bilinmeyen} muayenenin günü belli değil; fiyatı kalemin tarihinden alındı ve ${s.kontrolSure} gün kuralı (${s.kontrolMadde}) bunlara uygulanamadı.`);
         }
         s.faturaAdet = s.gunGruplari.reduce((a, o) => a + o.fatura, 0);
@@ -577,7 +577,7 @@
     satirlar.filter((x) => x.tur === 'ISLEM' && !x.hata).forEach((x) => {
       const k = 'P' + duz(x.kod || ''), yol = (x.bolum && x.bolum.p ? x.bolum.p.join(' ') : '') + ' ' + (x.ad || '');
       let m = null;
-      if (IVF_KOD.includes(k)) m = 'Yardımcı üreme yöntemi: SGK; evli, mevcut evliliğinde çocuğu olmayan, 23–39 yaş arası kadına, sağlık kurulu raporuyla ve en fazla üç deneme için öder (2.4.4.İ-1).';
+      if (IVF_KOD.includes(k)) m = 'Yardımcı üreme yöntemi: SGK; evli, mevcut evliliğinde çocuğu olmayan, 23 yaşından büyük, 40 yaşından küçük kadına, sağlık kurulu raporuyla ve en fazla üç deneme için öder (2.4.4.İ-1).';
       else if (/FİZİK TEDAVİ VE REHABİLİTASYON/i.test(yol) && x.listeKod === '2C') m = 'Fizik tedavi: SGK; rapordan sonra 15 gün içinde başlanması, 5 iş gününden fazla ara verilmemesi ve son bir yılda aynı bölge için 30, iki bölge için 60 seans sınırı (EK-2/D-2 (*) ve G80 tanıları hariç) şartıyla öder (2.4.4.F).';
       else if (/hiperbarik/i.test(yol)) m = 'Hiperbarik oksijen: SGK yalnız EK-2/D-3 listesindeki endikasyonlarda ve sağlık raporuyla öder (2.4.4.B).';
       else if (/GENETİK/i.test(yol) || /^G\d/.test(x.kod || '')) m = 'Genetik tetkik: SGK, SUT 2.4.4.G\'deki rapor ve hekim şartları sağlanırsa öder.';
