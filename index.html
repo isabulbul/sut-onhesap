@@ -555,6 +555,8 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
 .oh-ek-gun .oh-k-tarih2{display:block;width:200px;margin:0}
 .oh-ek-gun .oh-k-tarih2 .tarih-kutu{margin-top:4px}
 @media(max-width:600px){.oh-ek-gun .oh-k-tarih2{width:auto;flex:1;max-width:240px}}
+.oh-ust-ac{display:block}.oh-alt-ac{display:none}
+@media(max-width:600px){.oh-ust-ac{display:none}.oh-alt-ac{display:block;margin-top:6px}.oh-alt-ac>button.oh-ac{display:flex;width:fit-content;margin-top:8px;min-height:40px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1017,7 +1019,7 @@ function ohKalemFormu(k, i) {
     ozet = `<span class="oh-ozet">${esc(p.join(', '))}</span>`;
   }
   const acBtn = katla ? `<button type="button" class="g kucuk oh-ac" data-ik="${acik ? 'yukari' : 'asagi'}" data-ac aria-expanded="${acik}" aria-label="${acik ? 'Ayrıntıları kapat' : 'Ayrıntıları aç'}"><span>${acik ? 'Kapat' : 'Ayrıntılar'}</span></button>` : '';
-  return `<div class="line oh-kalem" data-i="${i}"><div class="hd"><div class="hd-sol"><span class="tip">${tip}</span><strong class="oh-kod">${esc(k.tur !== 'MUAYENE' ? k.kod || '' : '')}</strong> <span class="oh-ad">${esc(k.ad || ohBransAd(k.brans) || '')}</span>${ozet}${acBtn}</div><button type="button" class="x sil oh-sil oh-sil-m" data-ik="sil" data-sil aria-label="Kaldır" title="Kaldır"></button><div class="hd-sag">${sevkAlan}${tarihAlan}<label class="kucuk-alan"${ip(k.tur === 'MUAYENE' ? 'Bu bölümde kaç kez muayene olduğunuz ya da olacağınız. Birden çoksa diğer muayenelerin günlerini aşağıya girin; aynı bölümde 10 gün içindeki muayeneler kontrol sayılır ve ayrıca ücretlendirilemez (SUT 2.2.1.B-1(2)).' : 'Bu işlemden kaç kez yapıldığı ya da yapılacağı.')}>Adet<input type="number" min="1" max="99" data-f="adet" value="${esc(k.adet || 1)}"></label><button type="button" class="x sil oh-sil" data-ik="sil" data-sil aria-label="Kaldır" title="Kaldır"></button></div></div><p class="oh-kontrol-not" hidden></p>${alan.length && acik ? `<div class="f oh-kf">${alan.join('')}</div>` : ''}</div>`;
+  return `<div class="line oh-kalem" data-i="${i}"><div class="hd"><div class="hd-sol"><span class="tip">${tip}</span><strong class="oh-kod">${esc(k.tur !== 'MUAYENE' ? k.kod || '' : '')}</strong> <span class="oh-ad">${esc(k.ad || ohBransAd(k.brans) || '')}</span><span class="oh-ust-ac">${ozet}${acBtn}</span></div><button type="button" class="x sil oh-sil oh-sil-m" data-ik="sil" data-sil aria-label="Kaldır" title="Kaldır"></button><div class="hd-sag">${sevkAlan}${tarihAlan}<label class="kucuk-alan"${ip(k.tur === 'MUAYENE' ? 'Bu bölümde kaç kez muayene olduğunuz ya da olacağınız. Birden çoksa diğer muayenelerin günlerini aşağıya girin; aynı bölümde 10 gün içindeki muayeneler kontrol sayılır ve ayrıca ücretlendirilemez (SUT 2.2.1.B-1(2)).' : 'Bu işlemden kaç kez yapıldığı ya da yapılacağı.')}>Adet<input type="number" min="1" max="99" data-f="adet" value="${esc(k.adet || 1)}"></label><button type="button" class="x sil oh-sil" data-ik="sil" data-sil aria-label="Kaldır" title="Kaldır"></button></div></div>${katla ? `<div class="oh-alt-ac">${ozet}${acBtn}</div>` : ''}<p class="oh-kontrol-not" hidden></p>${alan.length && acik ? `<div class="f oh-kf">${alan.join('')}</div>` : ''}</div>`;
 }
 function ohEklendi(i) {
   ohListeCiz(); ohKaydet(); ohHesapla();
@@ -1084,7 +1086,7 @@ function ohHazirla() {
       ohListeCiz(); setTimeout(() => { const y = document.querySelector(`.oh-kalem[data-i="${r.dataset.i}"] [data-f="adet"]`); if (y) y.focus(); }, 30);
     });
     $(id).addEventListener('click', (e) => { const r = e.target.closest('[data-i]'); if (!r) return;
-      if (e.target.closest('[data-ac]')) { const k = OH.kalemler[+r.dataset.i]; k.acik = !k.acik; ohListeCiz(); ohKaydet(); ohHesapla(); const y = document.querySelector(`.oh-kalem[data-i="${r.dataset.i}"] [data-ac]`); if (y) y.focus(); return; }
+      if (e.target.closest('[data-ac]')) { const k = OH.kalemler[+r.dataset.i]; k.acik = !k.acik; ohListeCiz(); ohKaydet(); ohHesapla(); const y = [...document.querySelectorAll(`.oh-kalem[data-i="${r.dataset.i}"] [data-ac]`)].find((b) => b.offsetParent); if (y) y.focus(); return; }
       if (!e.target.closest('[data-sil]')) return; OH.kalemler.splice(+r.dataset.i, 1); ohListeCiz(); ohKaydet(); ohHesapla(); });
   }
 
