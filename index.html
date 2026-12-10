@@ -1487,7 +1487,7 @@ function dkParcalar() {
   P.push({ t: 'p', x: `Yukarıda açıklanan nedenlerle, SUT'a aykırı olarak fazladan tahsil edilen ${tlx(T.fazla)}'nin ödeme tarihinden itibaren işleyecek yasal faiziyle birlikte sağlık hizmeti sunucusundan alınarak tarafıma iadesine karar verilmesini saygılarımla arz ederim.` });
   P.push({ t: 'imza', x: `${M.tarihTR(bugun())}\n${B(f.adSoyad, 'ad soyad')}\nİmza` });
   P.push({ t: 'ara', x: 'EKLER' });
-  P.push({ t: 'liste', sirali: true, x: dkEkListesi(f, d).map((e) => e.ad) });
+  P.push({ t: 'liste', sirali: true, x: [...dkEkListesi(f, d).map((e) => e.ad), 'SUT hesap tablosu (bu dilekçenin son sayfası)'] });
   P.push({ t: 'ara', x: 'EK: SUT HESAP TABLOSU' });
   P.push({ t: 'pre', x: d.metin });
   return P;
@@ -1504,16 +1504,10 @@ function dkKonu() {
 }
 function dkEkListesi(f, d) {
   const L = [
-    { ad: 'Fatura ve ödeme belgesi', nere: 'Faturayı hastane veznesi verir ya da e-posta ile e-Arşiv fatura olarak gönderir. Kartla ödediyseniz banka ya da kart ekstresindeki satır, havale ise dekont ödemeyi kanıtlar.' },
-    ...(d.yatis ? [{ ad: 'Hastaya Sunulmuş Olan Hizmetleri ve İlave Ücreti Gösterir Belge (SUT eki EK-1/B)', nere: 'Hastane bu belgeyi yatarak tedavide en geç taburcu günü vermek zorundadır (SUT 1.9.1(7)); elektronik olarak da verebilir. SGK\'ya faturalanan her hizmeti ve alınan ilave ücreti gösterir. Size verilmediyse hastanenin hasta hakları birimine yazılı ya da e-postayla başvurup isteyin; vermezse bunu dilekçede belirtin, heyet hastaneden ister.' }] : []),
-    { ad: 'Ayrıntılı hasta hesap dökümü', nere: `Faturada yalnız toplam yazıyorsa hastanenin hasta hakları birimine ya da muhasebesine yazılı veya e-postayla başvurup kalem kalem dökümü isteyin. Hangi hizmetten ne kadar alındığını gösterir.${d.yatis ? ' EK-1/B belgesi bu dökümün yerine geçebilir.' : ' Ayaktan tedavide EK-1/B verme zorunluluğu 03.09.2022\'den beri yoktur; dökümü yine de isteyebilirsiniz.'}` },
-    { ad: 'SGK Tedavi Bilgileri Sorgulama çıktısı', nere: 'e-Devlet → Sosyal Güvenlik Kurumu → “Tedavi Bilgileri Sorgulama”. Her başvuru gününde hastanenin SGK\'ya faturaladığı hizmetleri ve tutarı gösterir; her günün ekranını PDF olarak kaydedin ya da ekran görüntüsünü alın. Dikkat: buradaki tutar SGK\'nın ödediği bedeldir ve hastane bunun üstüne sınır içinde ilave ücret alabilir. Uyuşmazlık bedeli olarak ödediğinizden bu tutarı çıkarmayın; dilekçedeki fazla tutarı yazın.' },
-    { ad: 'Hastanenin SGK ile sözleşmeli olduğunu ve türünü gösteren sorgu', nere: 'e-Devlet → Sosyal Güvenlik Kurumu → “Kurum Sözleşmeli Sağlık Tesisi Sorgulama” ya da SGK\'nın gss.sgk.gov.tr sitesindeki sağlık hizmet sunucuları listesi. Hastanenin türü (özel hastane, vakıf üniversitesi, afiliasyon) alınabilecek ilave ücreti değiştirir; ön hesapta seçtiğiniz türle aynı olduğunu kontrol edin.' },
-    { ad: 'Epikriz, ameliyat notu ve tetkik sonuçları', nere: 'e-Nabız (enabiz.gov.tr ya da e-Nabız uygulaması) → ziyaretlerim ve raporlar; görünmeyenleri hastanenin arşivinden isteyin. Hangi işlemin hangi tarihte yapıldığını kanıtlar.' },
-    { ad: 'Varsa imzaladığınız ilave ücret bilgilendirme formu, onam ya da fiyat teklifi', nere: 'Size verilen kopya; yoksa hastaneden isteyin.' },
-    ...(f.paket ? [{ ad: 'Paket sözleşmesi ve paket içeriği listesi', nere: 'Paketi alırken imzaladığınız sözleşme ya da broşür; yoksa hastaneden isteyin. Pakette hangi hizmetlerin bulunduğunu, hangilerinin SGK kapsamı dışında olduğunu gösterir.' }] : []),
-    { ad: 'SUT hesap tablosu', nere: 'Bu dilekçenin son sayfasında yer alır; ayrıca “Hesabı kopyala” ile alabilirsiniz.' },
-    { ad: 'Kimlik fotokopisi', nere: 'e-Devlet başvurusunda gerekmez; elden ya da postayla başvuruda ekleyin.' },
+    { ad: 'Fatura ve ödeme belgesi', nere: 'Faturayı hastane veznesi verir ya da e-posta ile e-Arşiv fatura olarak gönderir. Kartla ödediyseniz kart ekstresindeki satır, havale ise dekont ödemeyi kanıtlar. Ne kadar ödediğinizi yalnız siz gösterebilirsiniz.' },
+    { ad: 'SGK Tedavi Bilgileri Sorgulama ekranları', nere: 'e-Devlet → Sosyal Güvenlik Kurumu → “Tedavi Bilgileri Sorgulama”. Hastanenin her başvuru gününde SGK\'ya faturaladığı hizmetleri ve tutarı gösterir; her günün ekranını PDF ya da ekran görüntüsü olarak kaydedin. Buradaki tutar SGK\'nın ödediği bedeldir; uyuşmazlık bedeli olarak ödediğinizden çıkarmayın, dilekçedeki fazla tutarı yazın.' },
+    ...(d.yatis && f.ek1b === 'EVET' ? [{ ad: 'Hastaya Sunulmuş Olan Hizmetleri ve İlave Ücreti Gösterir Belge (SUT eki EK-1/B)', nere: 'Taburcu olurken size verilen belge.' }] : []),
+    { ad: `Varsa elinizdeki ${f.paket ? 'paket sözleşmesi, ' : ''}ücret bilgilendirme ya da onam formu, fiyat teklifi`, nere: 'Yalnız size verilmiş bir kopya varsa ekleyin; yoksa istemenize gerek yok, heyet hastaneden ister.' },
   ];
   if (f.yakinlik !== 'KENDI') L.push({ ad: 'Hastayla yakınlığı gösteren belge', nere: 'e-Devlet → Nüfus ve Vatandaşlık İşleri → “Nüfus Kayıt Örneği”. Hasta reşit bir yakınınızsa ve ödemeyi siz yaptıysanız ödeme belgesi sizin adınıza olmalı; değilse başvuruyu hastanın kendisinin yapması ya da vekâlet vermesi gerekebilir.' });
   return L;
@@ -1563,7 +1557,7 @@ function dkCiz() {
   ];
   $('dkTubis').innerHTML = tb.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
   $('dk_sgkDisiTutarKutu').hidden = !f.paketDisi; $('dk_ek1bKutu').hidden = !d.yatis;
-  $('dkYol').textContent = `Başvuru: e-Devlet'te “Tüketici Hakem Heyetlerine Başvuru İşlemi” (TÜBİS) ile ücretsiz yapılır; dilekçeyi açıklama alanına yapıştırıp ekleri yükleyebilirsiniz. Elden ya da postayla da başvurabilirsiniz: il merkezinde Ticaret İl Müdürlüğü, ilçede kaymakamlık. Fazla tahsilatı ayrıca SGK il müdürlüğüne ya da ALO 170'e bildirebilirsiniz. Bu dilekçe bilgi amaçlı bir taslaktır, hukuki danışmanlık yerine geçmez.`;
+  $('dkYol').textContent = `Başvuru: e-Devlet'te “Tüketici Hakem Heyetlerine Başvuru İşlemi” (TÜBİS) ile ücretsiz yapılır; dilekçeyi ve yukarıdaki belgeleri ek olarak yükleyin. Epikriz, ameliyat notu, ayrıntılı hesap dökümü ve hasta dosyasını eklemeniz gerekmez; heyet bunları savunmayla birlikte hastaneden ister. Elden ya da postayla başvuracaksanız (il merkezinde Ticaret İl Müdürlüğü, ilçede kaymakamlık) dilekçedeki noktalı yerleri doldurup imzalayın ve kimlik fotokopinizi ekleyin. Fazla tahsilatı ayrıca SGK il müdürlüğüne ya da ALO 170'e bildirebilirsiniz. Bu dilekçe bilgi amaçlı bir taslaktır, hukuki danışmanlık yerine geçmez.`;
 }
 async function dkIndir(ad, icerik, tip) {
   if (MAC) return macCagir('kaydet', { ad, metin: icerik });
