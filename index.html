@@ -328,8 +328,6 @@ details p{max-width:72ch}
 #v-onhesap .lines:empty{display:none}
 .oh-kontrol-not{display:block;font-size:13.5px;color:var(--ok);margin:6px 0 0;font-weight:500}
 .oh-kalem .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.oh-kalem .hd-sol{flex:1;min-width:0}
-
-.oh-odenen-f{margin-top:14px}.oh-odenen{max-width:260px}
 .fs.fs-odenen .fs-ad{font-weight:600}.fs-fazla .fs-tut{color:var(--kirmizi)}
 
 .fis-asama{display:grid;gap:10px}
@@ -594,7 +592,6 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
     </div>
     <div class="lines" id="ohKalemlerA"></div>
     <div id="ohBirlikteA" class="birlikte-kutu" aria-live="polite" hidden></div>
-    <div class="f oh-odenen-f"><label data-ipucu="Hesabı ödemeden sonra kontrol ediyorsanız hastaneye muayene ve tetkikler için ödediğiniz toplam tutarı yazın (katılım payı dahil). Fiş fazla ödediğiniz tutarı gösterir. Boş bırakırsanız yalnız üst sınır hesaplanır." class="oh-odenen">Ödediğiniz tutar (TL)<input type="number" id="ohOdenenA" min="0" step="0.01" inputmode="decimal" placeholder="ödediyseniz" data-sayac="yok"></label></div>
    </fieldset>
    <fieldset class="oh-asama"><legend><span class="oh-no" aria-hidden="true">2</span>Ameliyat ya da tedavi</legend>
     <p class="oh-acik">Doktorun önerdiği ya da yapılan ameliyat ve tedaviler. Eklediğiniz her işlemin tedavi şeklini, tarihini, odasını ve nedenini kendi satırında girin. Yoksa bu bölümü boş bırakın.</p>
@@ -605,7 +602,13 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
     </div>
     <div class="lines" id="ohKalemler"></div>
     <div id="ohBirlikte" class="birlikte-kutu" aria-live="polite" hidden></div>
-    <div class="f oh-odenen-f"><label data-ipucu="Hesabı ödemeden sonra kontrol ediyorsanız hastaneye ameliyat ya da tedavi (oda farkı dahil) için ödediğiniz toplam tutarı yazın (katılım payı dahil). Fiş fazla ödediğiniz tutarı gösterir. Boş bırakırsanız yalnız üst sınır hesaplanır." class="oh-odenen">Ödediğiniz tutar (TL)<input type="number" id="ohOdenen" min="0" step="0.01" inputmode="decimal" placeholder="ödediyseniz" data-sayac="yok"></label></div>
+   </fieldset>
+   <fieldset class="oh-odeme"><legend>Ödediğiniz tutar</legend>
+    <p class="oh-acik">Hesabı ödedikten sonra kontrol ediyorsanız hastaneye ödediğiniz tutarları yazın; fiş fazla ödediğinizi gösterir. Muayene ve ameliyat ayrı faturalandığı için her bölüm kendi sınırıyla karşılaştırılır. Ödemediyseniz boş bırakın.</p>
+    <div class="f">
+     <label data-ipucu="Muayeneler ve tetkikler için hastaneye ödediğiniz toplam tutar (katılım payı dahil). Boş bırakırsanız yalnız üst sınır hesaplanır.">Muayene ve tetkikler için (TL)<input type="number" id="ohOdenenA" min="0" step="0.01" inputmode="decimal" placeholder="ödediyseniz" data-sayac="yok"></label>
+     <label data-ipucu="Ameliyat ya da tedavi için hastaneye ödediğiniz toplam tutar (oda farkı ve katılım payı dahil). Boş bırakırsanız yalnız üst sınır hesaplanır.">Ameliyat ya da tedavi için (TL)<input type="number" id="ohOdenen" min="0" step="0.01" inputmode="decimal" placeholder="ödediyseniz" data-sayac="yok"></label>
+    </div>
    </fieldset>
    <section class="ek" id="ohBilgi"></section>
   </div>
