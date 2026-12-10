@@ -180,7 +180,6 @@ details.kutu[open]>summary{margin-bottom:10px}
 
 .kontrol{border-radius:var(--r-l);padding:16px 18px;margin:0 0 22px;border:1px solid}
 .kontrol.tamam{background:var(--basari-acik);border-color:color-mix(in srgb,var(--basari) 40%,transparent)}
-.kontrol.eksik{background:var(--vurgu-acik);border-color:color-mix(in srgb,var(--vurgu) 40%,transparent)}
 .kontrol h3{margin:0 0 4px;font-size:16px}.kontrol p{margin:0 0 8px;font-size:14px;color:var(--yazi-2)}
 .kontrol ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .kontrol li button{width:100%;justify-content:space-between;background:var(--yuzey);color:var(--yazi);border:1px solid var(--cizgi);font-weight:500;text-align:left;min-height:40px;padding:8px 12px}
@@ -199,7 +198,6 @@ details.kutu[open]>summary{margin-bottom:10px}
 .line .kucuk-alan{width:84px;margin:0;font-size:12px}.line .kucuk-alan input{min-height:36px;padding:6px 8px;margin-top:2px}
 button.kucuk{min-height:36px;padding:0 12px;font-size:13.5px}
 @media(max-width:640px){.line .hd{flex-wrap:wrap}.line .hd-sag{width:100%;justify-content:flex-end}}
-.eksik{color:var(--vurgu);font-weight:650}
 .ekle{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .sug{border:1px solid var(--cizgi);border-radius:var(--r-m);max-height:320px;overflow:auto;margin-top:6px;background:var(--yuzey);box-shadow:var(--golge-2)}
 .sug button{display:block;width:100%;text-align:left;background:transparent;color:var(--yazi);border:0;border-bottom:1px solid var(--cizgi);border-radius:0;font-weight:400;padding:9px 12px;min-height:0}
@@ -225,7 +223,7 @@ button.kucuk{min-height:36px;padding:0 12px;font-size:13.5px}
 .fs-ust{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .fs-ad{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-weight:600;font-size:14px;line-height:1.35}
 .fs-tut{flex:none;font-weight:650;font-size:14.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.fs-tut.sifir{color:var(--yazi-2);font-weight:500}.fs-tut.eksik{color:var(--vurgu);font-size:13px}
+.fs-tut.sifir{color:var(--yazi-2);font-weight:500}
 .fs-etiket{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .fs-etiket span{max-width:100%;white-space:normal!important;overflow-wrap:anywhere;font:500 11.5px/1.25 var(--sans);color:var(--yazi-2);background:var(--yuzey-2);border:1px solid var(--cizgi);border-radius:6px;padding:4px 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fs-alt{color:var(--yazi-2);font-size:12.5px;margin-top:6px;line-height:1.45}
@@ -339,7 +337,7 @@ details p{max-width:72ch}
 .dk-onizleme{background:#fff;color:#111;border:1px solid var(--cizgi,#ddd);border-radius:10px;padding:22px 20px;font:15px/1.55 Georgia,'Times New Roman',serif;max-height:520px;overflow:auto}
 .dk-onizleme h4{text-align:center;font-size:15px;margin:0 0 18px}
 .dk-onizleme p{margin:0 0 10px}
-.dk-onizleme .bos{background:rgba(200,120,0,.18);border-radius:3px;padding:0 3px}
+.dk-onizleme .bos{color:#888}
 .dk-onizleme pre{white-space:pre-wrap;font:12px/1.45 ui-monospace,Menlo,monospace;margin:6px 0 0}
 .dk-ekler{margin:6px 0 10px;padding-left:22px;font-size:14px;line-height:1.5}
 .dk-ekler li{margin-bottom:8px}
@@ -635,7 +633,7 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
     </div>
    </fieldset>
    <fieldset class="oh-dilekce" id="ohDilekce" hidden><legend>Hakem heyeti başvurusu</legend>
-    <p class="oh-acik">Fazla ödediğiniz tutarın iadesi için tüketici hakem heyetine başvurabilirsiniz. Aşağıdaki bilgileri doldurun; dilekçe hesaptaki tarihler, hizmetler ve tutarlarla birlikte hazırlanır. Bilgiler yalnız bu cihazda saklanır; T.C. kimlik numarası saklanmaz.</p>
+    <p class="oh-acik">Fazla ödediğiniz tutarın iadesi için tüketici hakem heyetine başvurabilirsiniz. Dilekçe hesaptaki tarihler, hizmetler ve tutarlarla birlikte hazırlanır. Aşağıdaki alanların hiçbiri zorunlu değildir; boş bıraktıklarınız dilekçede noktalı satır olarak kalır, çıktıyı aldıktan sonra elle doldurabilirsiniz. Bilgiler yalnız bu cihazda saklanır; T.C. kimlik numarası saklanmaz.</p>
     <div class="dk-bolum">Başvuran</div>
     <div class="f">
      <label data-ipucu="Hastaneye ödemeyi yapan ve başvuruyu yapacak kişi.">Ad soyad<input id="dk_adSoyad" autocomplete="name"></label>
@@ -1578,8 +1576,6 @@ function dkCiz() {
   $('dkOnizleme').innerHTML = dkHtml(P);
   $('dkEkler').innerHTML = dkEkListesi(f, d).map((e) => `<li><b>${esc(e.ad)}</b><small>${esc(e.nere)}</small></li>`).join('');
   const yil = new Date().getFullYear(), sinir = THH_SINIR[yil], u = [];
-  const eksik = [...new Set((JSON.stringify(P).match(/\[\[(.+?)\]\]/g) || []).map((x) => x.slice(2, -2)))];
-  if (eksik.length) u.push(`Eksik bilgi: ${eksik.join(', ')}. Dilekçede boş bırakılan yerler noktalı görünür.`);
   if (!f.tckn || !/^\d{11}$/.test(f.tckn)) { if (f.tckn) u.push('T.C. kimlik numarası 11 haneli olmalı.'); }
   const T = dkTutar(f, d);
   if (d.fazlaT > 0 && T.fazla === 0) u.push('SGK kapsamı dışındaki hizmetler için girdiğiniz tutar düşüldüğünde fazla ödeme kalmıyor.');
