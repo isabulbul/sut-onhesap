@@ -1440,7 +1440,7 @@ function ohCiz(rA, rY, vA, vY) {
   ].join('\n').replace(/\n{3,}/g, '\n\n').trim();
   const hizm = asamalar.flatMap((a) => a.r.satirlar.filter((x) => !x.hata && x.tur !== 'OTELCILIK' && x.ad).map((x) => ({ t: x.tarih || a.v.tarih, ad: x.ad, kod: x.kod, adet: x.adet, tur: x.tur })));
   const gunler = [...new Set(asamalar.flatMap((a) => a.r.satirlar.map((x) => x.tarih || a.v.tarih)).filter(Boolean))].sort();
-  OH.dk = odVar && fazlaT > 0 ? { odAsama, odT, fazlaT: Math.round(fazlaT * 100) / 100, hizm, gunler, sunucu: S.ad, metin: OH.metin, oda: sat.some((x) => x.tur === 'OTELCILIK'), yatis: !!(rY && vY.kalemler.some((x) => x.basvuru === 'YATARAK')) } : null;
+  OH.dk = odVar && fazlaT > 0 ? { hesap: dkHesap(asamalar), odAsama, odT, fazlaT: Math.round(fazlaT * 100) / 100, hizm, gunler, sunucu: S.ad, metin: OH.metin, oda: sat.some((x) => x.tur === 'OTELCILIK'), yatis: !!(rY && vY.kalemler.some((x) => x.basvuru === 'YATARAK')) } : null;
   dkCiz();
 }
 
@@ -1455,8 +1455,6 @@ function dkParcalar() {
   const kendi = f.yakinlik === 'KENDI', hasta = kendi ? '' : B(f.hastaAd, 'hastanın adı soyadı');
   const heyet = 'TÜKETİCİ HAKEM HEYETİ BAŞKANLIĞINA';
   const g = d.gunler, aralik = g.length > 1 ? `${M.tarihTR(g[0])} – ${M.tarihTR(g[g.length - 1])} tarihleri arasında` : `${M.tarihTR(g[0])} tarihinde`;
-  const hizm = d.hizm.slice(0, 25).map((x) => `${M.tarihTR(x.t)}: ${x.ad}${x.kod && x.tur !== 'MUAYENE' ? ` (SUT kodu ${x.kod})` : ''}${x.adet > 1 ? ` × ${x.adet}` : ''}`);
-  if (d.hizm.length > 25) hizm.push(`ve ${d.hizm.length - 25} hizmet daha (ekteki hesap tablosunda)`);
   const fat = [f.faturaTarih && `${M.tarihTR(f.faturaTarih)} tarihli`, f.faturaNo && `${f.faturaNo} numaralı`].filter(Boolean).join(' ');
   const yil = new Date().getFullYear(), sinir = THH_SINIR[yil];
   const asamaSat = d.odAsama.length > 1 ? d.odAsama.map((a) => `${a.ad}: ödenen ${tlx(a.od)}, SUT'a göre en fazla ${tlx(a.at)}, fazla ${tlx(a.fz)}`) : [];
@@ -1468,8 +1466,8 @@ function dkParcalar() {
   P.push({ t: 'kv', k: 'UYUŞMAZLIK DEĞERİ', x: tlx(T.fazla) });
   P.push({ t: 'kv', k: 'KONU', x: `Sosyal Güvenlik Kurumu ile sözleşmeli özel sağlık hizmeti sunucusunun, SGK kapsamındaki sağlık hizmetleri için Sağlık Uygulama Tebliğinde belirlenen ilave ücret sınırını aşarak tahsil ettiği tutarın iadesi talebidir. SGK kapsamı dışındaki hizmetlerin bedeli talebin dışındadır.` });
   P.push({ t: 'ara', x: 'AÇIKLAMALAR' });
-  P.push({ t: 'p', x: `1. ${kendi ? 'Ben' : `${DK_YAKIN[f.yakinlik].replace(/^./, (c) => c.toLocaleUpperCase('tr-TR'))} ${hasta}`}, ${aralik} şikâyet edilen sağlık hizmeti sunucusunda (${d.sunucu.toLocaleLowerCase('tr-TR')}) genel sağlık sigortası kapsamında aşağıdaki sağlık hizmetlerini ${kendi ? 'aldım' : 'aldı'}:` });
-  P.push({ t: 'liste', x: hizm });
+  P.push({ t: 'p', x: `1. ${kendi ? 'Ben' : `${DK_YAKIN[f.yakinlik].replace(/^./, (c) => c.toLocaleUpperCase('tr-TR'))} ${hasta}`}, ${aralik} şikâyet edilen sağlık hizmeti sunucusunda (${d.sunucu.toLocaleLowerCase('tr-TR')}) genel sağlık sigortası kapsamında aşağıdaki sağlık hizmetlerini ${kendi ? 'aldım' : 'aldı'}. Her hizmet için, hizmetin yapıldığı tarihte yürürlükte olan SUT listelerine göre SGK'ya faturalandırılabilen bedel ve alınabilecek en fazla ilave ücret şöyledir:` });
+  d.hesap.forEach((h) => { if (h.ad) P.push({ t: 'p', x: `${h.ad}:` }); P.push({ t: 'liste', x: h.sat }); });
   let no = 1; const N = () => `${++no}. `;
   P.push({ t: 'p', x: `${N()}Bu hizmetler için sağlık hizmeti sunucusuna ${fat ? fat + ' fatura karşılığında ' : ''}${f.odemeSekli ? f.odemeSekli.toLocaleLowerCase('tr-TR') + ' ile ' : ''}toplam ${tlx(d.odT)} ${f.paket ? 'paket fiyatı olarak ' : ''}ödedim.${f.paket ? ' Faturada hizmet bazında bir ayrım yapılmamıştır.' : ''}${f.paketDisi ? (T.dus ? ` Bu tutarın ${tlx(T.dus)}'si SGK'nın finansmanını sağlamadığı ${f.paketDisi} hizmetlerine aittir ve talebimin dışındadır; SGK kapsamındaki hizmetler için ödediğim tutar ${tlx(T.odS)}'dir.` : ` Ödediğim tutar SGK'nın finansmanını sağlamadığı ${f.paketDisi} hizmetlerini de kapsamaktadır; bu hizmetler talebimin dışındadır, ancak bedelleri ayrıca gösterilmemiştir.`) : ''}` });
   P.push({ t: 'p', x: `${N()}5510 sayılı Sosyal Güvenlik Sigortaları ve Genel Sağlık Sigortası Kanununun 73. maddesi ve Sağlık Uygulama Tebliğinin (SUT) 1.9 maddesi uyarınca Kurumla sözleşmeli özel sağlık hizmeti sunucuları, genel sağlık sigortalılarından ancak Kurumca belirlenen sınırlar içinde ilave ücret alabilir. Bu sınır, hizmetin Kuruma faturalandırılabilecek bedelinin Kurumca belirlenen oranıdır${d.oda ? '; oda farkı ise SUT 1.9.4 maddesindeki sınırla alınabilir' : ''}. SUT'un 1.9.2 ve 1.9.3 maddelerinde sayılan kişilerden ve hizmetlerden ilave ücret alınamaz.` });
@@ -1479,29 +1477,51 @@ function dkParcalar() {
   if (d.yatis) P.push({ t: 'p', x: `${N()}SUT'un 1.9.1(7) maddesine göre sağlık hizmeti sunucusu, yatarak tedavide Kuruma faturaladığı hizmetleri ve aldığı ilave ücreti gösteren “Hastaya Sunulmuş Olan Hizmetleri ve İlave Ücreti Gösterir Belge”yi (SUT eki EK-1/B) en geç taburcu tarihinde hastaya vermek zorundadır. ${f.ek1b === 'EVET' ? 'Tarafıma verilen bu belge ektedir.' : f.ek1b === 'HAYIR' ? 'Bu belge tarafıma verilmemiştir.' : 'Bu belgenin tarafıma verildiğine dair bir kaydım bulunmamaktadır.'}` });
   if (f.onam === 'EVET') P.push({ t: 'p', x: `${N()}Hastanenin ilave ücret için yazılı onay almış olması (SUT 1.9.1(5)), Kurumca belirlenen sınırı aşan bir tahsilata dayanak oluşturmaz; yazılı onay ancak bu sınırlar içindeki ilave ücret için geçerlidir.` });
   if (f.onam === 'HAYIR') P.push({ t: 'p', x: `${N()}Ayrıca sağlık hizmeti öncesinde ilave ücrete ilişkin yazılı onayım alınmamıştır. SUT'un 1.9.1(5) maddesine göre sağlık hizmeti sunucusu, bu yazılı onayı almadan işlemler sonrasında ilave ücret talep edemez.` });
-  P.push({ t: 'p', x: `${N()}Ekte sunduğum, hizmet tarihlerinde yürürlükte olan SUT listelerine göre hazırlanmış hesap tablosuna göre, ${kendi ? 'aldığım' : 'hastanın aldığı'} hizmetler için sağlık hizmeti sunucusunun isteyebileceği en fazla tutar, KDV ve hastanede ödenen katılım payı dahil ${tlx(Math.round(d.odAsama.reduce((a, x) => a + x.at, 0) * 100) / 100)}'dir. ${asamaSat.length ? `Muayene ve tetkikler ile ameliyat ya da tedavi ayrı faturalandığından her biri kendi sınırıyla karşılaştırıldığında${T.dus ? `, SGK kapsamı dışındaki hizmetlerin bedeli (${tlx(T.dus)}) de düşülerek,` : ''} toplam ${tlx(T.fazla)} SUT'a aykırı olarak fazladan tahsil edilmiştir:` : `SGK kapsamındaki hizmetler için ödediğim ${tlx(T.odS)}'den bu tutarı aşan ${tlx(T.fazla)} SUT'a aykırı olarak fazladan tahsil edilmiştir.`}` });
+  P.push({ t: 'p', x: `${N()}1. maddedeki hesaba göre ${kendi ? 'aldığım' : 'hastanın aldığı'} hizmetler için sağlık hizmeti sunucusunun isteyebileceği en fazla tutar, KDV ve hastanede ödenen katılım payı dahil ${tlx(Math.round(d.odAsama.reduce((a, x) => a + x.at, 0) * 100) / 100)}'dir. ${asamaSat.length ? `Muayene ve tetkikler ile ameliyat ya da tedavi ayrı faturalandığından her biri kendi sınırıyla karşılaştırıldığında${T.dus ? `, SGK kapsamı dışındaki hizmetlerin bedeli (${tlx(T.dus)}) de düşülerek,` : ''} toplam ${tlx(T.fazla)} SUT'a aykırı olarak fazladan tahsil edilmiştir:` : `SGK kapsamındaki hizmetler için ödediğim ${tlx(T.odS)}'den bu tutarı aşan ${tlx(T.fazla)} SUT'a aykırı olarak fazladan tahsil edilmiştir.`}` });
   if (asamaSat.length) P.push({ t: 'liste', x: asamaSat });
-  P.push({ t: 'p', x: `${N()}Sağlık hizmeti sunucusundan ${d.yatis ? 'EK-1/B belgesinin, ' : ''}tahsil edilen tutarın hizmet bazındaki dökümünün, varsa ilave ücret onam formunun ve hasta dosyasının istenmesini; bu belgeler verilen sürede sunulmazsa ekte sunduğum belgeler ve hesap tablosu esas alınarak karar verilmesini talep ederim.` });
+  P.push({ t: 'p', x: `${N()}Sağlık hizmeti sunucusundan ${d.yatis ? 'EK-1/B belgesinin, ' : ''}tahsil edilen tutarın hizmet bazındaki dökümünün, varsa ilave ücret onam formunun ve hasta dosyasının istenmesini; bu belgeler verilen sürede sunulmazsa ekte sunduğum belgeler ve 1. maddedeki hesap esas alınarak karar verilmesini talep ederim.` });
   if (f.iadeIstendi) P.push({ t: 'p', x: `${N()}Fazla tahsil edilen tutarın iadesini ve hizmet dökümünü sağlık hizmeti sunucusundan istedim; sonuç alamadım.` });
   P.push({ t: 'p', x: `${N()}Uyuşmazlık değeri${sinir ? ` ${yil} yılı için belirlenen ${tlx(sinir).replace(',00 ', ' ')} parasal sınırın altında olduğundan` : ''} 6502 sayılı Tüketicinin Korunması Hakkında Kanunun 68. maddesi uyarınca Heyetinize başvuruyorum.` });
   P.push({ t: 'ara', x: 'SONUÇ VE İSTEM' });
   P.push({ t: 'p', x: `Yukarıda açıklanan nedenlerle, SUT'a aykırı olarak fazladan tahsil edilen ${tlx(T.fazla)}'nin ödeme tarihinden itibaren işleyecek yasal faiziyle birlikte sağlık hizmeti sunucusundan alınarak tarafıma iadesine karar verilmesini saygılarımla arz ederim.` });
   P.push({ t: 'imza', x: `${M.tarihTR(bugun())}\n${B(f.adSoyad, 'ad soyad')}\nİmza` });
   P.push({ t: 'ara', x: 'EKLER' });
-  P.push({ t: 'liste', sirali: true, x: [...dkEkListesi(f, d).map((e) => (e.dk === undefined ? e.ad : e.dk)).filter(Boolean), 'SUT hesap tablosu (bu dilekçenin son sayfası)'] });
-  P.push({ t: 'ara', x: 'EK: SUT HESAP TABLOSU' });
-  P.push({ t: 'pre', x: d.metin });
+  P.push({ t: 'liste', sirali: true, x: dkEkListesi(f, d).map((e) => (e.dk === undefined ? e.ad : e.dk)).filter(Boolean) });
   return P;
 }
 function dkTutar(f, d) {
   const dus = f.paketDisi ? Math.min(Math.max(0, +f.sgkDisiTutar || 0), d.odT) : 0, r = (x) => Math.round(x * 100) / 100;
   return { dus: r(dus), odS: r(d.odT - dus), at: r(d.odAsama.reduce((a, x) => a + x.at, 0)), fazla: r(Math.max(0, d.fazlaT - dus)) };
 }
+function dkHesap(asamalar) {
+  const tl = M.tl, tr = M.tarihTR, cok = asamalar.length > 1;
+  return asamalar.map((a) => {
+    const S = a.r.satirlar.filter((x) => !x.hata), sat = [];
+    const paket = S.filter((x) => x.paketIci);
+    S.filter((x) => !x.paketIci).sort((x, y) => String(x.tarih).localeCompare(String(y.tarih))).forEach((x) => {
+      const gun = x.tarih ? tr(x.tarih) + ': ' : '';
+      const n = x.tur === 'MUAYENE' ? (x.faturaAdet != null ? x.faturaAdet : x.adet) : x.adet;
+      const ad = x.tur === 'OTELCILIK' ? `${({ TEK: 'Tek kişilik oda', IKI: 'İki kişilik oda', GUNUBIRLIK: 'Günübirlik standart üstü otelcilik' })[x.girdi.oda] || 'Oda'} farkı${x.girdi.oda === 'GUNUBIRLIK' ? '' : `, ${x.adet} gece`}`
+        : `${x.ad}${x.kod && x.tur !== 'MUAYENE' ? ` (SUT kodu ${x.kod})` : ''}${n > 1 ? `, ${n} adet` : ''}`;
+      const kont = (x.kontrolGunler || []).length ? ` ${x.kontrolGunler.length} muayene kontrol muayenesidir; bunlar için ücret istenemez (SUT ${x.kontrolMadde || '2.2.1.B-1(2)'}).` : '';
+      let t;
+      if (x.kapsamDisi) t = 'SGK kapsamı dışındadır; talebimin dışındadır.';
+      else if (x.engel && x.engel.length) t = `bu hizmet için ilave ücret alınamaz (SUT ${x.engel[0].no}).`;
+      else if (x.tur === 'MUAYENE' && n === 0) t = 'ücret istenemez.';
+      else if (x.tur === 'OTELCILIK') t = `standart yatak bedeli${x.carpan ? `nin en fazla ${String(x.carpan).replace('.', ',')} katı` : ''} olarak en fazla ${tl(x.ilaveMaxKdv || 0)} alınabilir (SUT 1.9.4).`;
+      else t = `SGK'ya faturalandırılabilen bedel ${tl(x.kdvliBedel || 0)} (KDV dahil), alınabilecek ilave ücret en fazla ${tl(x.ilaveMaxKdv || 0)}${x.carpan ? ` (bedelin %${Math.round(x.carpan * 100)}'ü)` : ''}.`;
+      sat.push(`${gun}${ad}: ${t}${kont}`);
+    });
+    if (paket.length) sat.push(`${paket.length} tahlil ve tetkik (${paket.slice(0, 4).map((x) => x.ad).join(', ')}${paket.length > 4 ? ' …' : ''}) muayene ücretine dahildir; bunlar için ayrıca ücret istenemez (SUT 2.2.1.B-1(1), 1.9.1(1)-c).`);
+    (a.r.katilim ? a.r.katilim.kalemler : []).filter((k) => /sunucu/i.test(k.tahsilEden || '') && k.tutar > 0).forEach((k) => sat.push(`${k.ad.replace('Hekim muayenesi katılım payı', 'Muayene katılım payı')}: ${tl(k.tutar)} (SUT ${k.madde}).`));
+    return { ad: cok ? a.ad : '', sat };
+  });
+}
 function dkKonu() {
   const d = OH.dk, f = dkOku(), g = d.gunler, T = dkTutar(f, d);
   const p2 = d.hizm.filter((x) => /^P\d/.test(x.kod || '')), ana = (p2.length ? p2 : d.hizm.filter((x) => x.tur !== 'MUAYENE')).map((x) => x.ad).filter((x, i, l) => l.indexOf(x) === i).slice(0, 3);
   const ozet = ana.length ? ana.join(', ') : `${d.hizm.length} muayene ve tetkik`;
-  return `SGK ile sözleşmeli hastanede ${g.length > 1 ? `${M.tarihTR(g[0])} – ${M.tarihTR(g[g.length - 1])}` : M.tarihTR(g[0])} tarihinde ${f.yakinlik === 'KENDI' ? 'aldığım' : `${DK_YAKIN[f.yakinlik]} adına aldığım`} ${ozet} hizmetleri için ${f.paket ? 'paket fiyatı olarak ' : ''}${M.tl(d.odT)} ödedim${f.paketDisi ? (T.dus ? `; bunun ${M.tl(T.dus)}'si SGK kapsamı dışındaki ${f.paketDisi} hizmetlerine aittir ve talebimin dışındadır` : `; bu tutar SGK kapsamı dışındaki ${f.paketDisi} hizmetlerini de kapsar, bunlar talebimin dışındadır`) : ''}. Sağlık Uygulama Tebliğine göre hastanenin SGK kapsamındaki hizmetler için alabileceği en fazla tutar ${M.tl(T.at)}'dir; aradaki ${M.tl(T.fazla)} SUT'a aykırı fazla tahsilattır${f.paketDisi && !T.dus ? ' (SGK kapsamı dışındaki hizmetlerin değeri düşülmeden)' : ''}. Bu tutarın yasal faiziyle iadesini talep ediyorum. Ayrıntılı dilekçe ve SUT hesap tablosu ektedir.`;
+  return `SGK ile sözleşmeli hastanede ${g.length > 1 ? `${M.tarihTR(g[0])} – ${M.tarihTR(g[g.length - 1])}` : M.tarihTR(g[0])} tarihinde ${f.yakinlik === 'KENDI' ? 'aldığım' : `${DK_YAKIN[f.yakinlik]} adına aldığım`} ${ozet} hizmetleri için ${f.paket ? 'paket fiyatı olarak ' : ''}${M.tl(d.odT)} ödedim${f.paketDisi ? (T.dus ? `; bunun ${M.tl(T.dus)}'si SGK kapsamı dışındaki ${f.paketDisi} hizmetlerine aittir ve talebimin dışındadır` : `; bu tutar SGK kapsamı dışındaki ${f.paketDisi} hizmetlerini de kapsar, bunlar talebimin dışındadır`) : ''}. Sağlık Uygulama Tebliğine göre hastanenin SGK kapsamındaki hizmetler için alabileceği en fazla tutar ${M.tl(T.at)}'dir; aradaki ${M.tl(T.fazla)} SUT'a aykırı fazla tahsilattır${f.paketDisi && !T.dus ? ' (SGK kapsamı dışındaki hizmetlerin değeri düşülmeden)' : ''}. Bu tutarın yasal faiziyle iadesini talep ediyorum. Hizmet bazında hesap ekteki dilekçededir.`;
 }
 function dkEkListesi(f, d) {
   const L = [
