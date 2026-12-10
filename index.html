@@ -620,7 +620,7 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
     <div id="ohCetvel"><p class="fis-bos">İşlem seçtiğinizde hesap burada görünür.</p></div>
     <dl class="fis-top">
      <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Hastane farkı (en fazla)</dt><dd id="ohIlave">–</dd></div>
-     <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>Katılım payı</dt><dd id="ohKatilim">–</dd></div>
+     <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>Hastanede katılım payı</dt><dd id="ohKatilim">–</dd></div>
      <div class="son"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6"/></svg>Ödeyebileceğiniz en fazla</dt><dd id="ohToplam">–</dd></div>
     </dl>
     <div class="damga-yer"><div class="damga" id="ohDamga" hidden></div></div>
@@ -1311,7 +1311,7 @@ function ohCiz(rA, rY, vA, vY) {
     }
     const kat = r.katilim || { kalemler: [], toplam: 0 };
     kat.kalemler.filter((k) => k.tutar || k.engel).forEach((k) => { const kad = k.ad.replace('Hekim muayenesi katılım payı', 'Muayene katılım payı'); const kalt = (k.engel && k.engel.replace(/\((?=\d\.\d)/, '(SUT ')) || `${k.tahsilEden === 'Eczane' ? 'eczanede' : /aylık/i.test(k.tahsilEden) ? 'gelir ya da aylığınızdan kesilir' : 'hastanede ödenir'} (SUT ${k.madde})`; ic += `<div class="fs"><div class="fs-ust"><span class="fs-ad">${esc(kad)}</span><span class="fs-tut${k.tutar ? '' : ' sifir'}">${esc(M.tl(k.tutar))}</span></div><div class="fs-alt">${esc(kalt)}</div></div>`; mt.push(`• ${kad}: ${tl(k.tutar)}\n  ${kalt}`); });
-    const ai = r.toplam.azami || 0, ak = kat.toplam || 0, at = Math.round((ai + ak) * 100) / 100;
+    const ai = r.toplam.azami || 0, ak = Math.round(kat.kalemler.filter((k) => /sunucu/i.test(k.tahsilEden || '')).reduce((a, k) => a + (k.tutar || 0), 0) * 100) / 100, at = Math.round((ai + ak) * 100) / 100; // eczanede ya da aylıktan alınan pay hastaneye ödenmez
     ilave += ai; katT += ak;
     const cok = asamalar.length > 1;
     const odStr = $(a.no === 1 ? 'ohOdenenA' : 'ohOdenen').value, od = odStr === '' ? null : Math.round(+odStr * 100) / 100;

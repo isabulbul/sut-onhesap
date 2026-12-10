@@ -840,7 +840,7 @@
       const tutar = r2([...grup.values()].reduce((a, o) => a + o.b * o.n, 0));
       notlar.push([...grup.values()].map((o) => `${o.n} muayene × ${tl(o.b)} (${tarihTR(o.t)} tarihindeki tutar)`).join('; '));
       const kontrolSay = (s.kontrolGunler || []).length; if (kontrolSay) notlar.push(`${kontrolSay} kontrol muayenesi faturalanmadığından katılım payı alınmaz (${s.kontrolMadde || '2.2.1.B-1(2)'})`);
-      const tahsilEden = yesil ? 'Eczane (yeşil alan muayenesi)' : kisi.gelirAylik ? 'Kurumca gelir/aylıktan mahsup' : sunucu.tahsil === 'SUNUCU' ? 'Sağlık hizmeti sunucusu' : 'Eczane';
+      const tahsilEden = kisi.gelirAylik ? 'Kurumca gelir/aylıktan mahsup' : yesil ? 'Eczane (yeşil alan muayenesi)' : sunucu.tahsil === 'SUNUCU' ? 'Sağlık hizmeti sunucusu' : 'Eczane';
       out.kalemler.push({ ad: `Hekim muayenesi katılım payı (${s.ad})`, madde: '1.8.1(1)', tutar: engel ? 0 : tutar, ek: !engel && vaka.onGunFarkliSunucu ? (P.on_gun_artis || 0) : 0, tahsilEden, notlar, engel });
     });
     satirlar.filter((s) => s.tur === 'MALZEME' && s.ek3 && /^EK-3C-[23]$|^EK-3D$/.test(s.ek3.l)).forEach((s) => {
