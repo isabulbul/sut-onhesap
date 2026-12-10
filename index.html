@@ -1454,7 +1454,6 @@ function dkParcalar() {
   const heyet = 'TÜKETİCİ HAKEM HEYETİ BAŞKANLIĞINA';
   const g = d.gunler, aralik = g.length > 1 ? `${M.tarihTR(g[0])} – ${M.tarihTR(g[g.length - 1])} tarihleri arasında` : `${M.tarihTR(g[0])} tarihinde`;
   const fat = [f.faturaTarih && `${M.tarihTR(f.faturaTarih)} tarihli`, f.faturaNo && `${f.faturaNo} numaralı`].filter(Boolean).join(' ');
-  const yil = new Date().getFullYear(), sinir = THH_SINIR[yil];
   const asamaSat = d.odAsama.length > 1 ? d.odAsama.map((a) => `${a.ad}: ödenen ${tlx(a.od)}, SUT'a göre en fazla ${tlx(a.at)}, fazla ${tlx(a.fz)}`) : [];
   const P = [];
   P.push({ t: 'baslik', x: heyet });
@@ -1478,7 +1477,6 @@ function dkParcalar() {
   if (asamaSat.length) P.push({ t: 'liste', x: asamaSat });
   P.push({ t: 'p', x: `${N()}Sağlık hizmeti sunucusundan ${d.yatis ? 'EK-1/B belgesinin, ' : ''}tahsil edilen tutarın hizmet bazındaki dökümünün, varsa ilave ücret onam formunun ve hasta dosyasının istenmesini; bu belgeler verilen sürede sunulmazsa ekte sunduğum belgeler ve 1. maddedeki hesap esas alınarak karar verilmesini talep ederim.` });
   if (f.iadeIstendi) P.push({ t: 'p', x: `${N()}Fazla tahsil edilen tutarın iadesini ve hizmet dökümünü sağlık hizmeti sunucusundan istedim; sonuç alamadım.` });
-  P.push({ t: 'p', x: `${N()}Uyuşmazlık değeri${sinir ? ` ${yil} yılı için belirlenen ${tlx(sinir).replace(',00 ', ' ')} parasal sınırın altında olduğundan` : ''} 6502 sayılı Tüketicinin Korunması Hakkında Kanunun 68. maddesi uyarınca Heyetinize başvuruyorum.` });
   P.push({ t: 'ara', x: 'SONUÇ VE İSTEM' });
   P.push({ t: 'p', x: `Yukarıda açıklanan nedenlerle, SUT'a aykırı olarak fazladan tahsil edilen ${tlx(T.fazla)}'nin ödeme tarihinden itibaren işleyecek yasal faiziyle birlikte sağlık hizmeti sunucusundan alınarak tarafıma iadesine karar verilmesini saygılarımla arz ederim.` });
   P.push({ t: 'imza', x: `${M.tarihTR(bugun())}\n${B(f.adSoyad, 'ad soyad')}\nİmza` });
