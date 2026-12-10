@@ -553,9 +553,10 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
 .oh-ek-gun .oh-k-tarih2{display:block;width:200px;margin:0}
 .oh-ek-gun .oh-k-tarih2 .tarih-kutu{margin-top:4px}
 @media(max-width:600px){.oh-ek-gun{gap:8px 16px}.oh-ek-gun .oh-k-tarih2{width:150px;flex:0 0 150px;max-width:none;white-space:nowrap}.oh-ek-gun .oh-k-sevk{white-space:nowrap}}
-.oh-ust-ac{display:block}.oh-alt-ac{display:none}
+.oh-ust-ac{display:block;margin-top:10px}.oh-ust-ac>button.oh-ac{margin-top:8px}.oh-alt-ac{display:none}
 @media(max-width:600px){.oh-ust-ac{display:none}.oh-alt-ac{display:block;margin-top:6px}.oh-alt-ac>button.oh-ac{display:flex;width:fit-content;margin-top:8px;min-height:40px}}
 .oh-ek-gun{flex-wrap:wrap}
+@media(max-width:600px){.oh-ek-gun{gap:8px 12px}.oh-ek-gun .oh-k-tarih2{width:146px;flex:0 0 146px}.oh-kalem .hd-sag{justify-content:flex-start}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -994,12 +995,16 @@ function ohKalemFormu(k, i) {
   const IP_OGR = 'Devlet üniversitesi hastanesinde fark yalnız öğretim üyesine mesai dışında özel olarak yaptırılan hizmette istenebilir (SUT 1.9.1(1)-b). Her muayene ve işlem için ayrı işaretlenir.';
   const IP_GUN = 'Bu muayenenin yapıldığı ya da yapılacağı gün. Aynı bölümde ücretli muayeneden itibaren 10 gün içindeki muayene kontrol muayenesidir, ücreti istenemez (SUT 2.2.1.B-1(2)); özel hastane, tıp ve dal merkezinde göz hastalıklarında bu süre 15 gündür (SUT 2.4.4.I(3)). Boş bırakırsanız ayrı ücretli muayene sayılır.';
   const sw = (ust, ipT, attr, on, aria) => `<label class="oh-k-sevk"><span class="oh-k-ust"${ip(ipT)}>${ust}</span><span class="oh-sevk-sw"><input type="checkbox" ${attr} aria-label="${esc(aria)}"${on ? ' checked' : ''}></span></label>`;
-  if (coklu) { // birden çok muayene: her muayene kendi satırında günü, sevki ve (devlet üniversitesinde) öğretim üyesiyle
-    const n = Math.min(99, +k.adet), g = k.ekGunler || [], sv = k.ekSevk || [], og = k.ekOgretim || [];
+  const IP_KRONIK = 'Sağlık raporuyla belgelenmiş, EK-1/A listesindeki bir kronik hastalığınız için o hastalığın bölümünde muayene olduysanız işaretleyin; bu muayeneden katılım payı alınmaz (SUT 1.8.5(7)). Aynı muayenede listede olmayan başka bir hastalığınıza da bakıldıysa katılım payı alınır. Her muayene için ayrı işaretlenir.';
+  if (k.tur === 'MUAYENE') { // her muayene kendi satırında: (birden çoksa) günü, sevki, kronik hastalık işareti ve (devlet üniversitesinde) öğretim üyesi
+    const n = coklu ? Math.min(99, +k.adet) : 1, g = k.ekGunler || [], sv = k.ekSevk || [], og = k.ekOgretim || [], kr = k.ekKronik || [];
     for (let j = 0; j < n; j++) {
       const ilk = j === 0, gun = ilk ? `<input type="date" data-f="tarih" value="${esc(k.tarih || bugun())}">` : `<input type="date" data-g="${j - 1}" value="${esc(g[j - 1] || '')}">`;
-      alan.push(`<div class="oh-ek-gun"><label class="oh-k-tarih2"${ip(IP_GUN)}>${j + 1}. muayene günü${gun}</label>${sw('Sevk', IP_SEVK, ilk ? 'data-f="sevk"' : `data-gs="${j - 1}"`, ilk ? k.sevk : sv[j - 1], `${j + 1}. muayene aile hekimi sevkiyle`)}${duU ? sw('Öğretim üyesi', IP_OGR, ilk ? 'data-f="ogretim"' : `data-go="${j - 1}"`, ilk ? k.ogretim : og[j - 1], `${j + 1}. muayene öğretim üyesine mesai dışında`) : ''}</div>`);
+      const ne = coklu ? `${j + 1}. muayene` : 'Muayene';
+      alan.push(`<div class="oh-ek-gun">${coklu ? `<label class="oh-k-tarih2"${ip(IP_GUN)}>${j + 1}. muayene günü${gun}</label>` : ''}${sw('Sevk', IP_SEVK, ilk ? 'data-f="sevk"' : `data-gs="${j - 1}"`, ilk ? k.sevk : sv[j - 1], `${ne} aile hekimi sevkiyle`)}${sw('Kronik', IP_KRONIK, ilk ? 'data-f="kronik"' : `data-gk="${j - 1}"`, ilk ? k.kronik : kr[j - 1], `${ne} EK-1/A kronik hastalık muayenesi`)}${duU ? sw('Öğretim üyesi', IP_OGR, ilk ? 'data-f="ogretim"' : `data-go="${j - 1}"`, ilk ? k.ogretim : og[j - 1], `${ne} öğretim üyesine mesai dışında`) : ''}</div>`);
     }
+  }
+  if (coklu) {
     alan.push(`<p class="oh-gun-not">Günü boş bırakılan muayene ayrı ücretli muayene sayılır. Aynı bölümde 10 gün (özel hastanede göz hastalıklarında 15 gün) içindeki muayeneler kontrol muayenesidir, ücreti istenemez.</p>`);
   }
   if (k.asama === 'Y') {
@@ -1011,22 +1016,21 @@ function ohKalemFormu(k, i) {
     } else if (b === 'GUNUBIRLIK') alan.push(`<label class="oh-k-genis"${ip('Günübirlik tedavide standart yatakta oda farkı istenemez. Standart üstü bir otelcilik hizmetini (ör. ayrı oda) siz isterseniz gündüz yatak bedelinin en fazla 3 katı fark istenebilir (SUT 1.9.4).')}>Oda<select data-f="oda" data-hap>${o([['', 'Standart'], ['GUNUBIRLIK', 'Standart üstü (isteğimle)']], k.oda)}</select></label>`);
     alan.push(`<label class="oh-k-genis"${ip('Bazı tedavilerde muafiyet işlemin adından değil hastalığınızdan doğar. Doğuştan bir bozukluk (doğumsal anomali) için yapılan ameliyatlardan ve yanık tedavisinden hiçbir fark alınamaz (SUT 1.9.3(1)-c, -f). Tanınız epikrizde ya da raporda yazar: doğumsal anomalide Q, yanıkta T20–T32 ile başlayan kod.')}>Tedavinin nedeni<select data-f="neden" data-hap>${o([['', 'Diğer'], ['DOGUMSAL', 'Doğuştan bozukluk'], ['YANIK', 'Yanık']], k.neden)}</select></label>`);
   }
-  if (duU && !coklu) alan.push(`<label class="chk"${ip(IP_OGR)}><input type="checkbox" data-f="ogretim"${k.ogretim ? ' checked' : ''}>Öğretim üyesine mesai dışında</label>`);
-  if (k.tur === 'MUAYENE') alan.push(`<label class="chk"${ip('Sağlık raporuyla belgelenmiş, EK-1/A listesindeki bir kronik hastalığınız için o hastalığın bölümünde muayene olduysanız işaretleyin; bu muayeneden katılım payı alınmaz (SUT 1.8.5(7)). Aynı muayenede listede olmayan başka bir hastalığınıza da bakıldıysa katılım payı alınır.')}><input type="checkbox" data-f="kronik"${k.kronik ? ' checked' : ''}>Kronik hastalık muayenesi (EK-1/A)</label>`);
+  if (duU && k.tur !== 'MUAYENE') alan.push(`<label class="chk"${ip(IP_OGR)}><input type="checkbox" data-f="ogretim"${k.ogretim ? ' checked' : ''}>Öğretim üyesine mesai dışında</label>`);
+  if (false) alan.push(`<label class="chk"${ip('Sağlık raporuyla belgelenmiş, EK-1/A listesindeki bir kronik hastalığınız için o hastalığın bölümünde muayene olduysanız işaretleyin; bu muayeneden katılım payı alınmaz (SUT 1.8.5(7)). Aynı muayenede listede olmayan başka bir hastalığınıza da bakıldıysa katılım payı alınır.')}><input type="checkbox" data-f="kronik"${k.kronik ? ' checked' : ''}>Kronik hastalık muayenesi (EK-1/A)</label>`);
   if (k.tur === 'ISLEM' && OH_IVF.includes('P' + String(k.kod || '').replace(/^P/, ''))) alan.push(`<label class="oh-k-genis"${ip('Tüp bebek tedavisinde katılım payı hastanede ödenir: 1. denemede bedelin %30\'u, 2. denemede %25\'i, 3. denemede %20\'si (SUT 1.8.4). Tedavi, bir hastalığın başka yöntemle tedavi edilememesi nedeniyle yapılıyorsa katılım payı alınmaz.')}>Kaçıncı deneme<select data-f="yuyDeneme">${[['1', '1. deneme'], ['2', '2. deneme'], ['3', '3. deneme'], ['Z', 'Tıbbi zorunluluk (hastalık tedavisi)']].map(([v, a]) => `<option value="${v}"${(k.yuyDeneme || '1') === v ? ' selected' : ''}>${a}</option>`).join('')}</select></label>`);
   const tip = k.tur === 'MUAYENE' ? 'Muayene' : k.asama === 'A' ? 'Tetkik' : 'İşlem';
   const katla = alan.length > 0, acik = !!k.acik; // ayrıntılar (ameliyat bilgileri, muayene günleri, öğretim üyesi) varsayılan kapalı, bilirkişi kalemleri gibi
   let ozet = '';
   if (katla && !acik && coklu) {
-    const n = Math.min(99, +k.adet), g = [k.tarih, ...(k.ekGunler || [])], sv = [k.sevk, ...(k.ekSevk || [])], og = [k.ogretim, ...(k.ekOgretim || [])], p = [], bos = [];
-    const ek = (j) => [sv[j] && 'sevkli', duU && og[j] && 'öğretim üyesi'].filter(Boolean).join(', ');
+    const n = Math.min(99, +k.adet), g = [k.tarih, ...(k.ekGunler || [])], sv = [k.sevk, ...(k.ekSevk || [])], og = [k.ogretim, ...(k.ekOgretim || [])], kr = [k.kronik, ...(k.ekKronik || [])], p = [], bos = [];
+    const ek = (j) => [sv[j] && 'sevkli', kr[j] && 'kronik', duU && og[j] && 'öğretim üyesi'].filter(Boolean).join(', ');
     for (let j = 0; j < n; j++) { if (g[j]) p.push(`${j + 1}. muayene ${M.tarihTR(g[j])}${ek(j) ? ` (${ek(j)})` : ''}`); else bos.push(j); }
     let t = p.join(', ');
     if (bos.length) t += `${t ? '; ' : ''}${bos.map((j) => j + 1 + '.').join(', ')} muayene günü girilmedi`;
-    if (k.kronik) t += '; kronik hastalık muayenesi';
     ozet = `<span class="oh-ozet">${esc(t)}</span>`;
   } else if (katla && !acik && k.asama === 'A') {
-    const p = [duU && k.ogretim && 'öğretim üyesine mesai dışında', k.tur === 'MUAYENE' && k.kronik && 'kronik hastalık muayenesi'].filter(Boolean);
+    const p = [k.tur === 'MUAYENE' && k.sevk && 'aile hekimi sevkiyle', k.tur === 'MUAYENE' && k.kronik && 'kronik hastalık muayenesi', duU && k.ogretim && 'öğretim üyesine mesai dışında'].filter(Boolean);
     ozet = p.length ? `<span class="oh-ozet">${esc(p.join(', '))}</span>` : '';
   } else if (katla && !acik) {
     const b = k.basvuru || 'YATARAK', p = [(OH_BAS.find((x) => x[0] === b) || [, ''])[1]];
@@ -1037,7 +1041,7 @@ function ohKalemFormu(k, i) {
     ozet = `<span class="oh-ozet">${esc(p.join(', '))}</span>`;
   }
   const acBtn = katla ? `<button type="button" class="g kucuk oh-ac" data-ik="${acik ? 'yukari' : 'asagi'}" data-ac aria-expanded="${acik}" aria-label="${acik ? 'Ayrıntıları kapat' : 'Ayrıntıları aç'}"><span>${acik ? 'Kapat' : 'Ayrıntılar'}</span></button>` : '';
-  return `<div class="line oh-kalem" data-i="${i}"><div class="hd"><div class="hd-sol"><span class="tip">${tip}</span><strong class="oh-kod">${esc(k.tur !== 'MUAYENE' ? k.kod || '' : '')}</strong> <span class="oh-ad">${esc((k.tur === 'MUAYENE' ? ohBransAd(k.brans) : '') || k.ad || ohBransAd(k.brans) || '')}</span><span class="oh-ust-ac">${ozet}${acBtn}</span></div><button type="button" class="x sil oh-sil oh-sil-m" data-ik="sil" data-sil aria-label="Kaldır" title="Kaldır"></button><div class="hd-sag">${coklu ? '' : sevkAlan + tarihAlan}<label class="kucuk-alan"${ip(k.tur === 'MUAYENE' ? 'Bu bölümde kaç kez muayene olduğunuz ya da olacağınız. Birden çoksa diğer muayenelerin günlerini aşağıya girin; aynı bölümde 10 gün içindeki muayeneler kontrol sayılır ve ayrıca ücretlendirilemez (SUT 2.2.1.B-1(2)).' : 'Bu işlemden kaç kez yapıldığı ya da yapılacağı.')}>Adet<input type="number" min="1" max="99" data-f="adet" value="${esc(k.adet || 1)}"></label><button type="button" class="x sil oh-sil" data-ik="sil" data-sil aria-label="Kaldır" title="Kaldır"></button></div></div>${katla ? `<div class="oh-alt-ac">${ozet}${acBtn}</div>` : ''}<p class="oh-kontrol-not" hidden></p>${alan.length && acik ? `<div class="f oh-kf">${alan.join('')}</div>` : ''}</div>`;
+  return `<div class="line oh-kalem" data-i="${i}"><div class="hd"><div class="hd-sol"><span class="tip">${tip}</span><strong class="oh-kod">${esc(k.tur !== 'MUAYENE' ? k.kod || '' : '')}</strong> <span class="oh-ad">${esc((k.tur === 'MUAYENE' ? ohBransAd(k.brans) : '') || k.ad || ohBransAd(k.brans) || '')}</span><span class="oh-ust-ac">${ozet}${acBtn}</span></div><button type="button" class="x sil oh-sil oh-sil-m" data-ik="sil" data-sil aria-label="Kaldır" title="Kaldır"></button><div class="hd-sag">${coklu ? '' : tarihAlan}<label class="kucuk-alan"${ip(k.tur === 'MUAYENE' ? 'Bu bölümde kaç kez muayene olduğunuz ya da olacağınız. Birden çoksa diğer muayenelerin günlerini aşağıya girin; aynı bölümde 10 gün içindeki muayeneler kontrol sayılır ve ayrıca ücretlendirilemez (SUT 2.2.1.B-1(2)).' : 'Bu işlemden kaç kez yapıldığı ya da yapılacağı.')}>Adet<input type="number" min="1" max="99" data-f="adet" value="${esc(k.adet || 1)}"></label><button type="button" class="x sil oh-sil" data-ik="sil" data-sil aria-label="Kaldır" title="Kaldır"></button></div></div>${katla ? `<div class="oh-alt-ac">${ozet}${acBtn}</div>` : ''}<p class="oh-kontrol-not" hidden></p>${alan.length && acik ? `<div class="f oh-kf">${alan.join('')}</div>` : ''}</div>`;
 }
 function ohEklendi(i) {
   ohListeCiz(); ohKaydet(); ohHesapla();
@@ -1083,7 +1087,7 @@ function ohHazirla() {
   }
   $('ohBrans').addEventListener('change', () => { const b = $('ohBrans').value; if (!b) return;
     const v = OH.kalemler.findIndex((k) => k.tur === 'MUAYENE' && k.asama === 'A' && String(k.brans) === String(b)); // aynı bölüm: yeni satır yerine adet artar
-    if (v >= 0) { const k = OH.kalemler[v]; k.acik = true; k.adet = Math.min(99, Math.max(1, +k.adet || 1) + 1); (k.ekGunler = k.ekGunler || []).length = k.adet - 1; (k.ekSevk = k.ekSevk || []).length = k.adet - 1; (k.ekOgretim = k.ekOgretim || []).length = k.adet - 1; $('ohBrans').value = ''; ohEklendi(v); return; }
+    if (v >= 0) { const k = OH.kalemler[v]; k.acik = true; k.adet = Math.min(99, Math.max(1, +k.adet || 1) + 1); (k.ekGunler = k.ekGunler || []).length = k.adet - 1; (k.ekSevk = k.ekSevk || []).length = k.adet - 1; (k.ekOgretim = k.ekOgretim || []).length = k.adet - 1; (k.ekKronik = k.ekKronik || []).length = k.adet - 1; $('ohBrans').value = ''; ohEklendi(v); return; }
     const i = ohYeniKalem({ tur: 'MUAYENE', brans: b, muayene: 'EK2A', basvuru: 'AYAKTAN', asama: 'A', ad: ohBransAd(b) }); $('ohBrans').value = ''; ohEklendi(i); }); // yeni kalemin formu açılır ve tarih alanına geçilir
   for (const id of ['ohKalemlerA', 'ohKalemler']) {
     $(id).addEventListener('input', (e) => {
@@ -1091,6 +1095,7 @@ function ohHazirla() {
       if (el.dataset.g != null) { (k.ekGunler = k.ekGunler || [])[+el.dataset.g] = el.value; ohKaydet(); ohHesapla(); return; }
       if (el.dataset.gs != null) { (k.ekSevk = k.ekSevk || [])[+el.dataset.gs] = el.checked; ohKaydet(); ohHesapla(); return; }
       if (el.dataset.go != null) { (k.ekOgretim = k.ekOgretim || [])[+el.dataset.go] = el.checked; ohKaydet(); ohHesapla(); return; }
+      if (el.dataset.gk != null) { (k.ekKronik = k.ekKronik || [])[+el.dataset.gk] = el.checked; ohKaydet(); ohHesapla(); return; }
       if (!f) return;
       if (f === 'tarih') { if (!el.value) return; k.tarih = el.value; }
       else if (el.type === 'checkbox') k[f] = el.checked;
@@ -1190,7 +1195,7 @@ function ohVaka(asama) {
       const n = x.adet; x.adet = 1; x.aileHekimiSevki = !!k.sevk; if (du) x.ogretimUyesi = !!k.ogretim; kal.push(x);
       for (let j = 0; j < n - 1; j++) {
         const t = (k.ekGunler || [])[j], ok = /^\d{4}-\d{2}-\d{2}$/.test(t || '');
-        const y = { ...x, tarih: ok ? t : x.tarih, aileHekimiSevki: !!(k.ekSevk || [])[j] }; if (du) y.ogretimUyesi = !!(k.ekOgretim || [])[j]; if (!ok) y.tarihTahmini = true; kal.push(y);
+        const y = { ...x, tarih: ok ? t : x.tarih, aileHekimiSevki: !!(k.ekSevk || [])[j], kronik: !!(k.ekKronik || [])[j] }; if (du) y.ogretimUyesi = !!(k.ekOgretim || [])[j]; if (!ok) y.tarihTahmini = true; kal.push(y);
       }
       return;
     }
