@@ -1097,7 +1097,9 @@ function ohHazirla() {
       const el = e.target, r = el.closest('[data-i]'); if (!r || el.dataset.f !== 'adet') return; const k = OH.kalemler[+r.dataset.i];
       if (!k || k.tur !== 'MUAYENE') return;
       if (+k.adet > 1 && r.querySelector('.hd-sag [data-f="tarih"]')) k.acik = true; // ilk muayenenin günü ve sevki aşağıdaki listeye iner; liste açık gösterilir
-      ohListeCiz(); ohKaydet(); setTimeout(() => { const y = document.querySelector(`.oh-kalem[data-i="${r.dataset.i}"] [data-f="adet"]`); if (y) y.focus(); }, 30);
+      const ab = document.activeElement, bi = ab && ab.classList.contains('sayac-d') && r.contains(ab) ? [...ab.parentNode.querySelectorAll('.sayac-d')].indexOf(ab) : -1;
+      ohListeCiz(); ohKaydet();
+      if (bi >= 0) setTimeout(() => { const y = document.querySelectorAll(`.oh-kalem[data-i="${r.dataset.i}"] .hd-sag .sayac-d`)[bi]; if (y) y.focus({ preventScroll: true }); }, 30); // basılan düğmeye odak döner; alan seçili ve vurgulu kalmaz
     });
     $(id).addEventListener('click', (e) => { const r = e.target.closest('[data-i]'); if (!r) return;
       if (e.target.closest('[data-ac]')) { const k = OH.kalemler[+r.dataset.i]; k.acik = !k.acik; ohListeCiz(); ohKaydet(); ohHesapla(); const y = [...document.querySelectorAll(`.oh-kalem[data-i="${r.dataset.i}"] [data-ac]`)].find((b) => b.offsetParent); if (y) y.focus(); return; }
