@@ -325,7 +325,6 @@ details p{max-width:72ch}
 .oh-asama legend{display:flex;align-items:center;gap:10px}
 .oh-no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--birincil);color:var(--uzeri-birincil);font:700 13.5px var(--sans);flex:none}
 .oh-acik{margin:0 0 12px;color:var(--yazi-2);font-size:14px;line-height:1.5}
-.dk-bolum{font-size:13px;font-weight:600;color:var(--yazi-2);margin:16px 0 8px}
 .oh-dilekce textarea{width:100%;font:inherit;resize:vertical}
 .dk-uyari{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:rgba(200,120,0,.10);font-size:14px;line-height:1.5}
 .dk-dugmeler{margin-top:16px;flex-wrap:wrap;gap:8px}
@@ -633,38 +632,15 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
     </div>
    </fieldset>
    <fieldset class="oh-dilekce" id="ohDilekce" hidden><legend>Hakem heyeti başvurusu</legend>
-    <p class="oh-acik">Fazla ödediğiniz tutarın iadesi için tüketici hakem heyetine başvurabilirsiniz. Dilekçe hesaptaki tarihler, hizmetler ve tutarlarla birlikte hazırlanır. Aşağıdaki alanların hiçbiri zorunlu değildir; boş bıraktıklarınız dilekçede noktalı satır olarak kalır, çıktıyı aldıktan sonra elle doldurabilirsiniz. Bilgiler yalnız bu cihazda saklanır; T.C. kimlik numarası saklanmaz.</p>
-    <div class="dk-bolum">Başvuran</div>
+    <p class="oh-acik">Fazla ödediğiniz tutarın iadesi için tüketici hakem heyetine e-Devlet'ten başvurabilirsiniz. Kimlik, adres ve iletişim bilgileriniz ile başvurulacak heyet e-Devlet'te kendiliğinden gelir; hastaneyi de orada seçersiniz. Burada yalnız hesabın dayanağını güçlendiren birkaç soru var, hiçbiri zorunlu değil.</p>
     <div class="f">
-     <label data-ipucu="Hastaneye ödemeyi yapan ve başvuruyu yapacak kişi.">Ad soyad<input id="dk_adSoyad" autocomplete="name"></label>
-     <label data-ipucu="Başvuruda zorunludur. Bu cihazda saklanmaz; sayfayı kapatınca yeniden yazmanız gerekir.">T.C. kimlik no<input id="dk_tckn" inputmode="numeric" maxlength="11" autocomplete="off"></label>
-     <label>Telefon<input id="dk_telefon" type="tel" autocomplete="tel"></label>
-     <label>E-posta<input id="dk_eposta" type="email" autocomplete="email"></label>
-     <label style="grid-column:1/-1" data-ipucu="Tebligat bu adrese yapılır.">Adres<textarea id="dk_adres" rows="2" autocomplete="street-address"></textarea></label>
-     <label data-ipucu="Hizmeti alan kişi siz değilseniz yakınlığınızı seçin; dilekçede hastanın adı ayrıca yazılır ve ekine yakınlığı gösteren belge konur.">Hasta kim?<select id="dk_yakinlik"><option value="KENDI">Kendim</option><option value="ES">Eşim</option><option value="COCUK">Çocuğum</option><option value="ANNE">Annem</option><option value="BABA">Babam</option><option value="DIGER">Başka bir yakınım</option></select></label>
-     <label id="dk_hastaKutu" hidden>Hastanın adı soyadı<input id="dk_hastaAd"></label>
-    </div>
-    <div class="dk-bolum">Hastane ve ödeme</div>
-    <div class="f">
-     <label style="grid-column:1/-1" data-ipucu="Faturanın üst kısmında yazan şirket unvanı, ör. “… Sağlık Hizmetleri A.Ş.”. Hastanenin tabela adı yetmeyebilir; şikâyet edilen şirkettir.">Hastanenin unvanı (faturadaki)<input id="dk_hastaneUnvan"></label>
-     <label style="grid-column:1/-1" data-ipucu="Faturada ya da hastanenin internet sitesinde yazan adres.">Hastanenin adresi<textarea id="dk_hastaneAdres" rows="2"></textarea></label>
-     <label>Hastanenin ili<input id="dk_hastaneIl"></label>
-     <label>Hastanenin ilçesi<input id="dk_hastaneIlce"></label>
-     <label>Fatura tarihi<input id="dk_faturaTarih" type="date"></label>
-     <label>Fatura no<input id="dk_faturaNo"></label>
-     <label>Ödeme şekli<select id="dk_odemeSekli"><option>Kredi kartı</option><option>Banka kartı</option><option>Nakit</option><option>Havale ya da EFT</option></select></label>
+     <label data-ipucu="Hizmeti alan kişi siz değilseniz yakınlığınızı seçin; dilekçe buna göre yazılır ve ekine yakınlığı gösteren belge eklenir.">Hasta kim?<select id="dk_yakinlik"><option value="KENDI">Kendim</option><option value="ES">Eşim</option><option value="COCUK">Çocuğum</option><option value="ANNE">Annem</option><option value="BABA">Babam</option><option value="DIGER">Başka bir yakınım</option></select></label>
      <label class="chk" style="grid-column:1/-1" data-ipucu="Doğum paketi gibi, birçok hizmet için tek fiyat ödediyseniz işaretleyin. Dilekçeye paket fiyatının SGK kapsamındaki hizmetler için SUT sınırını değiştirmediği eklenir."><input type="checkbox" id="dk_paket">Paket fiyatı ödedim (ör. doğum paketi)</label>
      <label id="dk_paketDisiKutu" style="grid-column:1/-1" data-ipucu="Ödediğiniz tutar SGK'nın hiç ödemediği hizmetleri de kapsıyorsa yazın: doğum fotoğrafı, diyetisyen, psikolog, emzirme eğitimi, oda süslemesi, isteğe bağlı refakatçi, estetik amaçlı işlem gibi. Bunların bedeli SUT sınırına girmez; iade talebinin dışında tutulur.">Ödemede SGK'nın karşılamadığı hizmetler<input id="dk_paketDisi" placeholder="yoksa boş bırakın; ör. doğum fotoğrafı, diyetisyen görüşmesi"></label>
      <label id="dk_sgkDisiTutarKutu" data-ipucu="Faturada, sözleşmede ya da fiyat listesinde bu hizmetlerin fiyatı yazıyorsa girin; iade istenen tutardan düşülür. Bilmiyorsanız boş bırakın; dilekçede bu hizmetlerin değerinin heyetçe belirlenmesi istenir.">Bu hizmetler için ödenen (TL, biliniyorsa)<input id="dk_sgkDisiTutar" type="number" min="0" step="0.01" inputmode="decimal"></label>
-     <label id="dk_ek1bKutu" data-ipucu="Yatarak tedavide hastane, SGK'ya faturaladığı hizmetleri ve aldığı ilave ücreti gösteren “Hastaya Sunulmuş Olan Hizmetleri ve İlave Ücreti Gösterir Belge”yi (SUT EK-1/B) en geç taburcu olduğunuz gün size vermek zorundadır (SUT 1.9.1(7)). Elektronik olarak da verilebilir.">Hastane EK-1/B belgesini verdi mi?<select id="dk_ek1b"><option value="">Bilmiyorum</option><option value="EVET">Evet</option><option value="HAYIR">Hayır</option></select></label>
      <label data-ipucu="Hastane ilave ücret için önceden yazılı onayınızı almak zorundadır (SUT 1.9.1(5)). İmzaladığınız bir ücret bilgilendirme ya da onam formu varsa dilekçeye, bu onayın SUT sınırını aşan tahsilata izin vermediği eklenir.">Ücret onam formu imzaladım mı?<select id="dk_onam"><option value="">Hatırlamıyorum</option><option value="EVET">Evet</option><option value="HAYIR">Hayır</option></select></label>
+     <label id="dk_ek1bKutu" data-ipucu="Yatarak tedavide hastane, SGK'ya faturaladığı hizmetleri ve aldığı ilave ücreti gösteren “Hastaya Sunulmuş Olan Hizmetleri ve İlave Ücreti Gösterir Belge”yi (SUT EK-1/B) en geç taburcu olduğunuz gün size vermek zorundadır (SUT 1.9.1(7)). Elektronik olarak da verilebilir.">Hastane EK-1/B belgesini verdi mi?<select id="dk_ek1b"><option value="">Bilmiyorum</option><option value="EVET">Evet</option><option value="HAYIR">Hayır</option></select></label>
      <label class="chk" style="grid-column:1/-1" data-ipucu="Başvurudan önce hastaneye yazılı ya da e-postayla iade istediyseniz işaretleyin; dilekçeye eklenir. Zorunlu değildir."><input type="checkbox" id="dk_iadeIstendi">Hastaneden iade istedim, ödenmedi</label>
-     <label id="dk_iadeTarihKutu" hidden>İade istediğim tarih<input id="dk_iadeTarih" type="date"></label>
-    </div>
-    <div class="dk-bolum">Başvurulacak heyet</div>
-    <div class="f">
-     <label data-ipucu="Oturduğunuz yerin ya da hastanenin bulunduğu yerin hakem heyetine başvurabilirsiniz (Tüketici Hakem Heyetleri Yönetmeliği m.6).">İl<input id="dk_il"></label>
-     <label data-ipucu="İlçe hakem heyetine başvuracaksanız yazın; il merkezindeki il heyetine başvuracaksanız boş bırakın. İlçede heyet yoksa kaymakamlık başvurunuzu yetkili heyete iletir. e-Devlet'te heyet adresinize göre kendiliğinden seçilir.">İlçe<input id="dk_ilce"></label>
     </div>
     <div class="dk-uyari" id="dkUyari" hidden></div>
     <div class="row dk-dugmeler"><button type="button" class="g" id="dkKopyala">Dilekçeyi kopyala</button><button type="button" class="g" id="dkWord">Word dosyası olarak kaydet</button><button type="button" class="g" id="dkYazdir">Yazdır ya da PDF</button></div>
@@ -1469,16 +1445,15 @@ function ohCiz(rA, rY, vA, vY) {
 }
 
 const THH_SINIR = { 2025: 149000, 2026: 186000 };
-const DK_ALAN = ['adSoyad', 'tckn', 'telefon', 'eposta', 'adres', 'yakinlik', 'hastaAd', 'hastaneUnvan', 'hastaneAdres', 'hastaneIl', 'hastaneIlce', 'faturaTarih', 'faturaNo', 'odemeSekli', 'paket', 'paketDisi', 'sgkDisiTutar', 'ek1b', 'onam', 'iadeIstendi', 'iadeTarih', 'il', 'ilce'];
+const DK_ALAN = ['yakinlik', 'paket', 'paketDisi', 'sgkDisiTutar', 'ek1b', 'onam', 'iadeIstendi'];
 const DK_YAKIN = { ES: 'eşim', COCUK: 'çocuğum', ANNE: 'annem', BABA: 'babam', DIGER: 'yakınım' }, DK_YAKIN3 = { ES: 'eşi', COCUK: 'çocuğu', ANNE: 'annesi', BABA: 'babası', DIGER: 'yakını' };
 function dkOku() { const f = {}; DK_ALAN.forEach((k) => { const el = $('dk_' + k); f[k] = el.type === 'checkbox' ? el.checked : el.value.trim(); }); return f; }
-function dkKaydet() { const f = dkOku(); delete f.tckn; store.set('sut-onhesap-dilekce', f); }
-function dkYukle() { const f = store.get('sut-onhesap-dilekce', {}); DK_ALAN.forEach((k) => { if (k === 'tckn' || f[k] == null) return; const el = $('dk_' + k); if (el.type === 'checkbox') el.checked = !!f[k]; else el.value = f[k]; }); }
+function dkKaydet() { store.set('sut-onhesap-dilekce', dkOku()); }
+function dkYukle() { const f = store.get('sut-onhesap-dilekce', {}); DK_ALAN.forEach((k) => { if (f[k] == null) return; const el = $('dk_' + k); if (el.type === 'checkbox') el.checked = !!f[k]; else el.value = f[k]; }); }
 function dkParcalar() {
   const d = OH.dk, f = dkOku(), B = (x, yer) => x || `[[${yer}]]`, tlx = M.tl, T = dkTutar(f, d);
   const kendi = f.yakinlik === 'KENDI', hasta = kendi ? '' : B(f.hastaAd, 'hastanın adı soyadı');
-  const il = (f.il || '').toLocaleUpperCase('tr-TR'), ilce = (f.ilce || '').toLocaleUpperCase('tr-TR');
-  const heyet = ilce ? `${ilce} İLÇE TÜKETİCİ HAKEM HEYETİ BAŞKANLIĞINA` : `${il || '[[il]]'} İL TÜKETİCİ HAKEM HEYETİ BAŞKANLIĞINA`;
+  const heyet = 'TÜKETİCİ HAKEM HEYETİ BAŞKANLIĞINA';
   const g = d.gunler, aralik = g.length > 1 ? `${M.tarihTR(g[0])} – ${M.tarihTR(g[g.length - 1])} tarihleri arasında` : `${M.tarihTR(g[0])} tarihinde`;
   const hizm = d.hizm.slice(0, 25).map((x) => `${M.tarihTR(x.t)}: ${x.ad}${x.kod && x.tur !== 'MUAYENE' ? ` (SUT kodu ${x.kod})` : ''}${x.adet > 1 ? ` × ${x.adet}` : ''}`);
   if (d.hizm.length > 25) hizm.push(`ve ${d.hizm.length - 25} hizmet daha (ekteki hesap tablosunda)`);
@@ -1571,12 +1546,10 @@ function dkCiz() {
   const k = $('ohDilekce'); if (!k) return;
   const d = OH.dk; k.hidden = !d; if (!d) return;
   const f = dkOku();
-  $('dk_hastaKutu').hidden = f.yakinlik === 'KENDI'; $('dk_iadeTarihKutu').hidden = !f.iadeIstendi;
   const P = dkParcalar();
   $('dkOnizleme').innerHTML = dkHtml(P);
   $('dkEkler').innerHTML = dkEkListesi(f, d).map((e) => `<li><b>${esc(e.ad)}</b><small>${esc(e.nere)}</small></li>`).join('');
   const yil = new Date().getFullYear(), sinir = THH_SINIR[yil], u = [];
-  if (!f.tckn || !/^\d{11}$/.test(f.tckn)) { if (f.tckn) u.push('T.C. kimlik numarası 11 haneli olmalı.'); }
   const T = dkTutar(f, d);
   if (d.fazlaT > 0 && T.fazla === 0) u.push('SGK kapsamı dışındaki hizmetler için girdiğiniz tutar düşüldüğünde fazla ödeme kalmıyor.');
   if (sinir && T.fazla >= sinir) u.push(`Fazla ödenen tutar ${yil} yılı hakem heyeti sınırını (${M.tl(sinir)}) aşıyor. Bu durumda hakem heyeti değil tüketici mahkemesi görevlidir ve dava açmadan önce arabulucuya başvurmak zorunludur. Dilekçeyi bu hâliyle kullanmayın; bir avukata danışın.`);
@@ -1584,8 +1557,8 @@ function dkCiz() {
   $('dkUyari').hidden = !u.length; $('dkUyari').innerHTML = u.map((x) => `<p style="margin:0 0 4px">${esc(x)}</p>`).join('');
   const konu = dkKonu();
   const tb = [
-    ['Şikâyet edilen', f.hastaneUnvan || '……'], ['Şikâyet edilenin il/ilçesi', [f.hastaneIlce, f.hastaneIl].filter(Boolean).join(' / ') || '……'], ['Şikâyet edilenin adresi', f.hastaneAdres || '……'],
-    ['Uyuşmazlık tarihi', f.faturaTarih ? M.tarihTR(f.faturaTarih) : M.tarihTR(d.gunler[d.gunler.length - 1])], ['Uyuşmazlık bedeli', M.tl(T.fazla) + ' (ödediğiniz tutarın tamamı değil, SGK kapsamındaki hizmetler için fazla ödenen kısım)'],
+    ['Şikâyet edilen', 'Hastaneyi faturada yazan şirket unvanıyla seçin ya da yazın (ör. “… Sağlık Hizmetleri A.Ş.”); hastanenin tabela adı yetmeyebilir.'],
+    ['Uyuşmazlık tarihi', M.tarihTR(d.gunler[d.gunler.length - 1]) + ' (ödeme ya da fatura tarihi farklıysa onu yazın)'], ['Uyuşmazlık bedeli', M.tl(T.fazla) + ' (ödediğiniz tutarın tamamı değil, SGK kapsamındaki hizmetler için fazla ödenen kısım)'],
     ['Uyuşmazlık konusu', konu], ['Talep', 'Bedel iadesi; listede bu seçenek yoksa “6502 sayılı Kanunda yer alan diğer talepler”'], ['Ekler', 'Bu dilekçeyi (Word ya da PDF) ve aşağıdaki belgeleri yükleyin'],
   ];
   $('dkTubis').innerHTML = tb.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
