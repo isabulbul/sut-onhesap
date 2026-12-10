@@ -180,6 +180,7 @@ details.kutu[open]>summary{margin-bottom:10px}
 
 .kontrol{border-radius:var(--r-l);padding:16px 18px;margin:0 0 22px;border:1px solid}
 .kontrol.tamam{background:var(--basari-acik);border-color:color-mix(in srgb,var(--basari) 40%,transparent)}
+.kontrol.eksik{background:var(--vurgu-acik);border-color:color-mix(in srgb,var(--vurgu) 40%,transparent)}
 .kontrol h3{margin:0 0 4px;font-size:16px}.kontrol p{margin:0 0 8px;font-size:14px;color:var(--yazi-2)}
 .kontrol ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .kontrol li button{width:100%;justify-content:space-between;background:var(--yuzey);color:var(--yazi);border:1px solid var(--cizgi);font-weight:500;text-align:left;min-height:40px;padding:8px 12px}
@@ -198,6 +199,7 @@ details.kutu[open]>summary{margin-bottom:10px}
 .line .kucuk-alan{width:84px;margin:0;font-size:12px}.line .kucuk-alan input{min-height:36px;padding:6px 8px;margin-top:2px}
 button.kucuk{min-height:36px;padding:0 12px;font-size:13.5px}
 @media(max-width:640px){.line .hd{flex-wrap:wrap}.line .hd-sag{width:100%;justify-content:flex-end}}
+.eksik{color:var(--vurgu);font-weight:650}
 .ekle{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .sug{border:1px solid var(--cizgi);border-radius:var(--r-m);max-height:320px;overflow:auto;margin-top:6px;background:var(--yuzey);box-shadow:var(--golge-2)}
 .sug button{display:block;width:100%;text-align:left;background:transparent;color:var(--yazi);border:0;border-bottom:1px solid var(--cizgi);border-radius:0;font-weight:400;padding:9px 12px;min-height:0}
@@ -223,7 +225,7 @@ button.kucuk{min-height:36px;padding:0 12px;font-size:13.5px}
 .fs-ust{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .fs-ad{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-weight:600;font-size:14px;line-height:1.35}
 .fs-tut{flex:none;font-weight:650;font-size:14.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.fs-tut.sifir{color:var(--yazi-2);font-weight:500}
+.fs-tut.sifir{color:var(--yazi-2);font-weight:500}.fs-tut.eksik{color:var(--vurgu);font-size:13px}
 .fs-etiket{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .fs-etiket span{max-width:100%;white-space:normal!important;overflow-wrap:anywhere;font:500 11.5px/1.25 var(--sans);color:var(--yazi-2);background:var(--yuzey-2);border:1px solid var(--cizgi);border-radius:6px;padding:4px 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fs-alt{color:var(--yazi-2);font-size:12.5px;margin-top:6px;line-height:1.45}
@@ -325,6 +327,23 @@ details p{max-width:72ch}
 .oh-asama legend{display:flex;align-items:center;gap:10px}
 .oh-no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--birincil);color:var(--uzeri-birincil);font:700 13.5px var(--sans);flex:none}
 .oh-acik{margin:0 0 12px;color:var(--yazi-2);font-size:14px;line-height:1.5}
+.dk-bolum{font-size:13px;font-weight:600;color:var(--yazi-2);margin:16px 0 8px}
+.oh-dilekce textarea{width:100%;font:inherit;resize:vertical}
+.dk-uyari{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:rgba(200,120,0,.10);font-size:14px;line-height:1.5}
+.dk-dugmeler{margin-top:16px;flex-wrap:wrap;gap:8px}
+.dk-onizleme-k,.dk-ekler-k{margin-top:16px}
+.dk-onizleme-k>summary,.dk-ekler-k>summary{cursor:pointer;font-weight:600;padding:6px 0}
+.dk-onizleme{background:#fff;color:#111;border:1px solid var(--cizgi,#ddd);border-radius:10px;padding:22px 20px;font:15px/1.55 Georgia,'Times New Roman',serif;max-height:520px;overflow:auto}
+.dk-onizleme h4{text-align:center;font-size:15px;margin:0 0 18px}
+.dk-onizleme p{margin:0 0 10px}
+.dk-onizleme .bos{background:rgba(200,120,0,.18);border-radius:3px;padding:0 3px}
+.dk-onizleme pre{white-space:pre-wrap;font:12px/1.45 ui-monospace,Menlo,monospace;margin:6px 0 0}
+.dk-ekler{margin:6px 0 10px;padding-left:22px;font-size:14px;line-height:1.5}
+.dk-ekler li{margin-bottom:8px}
+.dk-ekler small{display:block;color:var(--yazi-2)}
+#dkYazdir{display:none}
+@media print{body.dk-yazdir>*:not(#dkYazdirAlan){display:none!important}body.dk-yazdir #dkYazdirAlan{display:block!important;font:12pt/1.5 'Times New Roman',serif;color:#000}#dkYazdirAlan h4{text-align:center}#dkYazdirAlan pre{white-space:pre-wrap;font:9pt/1.4 Menlo,monospace}}
+#dkYazdirAlan{display:none}
 #v-onhesap .lines:empty{display:none}
 .oh-kontrol-not{display:block;font-size:13.5px;color:var(--ok);margin:6px 0 0;font-weight:500}
 .oh-kalem .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.oh-kalem .hd-sol{flex:1;min-width:0}
@@ -611,6 +630,38 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
      <label data-ipucu="Muayeneler ve tetkikler için hastaneye ödediğiniz toplam tutar (katılım payı dahil). Boş bırakırsanız yalnız üst sınır hesaplanır.">Muayene ve tetkikler için (TL)<input type="number" id="ohOdenenA" min="0" step="0.01" inputmode="decimal" placeholder="ödediyseniz" data-sayac="yok"></label>
      <label data-ipucu="Ameliyat ya da tedavi için hastaneye ödediğiniz toplam tutar (oda farkı ve katılım payı dahil). Boş bırakırsanız yalnız üst sınır hesaplanır.">Ameliyat ya da tedavi için (TL)<input type="number" id="ohOdenen" min="0" step="0.01" inputmode="decimal" placeholder="ödediyseniz" data-sayac="yok"></label>
     </div>
+   </fieldset>
+   <fieldset class="oh-dilekce" id="ohDilekce" hidden><legend>Hakem heyeti başvurusu</legend>
+    <p class="oh-acik">Fazla ödediğiniz tutarın iadesi için tüketici hakem heyetine başvurabilirsiniz. Aşağıdaki bilgileri doldurun; dilekçe hesaptaki tarihler, hizmetler ve tutarlarla birlikte hazırlanır. Bilgiler yalnız bu cihazda saklanır; T.C. kimlik numarası saklanmaz.</p>
+    <div class="dk-bolum">Başvuran</div>
+    <div class="f">
+     <label data-ipucu="Hastaneye ödemeyi yapan ve başvuruyu yapacak kişi.">Ad soyad<input id="dk_adSoyad" autocomplete="name"></label>
+     <label data-ipucu="Başvuruda zorunludur. Bu cihazda saklanmaz; sayfayı kapatınca yeniden yazmanız gerekir.">T.C. kimlik no<input id="dk_tckn" inputmode="numeric" maxlength="11" autocomplete="off"></label>
+     <label>Telefon<input id="dk_telefon" type="tel" autocomplete="tel"></label>
+     <label>E-posta<input id="dk_eposta" type="email" autocomplete="email"></label>
+     <label style="grid-column:1/-1" data-ipucu="Tebligat bu adrese yapılır.">Adres<textarea id="dk_adres" rows="2" autocomplete="street-address"></textarea></label>
+     <label data-ipucu="Hizmeti alan kişi siz değilseniz yakınlığınızı seçin; dilekçede hastanın adı ayrıca yazılır ve ekine yakınlığı gösteren belge konur.">Hasta kim?<select id="dk_yakinlik"><option value="KENDI">Kendim</option><option value="ES">Eşim</option><option value="COCUK">Çocuğum</option><option value="ANNE">Annem</option><option value="BABA">Babam</option><option value="DIGER">Başka bir yakınım</option></select></label>
+     <label id="dk_hastaKutu" hidden>Hastanın adı soyadı<input id="dk_hastaAd"></label>
+    </div>
+    <div class="dk-bolum">Hastane ve ödeme</div>
+    <div class="f">
+     <label style="grid-column:1/-1" data-ipucu="Faturanın üst kısmında yazan şirket unvanı, ör. “… Sağlık Hizmetleri A.Ş.”. Hastanenin tabela adı yetmeyebilir; karşı taraf şirkettir.">Hastanenin unvanı (faturadaki)<input id="dk_hastaneUnvan"></label>
+     <label style="grid-column:1/-1" data-ipucu="Faturada ya da hastanenin internet sitesinde yazan adres.">Hastanenin adresi<textarea id="dk_hastaneAdres" rows="2"></textarea></label>
+     <label>Fatura tarihi<input id="dk_faturaTarih" type="date"></label>
+     <label>Fatura no<input id="dk_faturaNo"></label>
+     <label>Ödeme şekli<select id="dk_odemeSekli"><option>Kredi kartı</option><option>Banka kartı</option><option>Nakit</option><option>Havale ya da EFT</option></select></label>
+     <label class="chk" style="grid-column:1/-1" data-ipucu="Başvurudan önce hastaneye yazılı ya da e-postayla iade istediyseniz işaretleyin; dilekçeye eklenir. Zorunlu değildir."><input type="checkbox" id="dk_iadeIstendi">Hastaneden iade istedim, ödenmedi</label>
+     <label id="dk_iadeTarihKutu" hidden>İade istediğim tarih<input id="dk_iadeTarih" type="date"></label>
+    </div>
+    <div class="dk-bolum">Başvurulacak heyet</div>
+    <div class="f">
+     <label data-ipucu="Oturduğunuz yerin ya da hastanenin bulunduğu yerin hakem heyetine başvurabilirsiniz (Tüketici Hakem Heyetleri Yönetmeliği m.6).">İl<input id="dk_il"></label>
+     <label data-ipucu="İlçe hakem heyetine başvuracaksanız yazın; il merkezindeki il heyetine başvuracaksanız boş bırakın. İlçede heyet yoksa kaymakamlık başvurunuzu yetkili heyete iletir. e-Devlet'te heyet adresinize göre kendiliğinden seçilir.">İlçe<input id="dk_ilce"></label>
+    </div>
+    <div class="dk-uyari" id="dkUyari" hidden></div>
+    <div class="row dk-dugmeler"><button type="button" class="g" id="dkKopyala">Dilekçeyi kopyala</button><button type="button" class="g" id="dkWord">Word dosyası olarak kaydet</button><button type="button" class="g" id="dkYazdir">Yazdır ya da PDF</button></div>
+    <details class="dk-onizleme-k" open><summary>Dilekçe</summary><div class="dk-onizleme" id="dkOnizleme"></div></details>
+    <details class="dk-ekler-k" open><summary>Ekler ve nereden alınır</summary><ol class="dk-ekler" id="dkEkler"></ol><p class="oh-acik" id="dkYol"></p></details>
    </fieldset>
    <section class="ek" id="ohBilgi"></section>
   </div>
@@ -1119,6 +1170,7 @@ function ohHazirla() {
 
   $('ohKopyala').addEventListener('click', async () => { if (!OH.metin) { $('ohKopyala').textContent = 'Önce işlem seçin'; setTimeout(() => ($('ohKopyala').textContent = 'Hesabı kopyala'), 2200); return; } try { await panoyaYaz(null, OH.metin); $('ohKopyala').textContent = 'Kopyalandı'; } catch (e) { $('ohKopyala').textContent = 'Kopyalanamadı'; } setTimeout(() => ($('ohKopyala').textContent = 'Hesabı kopyala'), 2200); });
   $('ohYeni').addEventListener('click', ohSifirla);
+  dkBagla();
   $('ohAltGit').addEventListener('click', () => document.querySelector('#v-onhesap .fis').scrollIntoView({ behavior: 'smooth', block: 'start' }));
   ohGorunurluk(); ohHesapla();
 }
@@ -1296,7 +1348,7 @@ function ohCiz(rA, rY, vA, vY) {
   const S = M.SUNUCULAR[vA.sunucu];
   const asamalar = [rA && { r: rA, v: vA, no: 1, ad: 'Muayene ve tetkikler', ek: 'ayaktan' }, rY && { r: rY, v: vY, no: 2, ad: 'Ameliyat ya da tedavi', ek: [...new Set(vY.kalemler.filter((x) => x.tur !== 'OTELCILIK').map((x) => (OH_BAS.find((b) => b[0] === x.basvuru) || ['', ''])[1].toLocaleLowerCase('tr-TR')))].join(', ') }].filter(Boolean);
   $('ohFisAlt').textContent = asamalar.length ? `${S.ad}, ${asamalar.map((a) => M.tarihTR(a.v.tarih)).filter((x, i, l) => l.indexOf(x) === i).join(' ve ')}` : S.ad;
-  if (!asamalar.length) { OH.metin = ''; $('ohAltBar').hidden = true; $('ohCetvel').innerHTML = '<p class="fis-bos">Muayene, tetkik ya da ameliyat eklediğinizde hesap burada görünür.</p>'; ['ohIlave', 'ohKatilim', 'ohToplam'].forEach((id) => ($(id).textContent = '–')); $('ohDamga').hidden = true; $('ohBilgi').innerHTML = ''; $('ohMeta').textContent = ''; return; }
+  if (!asamalar.length) { OH.metin = ''; OH.dk = null; dkCiz(); $('ohAltBar').hidden = true; $('ohCetvel').innerHTML = '<p class="fis-bos">Muayene, tetkik ya da ameliyat eklediğinizde hesap burada görünür.</p>'; ['ohIlave', 'ohKatilim', 'ohToplam'].forEach((id) => ($(id).textContent = '–')); $('ohDamga').hidden = true; $('ohBilgi').innerHTML = ''; $('ohMeta').textContent = ''; return; }
   let html = ''; const metinler = []; let ilave = 0, katT = 0, odT = 0, fazlaT = 0, odVar = false; const odAsama = [];
   for (const a of asamalar) {
     const r = a.r; let ic = ''; const mt = [];
@@ -1401,6 +1453,133 @@ function ohCiz(rA, rY, vA, vY) {
     'Bilmeniz gerekenler', ...b.map((x) => `• ${x}`), '',
     `Tutarlar KDV dahil; ${tarihler} ${tarihEk} yürürlükteki SUT listeleriyle hesaplandı. Bu hesap bilgi amaçlıdır; hastanenin size bildireceği tutar ve SGK'nın güncel uygulaması esastır.`,
   ].join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  const hizm = asamalar.flatMap((a) => a.r.satirlar.filter((x) => !x.hata && x.tur !== 'OTELCILIK' && x.ad).map((x) => ({ t: x.tarih || a.v.tarih, ad: x.ad, kod: x.kod, adet: x.adet, tur: x.tur })));
+  const gunler = [...new Set(asamalar.flatMap((a) => a.r.satirlar.map((x) => x.tarih || a.v.tarih)).filter(Boolean))].sort();
+  OH.dk = odVar && fazlaT > 0 ? { odAsama, odT, fazlaT: Math.round(fazlaT * 100) / 100, hizm, gunler, sunucu: S.ad, metin: OH.metin, oda: sat.some((x) => x.tur === 'OTELCILIK') } : null;
+  dkCiz();
+}
+
+const THH_SINIR = { 2025: 149000, 2026: 186000 };
+const DK_ALAN = ['adSoyad', 'tckn', 'telefon', 'eposta', 'adres', 'yakinlik', 'hastaAd', 'hastaneUnvan', 'hastaneAdres', 'faturaTarih', 'faturaNo', 'odemeSekli', 'iadeIstendi', 'iadeTarih', 'il', 'ilce'];
+const DK_YAKIN = { ES: 'eşim', COCUK: 'çocuğum', ANNE: 'annem', BABA: 'babam', DIGER: 'yakınım' }, DK_YAKIN3 = { ES: 'eşi', COCUK: 'çocuğu', ANNE: 'annesi', BABA: 'babası', DIGER: 'yakını' };
+function dkOku() { const f = {}; DK_ALAN.forEach((k) => { const el = $('dk_' + k); f[k] = el.type === 'checkbox' ? el.checked : el.value.trim(); }); return f; }
+function dkKaydet() { const f = dkOku(); delete f.tckn; store.set('sut-onhesap-dilekce', f); }
+function dkYukle() { const f = store.get('sut-onhesap-dilekce', {}); DK_ALAN.forEach((k) => { if (k === 'tckn' || f[k] == null) return; const el = $('dk_' + k); if (el.type === 'checkbox') el.checked = !!f[k]; else el.value = f[k]; }); }
+function dkParcalar() {
+  const d = OH.dk, f = dkOku(), B = (x, yer) => x || `[[${yer}]]`, tlx = M.tl;
+  const kendi = f.yakinlik === 'KENDI', hasta = kendi ? '' : B(f.hastaAd, 'hastanın adı soyadı');
+  const il = (f.il || '').toLocaleUpperCase('tr-TR'), ilce = (f.ilce || '').toLocaleUpperCase('tr-TR');
+  const heyet = ilce ? `${ilce} İLÇE TÜKETİCİ HAKEM HEYETİ BAŞKANLIĞINA` : `${il || '[[il]]'} İL TÜKETİCİ HAKEM HEYETİ BAŞKANLIĞINA`;
+  const g = d.gunler, aralik = g.length > 1 ? `${M.tarihTR(g[0])} – ${M.tarihTR(g[g.length - 1])} tarihleri arasında` : `${M.tarihTR(g[0])} tarihinde`;
+  const hizm = d.hizm.slice(0, 25).map((x) => `${M.tarihTR(x.t)}: ${x.ad}${x.kod && x.tur !== 'MUAYENE' ? ` (SUT kodu ${x.kod})` : ''}${x.adet > 1 ? ` × ${x.adet}` : ''}`);
+  if (d.hizm.length > 25) hizm.push(`ve ${d.hizm.length - 25} hizmet daha (ekteki hesap tablosunda)`);
+  const fat = [f.faturaTarih && `${M.tarihTR(f.faturaTarih)} tarihli`, f.faturaNo && `${f.faturaNo} numaralı`].filter(Boolean).join(' ');
+  const yil = new Date().getFullYear(), sinir = THH_SINIR[yil];
+  const asamaSat = d.odAsama.length > 1 ? d.odAsama.map((a) => `${a.ad}: ödenen ${tlx(a.od)}, SUT'a göre en fazla ${tlx(a.at)}, fazla ${tlx(a.fz)}`) : [];
+  const P = [];
+  P.push({ t: 'baslik', x: heyet });
+  P.push({ t: 'kv', k: 'BAŞVURAN (TÜKETİCİ)', x: [B(f.adSoyad, 'ad soyad'), `T.C. Kimlik No: ${B(f.tckn, 'T.C. kimlik no')}`, `Adres: ${B(f.adres, 'adres')}`, [f.telefon && `Telefon: ${f.telefon}`, f.eposta && `E-posta: ${f.eposta}`].filter(Boolean).join(', ')].filter(Boolean).join('\n') });
+  if (!kendi) P.push({ t: 'kv', k: 'HİZMETİ ALAN HASTA', x: `${hasta} (başvuranın ${DK_YAKIN3[f.yakinlik]})` });
+  P.push({ t: 'kv', k: 'KARŞI TARAF (SAĞLAYICI)', x: `${B(f.hastaneUnvan, 'hastanenin faturadaki unvanı')}\nAdres: ${B(f.hastaneAdres, 'hastanenin adresi')}` });
+  P.push({ t: 'kv', k: 'UYUŞMAZLIK DEĞERİ', x: tlx(d.fazlaT) });
+  P.push({ t: 'kv', k: 'KONU', x: `Sosyal Güvenlik Kurumu ile sözleşmeli özel sağlık hizmeti sunucusunda alınan sağlık hizmeti için Sağlık Uygulama Tebliğinde belirlenen sınırı aşan ilave ücretin iadesi talebidir.` });
+  P.push({ t: 'ara', x: 'AÇIKLAMALAR' });
+  P.push({ t: 'p', x: `1. ${kendi ? 'Ben' : `${DK_YAKIN[f.yakinlik].replace(/^./, (c) => c.toLocaleUpperCase('tr-TR'))} ${hasta}`}, ${aralik} karşı tarafa ait sağlık kuruluşunda (${d.sunucu.toLocaleLowerCase('tr-TR')}) genel sağlık sigortası kapsamında aşağıdaki sağlık hizmetlerini ${kendi ? 'aldım' : 'aldı'}:` });
+  P.push({ t: 'liste', x: hizm });
+  P.push({ t: 'p', x: `2. Bu hizmetler için karşı tarafa ${fat ? fat + ' fatura karşılığında ' : ''}${f.odemeSekli ? f.odemeSekli.toLocaleLowerCase('tr-TR') + ' ile ' : ''}toplam ${tlx(d.odT)} ödedim.` });
+  P.push({ t: 'p', x: `3. 5510 sayılı Sosyal Güvenlik Sigortaları ve Genel Sağlık Sigortası Kanununun 73. maddesi ve Sağlık Uygulama Tebliğinin (SUT) 1.9 maddesi uyarınca Kurumla sözleşmeli özel sağlık hizmeti sunucuları, genel sağlık sigortalılarından ancak Kurumca belirlenen sınırlar içinde ilave ücret alabilir. Bu sınır, hizmetin Kuruma faturalandırılabilecek bedelinin Kurumca belirlenen oranıdır${d.oda ? '; oda farkı ise SUT 1.9.4 maddesindeki sınırla alınabilir' : ''}. SUT'un 1.9.2 ve 1.9.3 maddelerinde sayılan kişilerden ve hizmetlerden ilave ücret alınamaz.` });
+  P.push({ t: 'p', x: `4. Ekte sunduğum, hizmet tarihlerinde yürürlükte olan SUT listelerine göre hazırlanmış hesap tablosuna göre, ${kendi ? 'aldığım' : 'hastanın aldığı'} hizmetler için karşı tarafın isteyebileceği en fazla tutar, KDV ve hastanede ödenen katılım payı dahil ${tlx(Math.round(d.odAsama.reduce((a, x) => a + x.at, 0) * 100) / 100)}'dir. ${asamaSat.length ? `Muayene ve tetkikler ile ameliyat ya da tedavi ayrı faturalandığından her biri kendi sınırıyla karşılaştırıldığında toplam ${tlx(d.fazlaT)} SUT'a aykırı olarak fazladan tahsil edilmiştir:` : `Ödediğim ${tlx(d.odT)}'den bu tutarı aşan ${tlx(d.fazlaT)} SUT'a aykırı olarak fazladan tahsil edilmiştir.`}` });
+  if (asamaSat.length) P.push({ t: 'liste', x: asamaSat });
+  if (f.iadeIstendi) P.push({ t: 'p', x: `5. Fazla tahsil edilen tutarın iadesini ${f.iadeTarih ? M.tarihTR(f.iadeTarih) + ' tarihinde ' : ''}karşı taraftan istedim; iade yapılmadı.` });
+  P.push({ t: 'p', x: `${f.iadeIstendi ? 6 : 5}. Uyuşmazlık değeri${sinir ? ` ${yil} yılı için belirlenen ${tlx(sinir).replace(',00 ', ' ')} parasal sınırın altında olduğundan` : ''} 6502 sayılı Tüketicinin Korunması Hakkında Kanunun 68. maddesi uyarınca Heyetinize başvuruyorum.` });
+  P.push({ t: 'ara', x: 'SONUÇ VE İSTEM' });
+  P.push({ t: 'p', x: `Yukarıda açıklanan nedenlerle, SUT'a aykırı olarak fazladan tahsil edilen ${tlx(d.fazlaT)}'nin ödeme tarihinden itibaren işleyecek yasal faiziyle birlikte karşı taraftan alınarak tarafıma iadesine karar verilmesini saygılarımla arz ederim.` });
+  P.push({ t: 'imza', x: `${M.tarihTR(bugun())}\n${B(f.adSoyad, 'ad soyad')}\nİmza` });
+  P.push({ t: 'ara', x: 'EKLER' });
+  P.push({ t: 'liste', sirali: true, x: dkEkListesi(f, d).map((e) => e.ad) });
+  P.push({ t: 'ara', x: 'EK: SUT HESAP TABLOSU' });
+  P.push({ t: 'pre', x: d.metin });
+  return P;
+}
+function dkEkListesi(f, d) {
+  const L = [
+    { ad: 'Fatura ve ödeme belgesi', nere: 'Faturayı hastane veznesi verir ya da e-posta ile e-Arşiv fatura olarak gönderir. Kartla ödediyseniz banka ya da kart ekstresindeki satır, havale ise dekont ödemeyi kanıtlar.' },
+    { ad: 'Ayrıntılı hasta hesap dökümü', nere: 'Faturada yalnız toplam yazıyorsa hastanenin hasta hakları birimine ya da muhasebesine yazılı veya e-postayla başvurup kalem kalem dökümü isteyin. Hangi hizmetten ne kadar alındığını gösterir.' },
+    { ad: 'SGK Tedavi Bilgileri Sorgulama çıktısı', nere: 'e-Devlet → Sosyal Güvenlik Kurumu → “Tedavi Bilgileri Sorgulama”. Hastanenin bu tedavi için SGK\'ya faturaladığı hizmetleri ve tutarı gösterir; ekranı PDF olarak kaydedin ya da yazdırın.' },
+    { ad: 'Hastanenin SGK ile sözleşmeli olduğunu gösteren sorgu', nere: 'e-Devlet → Sosyal Güvenlik Kurumu → “Kurum Sözleşmeli Sağlık Tesisi Sorgulama”.' },
+    { ad: 'Epikriz, ameliyat notu ve tetkik sonuçları', nere: 'e-Nabız (enabiz.gov.tr ya da e-Nabız uygulaması) → ziyaretlerim ve raporlar; görünmeyenleri hastanenin arşivinden isteyin. Hangi işlemin hangi tarihte yapıldığını kanıtlar.' },
+    { ad: 'Varsa imzaladığınız ilave ücret bilgilendirme formu, onam ya da fiyat teklifi', nere: 'Size verilen kopya; yoksa hastaneden isteyin.' },
+    { ad: 'SUT hesap tablosu', nere: 'Bu dilekçenin son sayfasında yer alır; ayrıca “Hesabı kopyala” ile alabilirsiniz.' },
+    { ad: 'Kimlik fotokopisi', nere: 'e-Devlet başvurusunda gerekmez; elden ya da postayla başvuruda ekleyin.' },
+  ];
+  if (f.yakinlik !== 'KENDI') L.push({ ad: 'Hastayla yakınlığı gösteren belge', nere: 'e-Devlet → Nüfus ve Vatandaşlık İşleri → “Nüfus Kayıt Örneği”. Hasta reşit bir yakınınızsa ve ödemeyi siz yaptıysanız ödeme belgesi sizin adınıza olmalı; değilse başvuruyu hastanın kendisinin yapması ya da vekâlet vermesi gerekebilir.' });
+  return L;
+}
+const dkEsc = (x) => esc(x).replace(/\[\[(.+?)\]\]/g, '<span class="bos">…… ($1)</span>');
+function dkHtml(P, yazdir) {
+  const bos = (x) => (yazdir ? esc(x).replace(/\[\[(.+?)\]\]/g, '……………') : dkEsc(x));
+  return P.map((p) => {
+    if (p.t === 'baslik') return `<h4>${bos(p.x)}</h4>`;
+    if (p.t === 'kv') return `<p><b>${esc(p.k)}:</b><br>${bos(p.x).replace(/\n/g, '<br>')}</p>`;
+    if (p.t === 'ara') return `<p style="margin-top:18px"><b>${esc(p.x)}</b></p>`;
+    if (p.t === 'liste') return `<${p.sirali ? 'ol' : 'ul'} style="margin:0 0 10px;padding-left:22px">${p.x.map((y) => `<li>${bos(y)}</li>`).join('')}</${p.sirali ? 'ol' : 'ul'}>`;
+    if (p.t === 'imza') return `<p style="text-align:right;margin-top:18px">${bos(p.x).replace(/\n/g, '<br>')}</p>`;
+    if (p.t === 'pre') return `<pre>${esc(p.x)}</pre>`;
+    return `<p style="text-align:justify">${bos(p.x)}</p>`;
+  }).join('');
+}
+function dkDuz(P) {
+  const b = (x) => x.replace(/\[\[(.+?)\]\]/g, '……………');
+  return P.map((p) => {
+    if (p.t === 'baslik') return b(p.x) + '\n';
+    if (p.t === 'kv') return `${p.k}:\n${b(p.x)}`;
+    if (p.t === 'ara') return `\n${p.x}`;
+    if (p.t === 'liste') return p.x.map((y, i) => `${p.sirali ? i + 1 + '.' : '-'} ${b(y)}`).join('\n');
+    if (p.t === 'imza') return '\n' + b(p.x).split('\n').map((y) => '                                        ' + y).join('\n');
+    return b(p.x);
+  }).join('\n\n').replace(/\n{3,}/g, '\n\n');
+}
+function dkCiz() {
+  const k = $('ohDilekce'); if (!k) return;
+  const d = OH.dk; k.hidden = !d; if (!d) return;
+  const f = dkOku();
+  $('dk_hastaKutu').hidden = f.yakinlik === 'KENDI'; $('dk_iadeTarihKutu').hidden = !f.iadeIstendi;
+  const P = dkParcalar();
+  $('dkOnizleme').innerHTML = dkHtml(P);
+  $('dkEkler').innerHTML = dkEkListesi(f, d).map((e) => `<li><b>${esc(e.ad)}</b><small>${esc(e.nere)}</small></li>`).join('');
+  const yil = new Date().getFullYear(), sinir = THH_SINIR[yil], u = [];
+  const eksik = [...new Set((JSON.stringify(P).match(/\[\[(.+?)\]\]/g) || []).map((x) => x.slice(2, -2)))];
+  if (eksik.length) u.push(`Eksik bilgi: ${eksik.join(', ')}. Dilekçede boş bırakılan yerler noktalı görünür.`);
+  if (!f.tckn || !/^\d{11}$/.test(f.tckn)) { if (f.tckn) u.push('T.C. kimlik numarası 11 haneli olmalı.'); }
+  if (sinir && d.fazlaT >= sinir) u.push(`Fazla ödenen tutar ${yil} yılı hakem heyeti sınırını (${M.tl(sinir)}) aşıyor. Bu durumda hakem heyeti değil tüketici mahkemesi görevlidir ve dava açmadan önce arabulucuya başvurmak zorunludur. Dilekçeyi bu hâliyle kullanmayın; bir avukata danışın.`);
+  if (!sinir) u.push(`${yil} yılı hakem heyeti parasal sınırı uygulamada kayıtlı değil; başvurmadan önce Ticaret Bakanlığının sitesinden güncel sınırı kontrol edin.`);
+  $('dkUyari').hidden = !u.length; $('dkUyari').innerHTML = u.map((x) => `<p style="margin:0 0 4px">${esc(x)}</p>`).join('');
+  $('dkYol').textContent = `Başvuru: e-Devlet'te “Tüketici Hakem Heyetlerine Başvuru İşlemi” (TÜBİS) ile ücretsiz yapılır; dilekçeyi açıklama alanına yapıştırıp ekleri yükleyebilirsiniz. Elden ya da postayla da başvurabilirsiniz: il merkezinde Ticaret İl Müdürlüğü, ilçede kaymakamlık. Fazla tahsilatı ayrıca SGK il müdürlüğüne ya da ALO 170'e bildirebilirsiniz. Bu dilekçe bilgi amaçlı bir taslaktır, hukuki danışmanlık yerine geçmez.`;
+}
+async function dkIndir(ad, icerik, tip) {
+  if (MAC) return macCagir('kaydet', { ad, metin: icerik });
+  if (window.claude && claude.use) { const dl = await claude.use('downloads').catch(() => null); if (dl) { await dl.save({ filename: ad, data: new Blob([icerik], { type: tip }) }); return ad; } }
+  const url = URL.createObjectURL(new Blob([icerik], { type: tip }));
+  const a = document.createElement('a'); a.href = url; a.download = ad; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000); return ad;
+}
+function dkBagla() {
+  dkYukle();
+  DK_ALAN.forEach((k) => { const el = $('dk_' + k); el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => { dkKaydet(); dkCiz(); }); });
+  const geri = (id, yazi, eski) => { $(id).textContent = yazi; setTimeout(() => ($(id).textContent = eski), 2200); };
+  $('dkKopyala').addEventListener('click', async () => { if (!OH.dk) return; const P = dkParcalar(); try { await panoyaYaz(`<div style="font-family:'Times New Roman',serif;font-size:12pt">${dkHtml(P, true)}</div>`, dkDuz(P)); geri('dkKopyala', 'Kopyalandı', 'Dilekçeyi kopyala'); } catch (e) { geri('dkKopyala', 'Kopyalanamadı', 'Dilekçeyi kopyala'); } });
+  $('dkWord').addEventListener('click', async () => {
+    if (!OH.dk) return; const P = dkParcalar();
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Tüketici hakem heyeti başvurusu</title><style>body{font-family:'Times New Roman',serif;font-size:12pt;line-height:1.5}h4{text-align:center;font-size:12pt}pre{font-family:Menlo,Consolas,monospace;font-size:9pt;white-space:pre-wrap}</style></head><body>${dkHtml(P, true)}<\/body><\/html>`;
+    try { const r = await dkIndir('THH-basvuru-dilekcesi.doc', '\ufeff' + html, 'application/msword'); if (r) geri('dkWord', 'Kaydedildi', 'Word dosyası olarak kaydet'); } catch (e) { geri('dkWord', 'Kaydedilemedi', 'Word dosyası olarak kaydet'); }
+  });
+  $('dkYazdir').hidden = !!MAC; // Mac uygulamasında yazdırma yok: Word dosyasını açıp yazdırın
+  $('dkYazdir').addEventListener('click', () => {
+    if (!OH.dk) return; let a = $('dkYazdirAlan'); if (!a) { a = document.createElement('div'); a.id = 'dkYazdirAlan'; document.body.appendChild(a); }
+    a.innerHTML = dkHtml(dkParcalar(), true); document.body.classList.add('dk-yazdir');
+    const bitir = () => { document.body.classList.remove('dk-yazdir'); window.removeEventListener('afterprint', bitir); };
+    window.addEventListener('afterprint', bitir); window.addEventListener('focus', bitir, { once: true }); window.print();
+  });
 }
 const r2k = (s) => (s.birim != null ? s.birim : s.adet ? Math.round((s.matrah / s.adet) * 100) / 100 : s.matrah);
 
