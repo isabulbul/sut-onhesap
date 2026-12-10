@@ -331,8 +331,11 @@ details p{max-width:72ch}
 .oh-dilekce textarea{width:100%;font:inherit;resize:vertical}
 .dk-uyari{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:rgba(200,120,0,.10);font-size:14px;line-height:1.5}
 .dk-dugmeler{margin-top:16px;flex-wrap:wrap;gap:8px}
-.dk-onizleme-k,.dk-ekler-k{margin-top:16px}
-.dk-onizleme-k>summary,.dk-ekler-k>summary{cursor:pointer;font-weight:600;padding:6px 0}
+.dk-onizleme-k,.dk-ekler-k,.dk-tubis-k{margin-top:16px}
+.dk-onizleme-k>summary,.dk-ekler-k>summary,.dk-tubis-k>summary{cursor:pointer;font-weight:600;padding:6px 0}
+.dk-tubis{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:6px 14px;margin:6px 0 12px;font-size:14px;line-height:1.5}
+.dk-tubis dt{color:var(--yazi-2)}.dk-tubis dd{margin:0}
+@media(max-width:600px){.dk-tubis{grid-template-columns:1fr}.dk-tubis dd{margin-bottom:6px}}
 .dk-onizleme{background:#fff;color:#111;border:1px solid var(--cizgi,#ddd);border-radius:10px;padding:22px 20px;font:15px/1.55 Georgia,'Times New Roman',serif;max-height:520px;overflow:auto}
 .dk-onizleme h4{text-align:center;font-size:15px;margin:0 0 18px}
 .dk-onizleme p{margin:0 0 10px}
@@ -647,9 +650,14 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
     <div class="f">
      <label style="grid-column:1/-1" data-ipucu="Faturanın üst kısmında yazan şirket unvanı, ör. “… Sağlık Hizmetleri A.Ş.”. Hastanenin tabela adı yetmeyebilir; karşı taraf şirkettir.">Hastanenin unvanı (faturadaki)<input id="dk_hastaneUnvan"></label>
      <label style="grid-column:1/-1" data-ipucu="Faturada ya da hastanenin internet sitesinde yazan adres.">Hastanenin adresi<textarea id="dk_hastaneAdres" rows="2"></textarea></label>
+     <label>Hastanenin ili<input id="dk_hastaneIl"></label>
+     <label>Hastanenin ilçesi<input id="dk_hastaneIlce"></label>
      <label>Fatura tarihi<input id="dk_faturaTarih" type="date"></label>
      <label>Fatura no<input id="dk_faturaNo"></label>
      <label>Ödeme şekli<select id="dk_odemeSekli"><option>Kredi kartı</option><option>Banka kartı</option><option>Nakit</option><option>Havale ya da EFT</option></select></label>
+     <label class="chk" style="grid-column:1/-1" data-ipucu="Doğum paketi gibi, birçok hizmet için tek fiyat ödediyseniz işaretleyin. Dilekçeye paket fiyatının SGK kapsamındaki hizmetler için SUT sınırını değiştirmediği eklenir."><input type="checkbox" id="dk_paket">Paket fiyatı ödedim (ör. doğum paketi)</label>
+     <label id="dk_paketDisiKutu" style="grid-column:1/-1" hidden data-ipucu="Pakette SGK'nın hiç ödemediği hizmetler de varsa yazın: doğum fotoğrafı, diyetisyen, psikolog, emzirme eğitimi, oda süslemesi, isteğe bağlı refakatçi gibi. Bu hizmetlerin bedeli SUT sınırına girmez; heyet bunları piyasa fiyatıyla ayrıca değerlendirir ve fazla tutardan düşebilir.">Pakette SGK'nın karşılamadığı hizmetler<input id="dk_paketDisi" placeholder="ör. doğum fotoğrafı, diyetisyen görüşmesi"></label>
+     <label data-ipucu="Hastane ilave ücret için önceden yazılı onayınızı almak zorundadır (SUT 1.9.1(5)). İmzaladığınız bir ücret bilgilendirme ya da onam formu varsa dilekçeye, bu onayın SUT sınırını aşan tahsilata izin vermediği eklenir.">Ücret onam formu imzaladım mı?<select id="dk_onam"><option value="">Hatırlamıyorum</option><option value="EVET">Evet</option><option value="HAYIR">Hayır</option></select></label>
      <label class="chk" style="grid-column:1/-1" data-ipucu="Başvurudan önce hastaneye yazılı ya da e-postayla iade istediyseniz işaretleyin; dilekçeye eklenir. Zorunlu değildir."><input type="checkbox" id="dk_iadeIstendi">Hastaneden iade istedim, ödenmedi</label>
      <label id="dk_iadeTarihKutu" hidden>İade istediğim tarih<input id="dk_iadeTarih" type="date"></label>
     </div>
@@ -660,6 +668,7 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
     </div>
     <div class="dk-uyari" id="dkUyari" hidden></div>
     <div class="row dk-dugmeler"><button type="button" class="g" id="dkKopyala">Dilekçeyi kopyala</button><button type="button" class="g" id="dkWord">Word dosyası olarak kaydet</button><button type="button" class="g" id="dkYazdir">Yazdır ya da PDF</button></div>
+    <details class="dk-tubis-k" open><summary>e-Devlet başvuru formuna yazılacaklar</summary><dl class="dk-tubis" id="dkTubis"></dl><div class="row"><button type="button" class="g" id="dkKonuKopyala">Uyuşmazlık konusunu kopyala</button></div></details>
     <details class="dk-onizleme-k" open><summary>Dilekçe</summary><div class="dk-onizleme" id="dkOnizleme"></div></details>
     <details class="dk-ekler-k" open><summary>Ekler ve nereden alınır</summary><ol class="dk-ekler" id="dkEkler"></ol><p class="oh-acik" id="dkYol"></p></details>
    </fieldset>
@@ -1460,7 +1469,7 @@ function ohCiz(rA, rY, vA, vY) {
 }
 
 const THH_SINIR = { 2025: 149000, 2026: 186000 };
-const DK_ALAN = ['adSoyad', 'tckn', 'telefon', 'eposta', 'adres', 'yakinlik', 'hastaAd', 'hastaneUnvan', 'hastaneAdres', 'faturaTarih', 'faturaNo', 'odemeSekli', 'iadeIstendi', 'iadeTarih', 'il', 'ilce'];
+const DK_ALAN = ['adSoyad', 'tckn', 'telefon', 'eposta', 'adres', 'yakinlik', 'hastaAd', 'hastaneUnvan', 'hastaneAdres', 'hastaneIl', 'hastaneIlce', 'faturaTarih', 'faturaNo', 'odemeSekli', 'paket', 'paketDisi', 'onam', 'iadeIstendi', 'iadeTarih', 'il', 'ilce'];
 const DK_YAKIN = { ES: 'eşim', COCUK: 'çocuğum', ANNE: 'annem', BABA: 'babam', DIGER: 'yakınım' }, DK_YAKIN3 = { ES: 'eşi', COCUK: 'çocuğu', ANNE: 'annesi', BABA: 'babası', DIGER: 'yakını' };
 function dkOku() { const f = {}; DK_ALAN.forEach((k) => { const el = $('dk_' + k); f[k] = el.type === 'checkbox' ? el.checked : el.value.trim(); }); return f; }
 function dkKaydet() { const f = dkOku(); delete f.tckn; store.set('sut-onhesap-dilekce', f); }
@@ -1486,12 +1495,17 @@ function dkParcalar() {
   P.push({ t: 'ara', x: 'AÇIKLAMALAR' });
   P.push({ t: 'p', x: `1. ${kendi ? 'Ben' : `${DK_YAKIN[f.yakinlik].replace(/^./, (c) => c.toLocaleUpperCase('tr-TR'))} ${hasta}`}, ${aralik} karşı tarafa ait sağlık kuruluşunda (${d.sunucu.toLocaleLowerCase('tr-TR')}) genel sağlık sigortası kapsamında aşağıdaki sağlık hizmetlerini ${kendi ? 'aldım' : 'aldı'}:` });
   P.push({ t: 'liste', x: hizm });
-  P.push({ t: 'p', x: `2. Bu hizmetler için karşı tarafa ${fat ? fat + ' fatura karşılığında ' : ''}${f.odemeSekli ? f.odemeSekli.toLocaleLowerCase('tr-TR') + ' ile ' : ''}toplam ${tlx(d.odT)} ödedim.` });
-  P.push({ t: 'p', x: `3. 5510 sayılı Sosyal Güvenlik Sigortaları ve Genel Sağlık Sigortası Kanununun 73. maddesi ve Sağlık Uygulama Tebliğinin (SUT) 1.9 maddesi uyarınca Kurumla sözleşmeli özel sağlık hizmeti sunucuları, genel sağlık sigortalılarından ancak Kurumca belirlenen sınırlar içinde ilave ücret alabilir. Bu sınır, hizmetin Kuruma faturalandırılabilecek bedelinin Kurumca belirlenen oranıdır${d.oda ? '; oda farkı ise SUT 1.9.4 maddesindeki sınırla alınabilir' : ''}. SUT'un 1.9.2 ve 1.9.3 maddelerinde sayılan kişilerden ve hizmetlerden ilave ücret alınamaz.` });
-  P.push({ t: 'p', x: `4. Ekte sunduğum, hizmet tarihlerinde yürürlükte olan SUT listelerine göre hazırlanmış hesap tablosuna göre, ${kendi ? 'aldığım' : 'hastanın aldığı'} hizmetler için karşı tarafın isteyebileceği en fazla tutar, KDV ve hastanede ödenen katılım payı dahil ${tlx(Math.round(d.odAsama.reduce((a, x) => a + x.at, 0) * 100) / 100)}'dir. ${asamaSat.length ? `Muayene ve tetkikler ile ameliyat ya da tedavi ayrı faturalandığından her biri kendi sınırıyla karşılaştırıldığında toplam ${tlx(d.fazlaT)} SUT'a aykırı olarak fazladan tahsil edilmiştir:` : `Ödediğim ${tlx(d.odT)}'den bu tutarı aşan ${tlx(d.fazlaT)} SUT'a aykırı olarak fazladan tahsil edilmiştir.`}` });
+  let no = 1; const N = () => `${++no}. `;
+  P.push({ t: 'p', x: `${N()}Bu hizmetler için karşı tarafa ${fat ? fat + ' fatura karşılığında ' : ''}${f.odemeSekli ? f.odemeSekli.toLocaleLowerCase('tr-TR') + ' ile ' : ''}toplam ${tlx(d.odT)} ${f.paket ? 'paket fiyatı olarak ' : ''}ödedim.${f.paket ? ' Faturada hizmet bazında bir ayrım yapılmamıştır.' : ''}` });
+  P.push({ t: 'p', x: `${N()}5510 sayılı Sosyal Güvenlik Sigortaları ve Genel Sağlık Sigortası Kanununun 73. maddesi ve Sağlık Uygulama Tebliğinin (SUT) 1.9 maddesi uyarınca Kurumla sözleşmeli özel sağlık hizmeti sunucuları, genel sağlık sigortalılarından ancak Kurumca belirlenen sınırlar içinde ilave ücret alabilir. Bu sınır, hizmetin Kuruma faturalandırılabilecek bedelinin Kurumca belirlenen oranıdır${d.oda ? '; oda farkı ise SUT 1.9.4 maddesindeki sınırla alınabilir' : ''}. SUT'un 1.9.2 ve 1.9.3 maddelerinde sayılan kişilerden ve hizmetlerden ilave ücret alınamaz.` });
+  if (d.hizm.some((x) => /^P\d/.test(x.kod || ''))) P.push({ t: 'p', x: `${N()}Tanıya dayalı işlemlerde (SUT eki EK-2/C) yatak bedeli, muayene ve konsültasyonlar, ilaç ve sarf malzemesi, anestezi, laboratuvar ve radyoloji tetkikleri ile tıbbi zorunluluk hâlinde refakatçi bedeli işlem puanına dahildir ve ayrıca faturalandırılamaz (SUT 2.2.2.B-1). Bu hizmetler için ayrıca ücret istenemez.` });
+  if (f.paket) P.push({ t: 'p', x: `${N()}Hizmetler için paket hâlinde toplu bir fiyat belirlenmiş olması, paket içindeki SGK kapsamındaki hizmetler bakımından SUT'taki sınırı değiştirmez; ilave ücret, her hizmetin Kuruma faturalandırılabilen bedeli üzerinden hesaplanır (SUT 1.9.1(1)-c).${f.paketDisi ? ` Pakette SGK'nın finansmanını sağlamadığı ${f.paketDisi} hizmetleri de sayılmış olup bunlar için ayrı bir bedel belirlenmemiş ve faturada gösterilmemiştir; bu hizmetlerin değerinin Heyetinizce takdir edilmesini talep ederim.` : ''}` });
+  if (f.onam === 'EVET') P.push({ t: 'p', x: `${N()}Hastanenin ilave ücret için yazılı onay almış olması (SUT 1.9.1(5)), Kurumca belirlenen sınırı aşan bir tahsilata dayanak oluşturmaz; yazılı onay ancak bu sınırlar içindeki ilave ücret için geçerlidir.` });
+  if (f.onam === 'HAYIR') P.push({ t: 'p', x: `${N()}Ayrıca sağlık hizmeti öncesinde ilave ücrete ilişkin yazılı onayım alınmamıştır. SUT'un 1.9.1(5) maddesine göre sağlık hizmeti sunucusu, bu yazılı onayı almadan işlemler sonrasında ilave ücret talep edemez.` });
+  P.push({ t: 'p', x: `${N()}Ekte sunduğum, hizmet tarihlerinde yürürlükte olan SUT listelerine göre hazırlanmış hesap tablosuna göre, ${kendi ? 'aldığım' : 'hastanın aldığı'} hizmetler için karşı tarafın isteyebileceği en fazla tutar, KDV ve hastanede ödenen katılım payı dahil ${tlx(Math.round(d.odAsama.reduce((a, x) => a + x.at, 0) * 100) / 100)}'dir. ${asamaSat.length ? `Muayene ve tetkikler ile ameliyat ya da tedavi ayrı faturalandığından her biri kendi sınırıyla karşılaştırıldığında toplam ${tlx(d.fazlaT)} SUT'a aykırı olarak fazladan tahsil edilmiştir:` : `Ödediğim ${tlx(d.odT)}'den bu tutarı aşan ${tlx(d.fazlaT)} SUT'a aykırı olarak fazladan tahsil edilmiştir.`}` });
   if (asamaSat.length) P.push({ t: 'liste', x: asamaSat });
-  if (f.iadeIstendi) P.push({ t: 'p', x: `5. Fazla tahsil edilen tutarın iadesini ${f.iadeTarih ? M.tarihTR(f.iadeTarih) + ' tarihinde ' : ''}karşı taraftan istedim; iade yapılmadı.` });
-  P.push({ t: 'p', x: `${f.iadeIstendi ? 6 : 5}. Uyuşmazlık değeri${sinir ? ` ${yil} yılı için belirlenen ${tlx(sinir).replace(',00 ', ' ')} parasal sınırın altında olduğundan` : ''} 6502 sayılı Tüketicinin Korunması Hakkında Kanunun 68. maddesi uyarınca Heyetinize başvuruyorum.` });
+  if (f.iadeIstendi) P.push({ t: 'p', x: `${N()}Fazla tahsil edilen tutarın iadesini ${f.iadeTarih ? M.tarihTR(f.iadeTarih) + ' tarihinde ' : ''}karşı taraftan istedim; iade yapılmadı.` });
+  P.push({ t: 'p', x: `${N()}Uyuşmazlık değeri${sinir ? ` ${yil} yılı için belirlenen ${tlx(sinir).replace(',00 ', ' ')} parasal sınırın altında olduğundan` : ''} 6502 sayılı Tüketicinin Korunması Hakkında Kanunun 68. maddesi uyarınca Heyetinize başvuruyorum.` });
   P.push({ t: 'ara', x: 'SONUÇ VE İSTEM' });
   P.push({ t: 'p', x: `Yukarıda açıklanan nedenlerle, SUT'a aykırı olarak fazladan tahsil edilen ${tlx(d.fazlaT)}'nin ödeme tarihinden itibaren işleyecek yasal faiziyle birlikte karşı taraftan alınarak tarafıma iadesine karar verilmesini saygılarımla arz ederim.` });
   P.push({ t: 'imza', x: `${M.tarihTR(bugun())}\n${B(f.adSoyad, 'ad soyad')}\nİmza` });
@@ -1501,14 +1515,21 @@ function dkParcalar() {
   P.push({ t: 'pre', x: d.metin });
   return P;
 }
+function dkKonu() {
+  const d = OH.dk, f = dkOku(), g = d.gunler;
+  const p2 = d.hizm.filter((x) => /^P\d/.test(x.kod || '')), ana = (p2.length ? p2 : d.hizm.filter((x) => x.tur !== 'MUAYENE')).map((x) => x.ad).filter((x, i, l) => l.indexOf(x) === i).slice(0, 3);
+  const ozet = ana.length ? ana.join(', ') : `${d.hizm.length} muayene ve tetkik`;
+  return `SGK ile sözleşmeli hastanede ${g.length > 1 ? `${M.tarihTR(g[0])} – ${M.tarihTR(g[g.length - 1])}` : M.tarihTR(g[0])} tarihinde ${f.yakinlik === 'KENDI' ? 'aldığım' : `${DK_YAKIN[f.yakinlik]} adına aldığım`} ${ozet} hizmetleri için ${f.paket ? 'paket fiyatı olarak ' : ''}${M.tl(d.odT)} ödedim. Sağlık Uygulama Tebliğine göre hastanenin alabileceği en fazla tutar ${M.tl(Math.round(d.odAsama.reduce((a, x) => a + x.at, 0) * 100) / 100)}'dir; aradaki ${M.tl(d.fazlaT)} SUT'a aykırı fazla tahsilattır. Bu tutarın yasal faiziyle iadesini talep ediyorum. Ayrıntılı dilekçe ve SUT hesap tablosu ektedir.`;
+}
 function dkEkListesi(f, d) {
   const L = [
     { ad: 'Fatura ve ödeme belgesi', nere: 'Faturayı hastane veznesi verir ya da e-posta ile e-Arşiv fatura olarak gönderir. Kartla ödediyseniz banka ya da kart ekstresindeki satır, havale ise dekont ödemeyi kanıtlar.' },
     { ad: 'Ayrıntılı hasta hesap dökümü', nere: 'Faturada yalnız toplam yazıyorsa hastanenin hasta hakları birimine ya da muhasebesine yazılı veya e-postayla başvurup kalem kalem dökümü isteyin. Hangi hizmetten ne kadar alındığını gösterir.' },
-    { ad: 'SGK Tedavi Bilgileri Sorgulama çıktısı', nere: 'e-Devlet → Sosyal Güvenlik Kurumu → “Tedavi Bilgileri Sorgulama”. Hastanenin bu tedavi için SGK\'ya faturaladığı hizmetleri ve tutarı gösterir; ekranı PDF olarak kaydedin ya da yazdırın.' },
-    { ad: 'Hastanenin SGK ile sözleşmeli olduğunu gösteren sorgu', nere: 'e-Devlet → Sosyal Güvenlik Kurumu → “Kurum Sözleşmeli Sağlık Tesisi Sorgulama”.' },
+    { ad: 'SGK Tedavi Bilgileri Sorgulama çıktısı', nere: 'e-Devlet → Sosyal Güvenlik Kurumu → “Tedavi Bilgileri Sorgulama”. Her başvuru gününde hastanenin SGK\'ya faturaladığı hizmetleri ve tutarı gösterir; her günün ekranını PDF olarak kaydedin ya da ekran görüntüsünü alın. Dikkat: buradaki tutar SGK\'nın ödediği bedeldir ve hastane bunun üstüne sınır içinde ilave ücret alabilir. Uyuşmazlık bedeli olarak ödediğinizden bu tutarı çıkarmayın; dilekçedeki fazla tutarı yazın.' },
+    { ad: 'Hastanenin SGK ile sözleşmeli olduğunu ve türünü gösteren sorgu', nere: 'e-Devlet → Sosyal Güvenlik Kurumu → “Kurum Sözleşmeli Sağlık Tesisi Sorgulama” ya da SGK\'nın gss.sgk.gov.tr sitesindeki sağlık hizmet sunucuları listesi. Hastanenin türü (özel hastane, vakıf üniversitesi, afiliasyon) alınabilecek ilave ücreti değiştirir; ön hesapta seçtiğiniz türle aynı olduğunu kontrol edin.' },
     { ad: 'Epikriz, ameliyat notu ve tetkik sonuçları', nere: 'e-Nabız (enabiz.gov.tr ya da e-Nabız uygulaması) → ziyaretlerim ve raporlar; görünmeyenleri hastanenin arşivinden isteyin. Hangi işlemin hangi tarihte yapıldığını kanıtlar.' },
     { ad: 'Varsa imzaladığınız ilave ücret bilgilendirme formu, onam ya da fiyat teklifi', nere: 'Size verilen kopya; yoksa hastaneden isteyin.' },
+    ...(f.paket ? [{ ad: 'Paket sözleşmesi ve paket içeriği listesi', nere: 'Paketi alırken imzaladığınız sözleşme ya da broşür; yoksa hastaneden isteyin. Pakette hangi hizmetlerin bulunduğunu, hangilerinin SGK kapsamı dışında olduğunu gösterir.' }] : []),
     { ad: 'SUT hesap tablosu', nere: 'Bu dilekçenin son sayfasında yer alır; ayrıca “Hesabı kopyala” ile alabilirsiniz.' },
     { ad: 'Kimlik fotokopisi', nere: 'e-Devlet başvurusunda gerekmez; elden ya da postayla başvuruda ekleyin.' },
   ];
@@ -1554,6 +1575,14 @@ function dkCiz() {
   if (sinir && d.fazlaT >= sinir) u.push(`Fazla ödenen tutar ${yil} yılı hakem heyeti sınırını (${M.tl(sinir)}) aşıyor. Bu durumda hakem heyeti değil tüketici mahkemesi görevlidir ve dava açmadan önce arabulucuya başvurmak zorunludur. Dilekçeyi bu hâliyle kullanmayın; bir avukata danışın.`);
   if (!sinir) u.push(`${yil} yılı hakem heyeti parasal sınırı uygulamada kayıtlı değil; başvurmadan önce Ticaret Bakanlığının sitesinden güncel sınırı kontrol edin.`);
   $('dkUyari').hidden = !u.length; $('dkUyari').innerHTML = u.map((x) => `<p style="margin:0 0 4px">${esc(x)}</p>`).join('');
+  const konu = dkKonu();
+  const tb = [
+    ['Şikâyet edilen', f.hastaneUnvan || '……'], ['Şikâyet edilenin il/ilçesi', [f.hastaneIlce, f.hastaneIl].filter(Boolean).join(' / ') || '……'], ['Şikâyet edilenin adresi', f.hastaneAdres || '……'],
+    ['Uyuşmazlık tarihi', f.faturaTarih ? M.tarihTR(f.faturaTarih) : M.tarihTR(d.gunler[d.gunler.length - 1])], ['Uyuşmazlık bedeli', M.tl(d.fazlaT) + ' (ödediğiniz tutarın tamamı değil, fazla ödenen kısım)'],
+    ['Uyuşmazlık konusu', konu], ['Talep', 'Bedel iadesi; listede bu seçenek yoksa “6502 sayılı Kanunda yer alan diğer talepler”'], ['Ekler', 'Bu dilekçeyi (Word ya da PDF) ve aşağıdaki belgeleri yükleyin'],
+  ];
+  $('dkTubis').innerHTML = tb.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+  $('dk_paketDisiKutu').hidden = !f.paket;
   $('dkYol').textContent = `Başvuru: e-Devlet'te “Tüketici Hakem Heyetlerine Başvuru İşlemi” (TÜBİS) ile ücretsiz yapılır; dilekçeyi açıklama alanına yapıştırıp ekleri yükleyebilirsiniz. Elden ya da postayla da başvurabilirsiniz: il merkezinde Ticaret İl Müdürlüğü, ilçede kaymakamlık. Fazla tahsilatı ayrıca SGK il müdürlüğüne ya da ALO 170'e bildirebilirsiniz. Bu dilekçe bilgi amaçlı bir taslaktır, hukuki danışmanlık yerine geçmez.`;
 }
 async function dkIndir(ad, icerik, tip) {
@@ -1567,6 +1596,7 @@ function dkBagla() {
   dkYukle();
   DK_ALAN.forEach((k) => { const el = $('dk_' + k); el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => { dkKaydet(); dkCiz(); }); });
   const geri = (id, yazi, eski) => { $(id).textContent = yazi; setTimeout(() => ($(id).textContent = eski), 2200); };
+  $('dkKonuKopyala').addEventListener('click', async () => { if (!OH.dk) return; try { await panoyaYaz(null, dkKonu()); geri('dkKonuKopyala', 'Kopyalandı', 'Uyuşmazlık konusunu kopyala'); } catch (e) { geri('dkKonuKopyala', 'Kopyalanamadı', 'Uyuşmazlık konusunu kopyala'); } });
   $('dkKopyala').addEventListener('click', async () => { if (!OH.dk) return; const P = dkParcalar(); try { await panoyaYaz(`<div style="font-family:'Times New Roman',serif;font-size:12pt">${dkHtml(P, true)}</div>`, dkDuz(P)); geri('dkKopyala', 'Kopyalandı', 'Dilekçeyi kopyala'); } catch (e) { geri('dkKopyala', 'Kopyalanamadı', 'Dilekçeyi kopyala'); } });
   $('dkWord').addEventListener('click', async () => {
     if (!OH.dk) return; const P = dkParcalar();
