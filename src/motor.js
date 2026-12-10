@@ -291,12 +291,13 @@
     const kontrolGun = (brans) => (OZEL_SUN.includes(vaka.sunucu) && String(brans) === GOZ_BRANS ? 15 : 10);
     const kontrolMadde = (brans) => (kontrolGun(brans) === 15 ? '2.4.4.I(3)' : '2.2.1.B-1(2)');
     girdiKalemler.forEach((g, i) => {
-      if ((g.tur || 'ISLEM') !== 'MUAYENE' || (g.muayene || 'EK2A') !== 'EK2A' || (g.basvuru || vaka.basvuru) === 'ACIL') return;
+      if ((g.tur || 'ISLEM') !== 'MUAYENE' || (g.basvuru || vaka.basvuru) === 'ACIL') return;
+      const ek2a = (g.muayene || 'EK2A') === 'EK2A'; // normal poliklinik (520030) olarak faturalanan başvuru da süreyi başlatır, kendisi kontrol sayılmaz
       const adet = Math.max(1, +g.adet || 1);
       const gunler = (Array.isArray(g.gunler) ? g.gunler.filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)) : []).sort().slice(0, adet);
       if (!gunler.length && !g.tarihTahmini) gunler.push(g.tarih || t0); // belgede günü olmayan (tahmini tarihli) muayene kurala girmez
-      const k = { kontrol: [], ilk: [], bilinmeyen: adet - gunler.length, gunler, brans: String(g.brans), adet }; kontrol.set(i, k);
-      const L = bransGun.get(String(g.brans)) || []; gunler.forEach((t) => L.push({ t, i })); bransGun.set(String(g.brans), L);
+      const k = { kontrol: [], ilk: [], bilinmeyen: ek2a ? adet - gunler.length : 0, gunler, brans: String(g.brans), adet: ek2a ? adet : 0 }; if (ek2a) kontrol.set(i, k);
+      const L = bransGun.get(String(g.brans)) || []; gunler.forEach((t) => L.push({ t, i, ek2a })); bransGun.set(String(g.brans), L);
     });
     const bransAdet = new Map(); for (const k of kontrol.values()) bransAdet.set(k.brans, (bransAdet.get(k.brans) || 0) + k.adet);
     for (const k of kontrol.values()) if (bransAdet.get(k.brans) <= 1) k.bilinmeyen = 0;
@@ -304,7 +305,7 @@
       L.sort((a, b) => a.t.localeCompare(b.t) || a.i - b.i);
       let pencereSon = null, pencereBas = null;
       for (const o of L) {
-        if (pencereSon && o.t <= pencereSon) { const k = kontrol.get(o.i); k.kontrol.push(o.t); k.ilk.push(pencereBas); }
+        if (pencereSon && o.t <= pencereSon) { if (o.ek2a) { const k = kontrol.get(o.i); k.kontrol.push(o.t); k.ilk.push(pencereBas); } }
         else { pencereBas = o.t; pencereSon = gunEkle(o.t, kontrolGun(brans) - 1); }
       }
     }
