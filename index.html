@@ -586,7 +586,7 @@ html.fw.zemin-gok body{background:var(--gok0,#8fbff5)}
    <fieldset class="oh-asama"><legend><span class="oh-no" aria-hidden="true">1</span>Muayene ve tetkikler</legend>
     <p class="oh-acik">Doktor muayeneleri ve muayenede istenen tahlil, röntgen, MR gibi tetkikler; hastanede kalmadan (ayaktan) yapılır. Eklediğiniz her muayene ve tetkiğin tarihini ve diğer bilgilerini kendi satırında girin. Yapılmış ya da yapılacak olabilir.</p>
     <div class="f">
-     <label data-ipucu="Muayene olduğunuz ya da olacağınız bölümü seçin; muayene kendi satırıyla eklenir, tarihini ve aile hekimi sevkini orada girin. Aynı bölümü yeniden seçerseniz yeni satır açılmaz, o bölümün adedi artar; diğer muayenenin gününü satırın altına yazın. Aynı hastanede aynı bölüme, ücretli muayeneden itibaren 10 gün içindeki muayene kontrol muayenesidir; ücret istenemez (SUT 2.2.1.B-1(2))." style="grid-column:1/-1">Muayene ekle<select id="ohBrans"><option value="">Bölüm seçin</option></select></label>
+     <label data-ipucu="Muayene olduğunuz ya da olacağınız bölümü seçin; muayene kendi satırıyla eklenir, tarihini ve aile hekimi sevkini orada girin. Aynı bölümü yeniden seçerseniz yeni satır açılmaz, o bölümün adedi artar; diğer muayenenin gününü satırın altına yazın. Aynı hastanede aynı bölüme, ücretli muayeneden itibaren 10 gün içindeki muayene kontrol muayenesidir; ücret istenemez (SUT 2.2.1.B-1(2)); özel hastanede göz hastalıklarında bu süre 15 gündür (SUT 2.4.4.I(3)). Aynı gün birden çok bölümde muayene olduysanız ilk gittiğiniz bölümü önce ekleyin; sonraki bölümler normal poliklinik muayenesi bedelinden hesaplanır (SUT 2.2.1.B-1(6))." style="grid-column:1/-1">Muayene ekle<select id="ohBrans"><option value="">Bölüm seçin</option></select></label>
      <div style="grid-column:1/-1"><label data-ipucu="Doktorun istediği tahlil ya da tetkiki yazın: kan tahlili, idrar tahlili, akciğer röntgeni, ultrason, bel MR… Listeden seçtiğinizde hesaba eklenir. Birden çok SUT kodunu alt alta ya da virgülle ayırarak yapıştırabilirsiniz (ör. L107020, L102890, 906610); bulunan kodlar tek düğmeyle eklenir." for="ohAraA">Tahlil ya da tetkik ekle</label>
      <input id="ohAraA" placeholder="ör. kan tahlili, bel MR ya da kodlar: L107020, L102890" autocomplete="off">
      <div id="ohSonucA" class="sug oh-sug" hidden></div></div>
@@ -968,7 +968,7 @@ function ohYukle(k) {
     if (x.kontrol) { const y = { ...x, adet: 1, tarih: ohGunEkle(x.tarih || tA, 2) }; delete y.kontrol; L.push(y); }
     return L;
   });
-  $('ohSunucu').value = k.sunucu || 'OZEL2'; $('ohOdenenA').value = k.odenenA || ''; $('ohOdenen').value = k.odenen || ''; $('ohKisi').value = k.kisi || 'NORMAL'; $('ohYas').value = k.yas ?? 0; $('ohYasGun').value = k.yasGun ?? ''; $('ohEngelli').checked = !!k.engelli;
+  $('ohSunucu').value = (k.sunucu === 'AFILASYON' ? 'OZEL2' : k.sunucu) || 'OZEL2'; $('ohOdenenA').value = k.odenenA || ''; $('ohOdenen').value = k.odenen || ''; $('ohKisi').value = k.kisi || 'NORMAL'; $('ohYas').value = k.yas ?? 0; $('ohYasGun').value = k.yasGun ?? ''; $('ohEngelli').checked = !!k.engelli;
   sayacYenile(); ohListeCiz();
 }
 function ohYeniKalem(x) {
@@ -1056,7 +1056,7 @@ function ohSifirla() {
 }
 function ohHazirla() {
   if (OH.hazir || !SON) return; OH.hazir = true; // veri yüklenmeden (sekme değişimiyle) çağrılırsa bekler; yükleme bitince route yeniden çağırır
-  const sira = ['OZEL2', 'OZEL3', 'AFILASYON', 'VAKIF_UNIV', 'OTM', 'ODM', 'DEVLET_UNIV', 'EAH', 'BAKANLIK3', 'RESMI2', 'ADSM'];
+  const sira = ['OZEL2', 'OZEL3', 'VAKIF_UNIV', 'OTM', 'ODM', 'DEVLET_UNIV', 'EAH', 'BAKANLIK3', 'RESMI2', 'ADSM']; // afiliasyonlu özel hastane 24.03.2023'te kaldırıldı
   $('ohSunucu').innerHTML = sira.filter((k) => M.SUNUCULAR[k]).map((k) => `<option value="${k}">${esc(M.SUNUCULAR[k].ad)}${M.SUNUCULAR[k].ilave === 'YOK' ? ' (kamu; yalnız oda farkı)' : ''}</option>`).join('');
   $('ohKisi').innerHTML = Object.entries(M.KISILER).map(([k, v]) => `<option value="${k}">${esc(v.ad)}</option>`).join('');
   $('ohBrans').innerHTML = '<option value="">Bölüm seçin</option>' + SON.ek2a.branslar.map((b) => `<option value="${esc(b.k)}">${esc(b.a)}</option>`).join('');
@@ -1191,6 +1191,17 @@ function ohVaka(asama) {
     if (!A && x.basvuru === 'YATARAK' && ['IKI', 'TEK'].includes(k.oda)) kal.push({ tur: 'OTELCILIK', oda: k.oda, gun: Math.max(1, +k.gece || 1), banyo: true, tarih: x.tarih, basvuru: 'YATARAK', bagli: i });
     if (!A && x.basvuru === 'GUNUBIRLIK' && k.oda === 'GUNUBIRLIK') kal.push({ tur: 'OTELCILIK', oda: 'GUNUBIRLIK', gun: 1, banyo: true, tarih: x.tarih, basvuru: 'GUNUBIRLIK', bagli: i });
   });
+  if (A) { // aynı gün farklı bölümler (SUT 2.2.1.B-1(6),(7)): ilk muayene EK-2/A'dan, sonrakiler normal poliklinik muayenesinden (520030); sıra eklenme sırasıdır
+    const grp = (b) => ((((SON.ek2a || {}).branslar || []).find((y) => String(y.k) === String(b)) || {}).grp || '');
+    const gunler = new Map();
+    kal.forEach((x) => { if (x.tur !== 'MUAYENE' || x.tarihTahmini) return; const L = gunler.get(x.tarih) || []; if (!L.some((y) => String(y.brans) === String(x.brans))) L.push(x); gunler.set(x.tarih, L); });
+    for (const L of gunler.values()) {
+      if (L.length < 2) continue;
+      let ilk = L[0];
+      if (/ANA DAL/.test(grp(ilk.brans))) { const yan = L.find((y, j) => j > 0 && /YAN DAL/.test(grp(y.brans))); if (yan) ilk = yan; } // ilk başvuru ana dal, sonraki yan dal: yan dal EK-2/A'dan (2.2.1.B-1(7))
+      kal.forEach((x) => { if (x.tur === 'MUAYENE' && !x.tarihTahmini && x.tarih === ilk.tarih && String(x.brans) !== String(ilk.brans) && L.some((y) => String(y.brans) === String(x.brans))) { x.muayene = 'NORMAL_POL'; x.ayniGun = ilk.brans; } });
+    }
+  }
   const B = kal.map((x) => x.basvuru);
   const bas = A ? 'AYAKTAN' : B.includes('YATARAK') ? 'YATARAK' : B.includes('GUNUBIRLIK') ? 'GUNUBIRLIK' : B.includes('ACIL') ? 'ACIL' : 'AYAKTAN';
   const ilkGun = kal.reduce((m, x) => (x.tarih && x.tarih < m ? x.tarih : m), (kal[0] || {}).tarih || bugun()); // en erken kalem günü: SUT sürümü ondan seçilir
@@ -1238,14 +1249,21 @@ function ohCiz(rA, rY, vA, vY) {
     if (s && s.ad) { k.ad = s.ad; l.querySelector('.oh-ad').textContent = s.ad; }
     if (s && s.kod && k.tur !== 'MUAYENE') l.querySelector('.oh-kod').textContent = s.kod;
     const n = l.querySelector('.oh-kontrol-not');
-    if (k.tur === 'MUAYENE' && (+k.adet || 1) > 1) { // ayrı kalemlere bölünmüş muayeneler: kontrol günleri birlikte yazılır
-      const r = k.asama === 'A' ? rA : rY, L = r ? r.satirlar.filter((x) => x.girdi && x.girdi.ohSira === i) : [];
-      const kg = L.flatMap((x) => (x.kontrolGunler || []).map((t, j) => [t, (x.kontrolIlk || [])[j] || ''])).sort((a, b) => (a[0] < b[0] ? -1 : 1));
-      n.hidden = !kg.length; n.textContent = kg.length ? `Kontrol muayenesi: ${kg.map(([t, f]) => `${M.tarihTR(t)} (${M.tarihTR(f)} tarihli ücretli muayeneden sonraki 10 gün içinde)`).join(', ')}. Hastane bu ${kg.length > 1 ? 'muayeneler' : 'muayene'} için ücret isteyemez.` : '';
-      return;
+    const r = k.asama === 'A' ? rA : rY, L = r ? r.satirlar.filter((x) => x.girdi && x.girdi.ohSira === i && x.tur !== 'OTELCILIK') : [];
+    const msj = [];
+    if (k.tur === 'MUAYENE') {
+      const kg = L.flatMap((x) => (x.kontrolGunler || []).map((t, j) => [t, (x.kontrolIlk || [])[j] || '', x.kontrolSure || 10, x.kontrolMadde || '2.2.1.B-1(2)'])).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+      if (kg.length) msj.push(`Kontrol muayenesi: ${kg.map(([t, f, g]) => `${M.tarihTR(t)} (${M.tarihTR(f)} tarihli ücretli muayeneden sonraki ${g} gün içinde)`).join(', ')}. Hastane bu ${kg.length > 1 ? 'muayeneler' : 'muayene'} için ücret isteyemez (SUT ${[...new Set(kg.map((x) => x[3]))].join(', ')}).`);
+      L.filter((x) => x.girdi.ayniGun != null).forEach((x) => msj.push(`${M.tarihTR(x.tarih)} muayenesi: aynı gün ${ohBransAd(x.girdi.ayniGun) || 'başka bölüm muayenesi'} ilk muayene sayıldığı için bu muayene normal poliklinik muayenesi (520030) bedelinden hesaplandı (SUT 2.2.1.B-1(6)). İlk gittiğiniz bölüm farklıysa muayeneleri o sırayla ekleyin.`));
+      const gunlerM = L.flatMap((x) => (x.girdi.tarihTahmini ? [] : x.gunler && x.gunler.length ? x.gunler : [x.tarih]));
+      (rY ? rY.satirlar : []).filter((y) => y.listeKod === '2C' && !y.hata && y.tarih).forEach((y) => {
+        const ky = OH.kalemler[y.girdi.ohSira] || {}, gece = (ky.basvuru || 'YATARAK') === 'YATARAK' && ky.oda ? Math.max(1, +ky.gece || 1) : 0;
+        const d = new Date(y.tarih + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + gece); const tab = d.toISOString().slice(0, 10); d.setUTCDate(d.getUTCDate() + 10); const son = d.toISOString().slice(0, 10);
+        const ic = gunlerM.filter((t) => t > tab && t <= son);
+        if (ic.length) msj.push(`${ic.map(M.tarihTR).join(', ')} muayenesi ${M.tarihTR(y.tarih)} tarihli ${y.kod} işleminden sonraki 10 gün içinde. Ameliyatı yapan bölümdeyse bu muayene ve rutin tetkikleri ameliyat paketine dahildir, ayrıca ücret istenemez (SUT 2.2.2.B-3).`);
+      });
     }
-    const kont = s && (s.kontrolGunler || []).length;
-    n.hidden = !kont; n.textContent = !kont ? '' : (s.adet > 1 || kont > 1) ? `Kontrol muayenesi: ${s.kontrolGunler.map((t, j) => `${M.tarihTR(t)} (${M.tarihTR((s.kontrolIlk || [])[j] || '')} tarihli ücretli muayeneden sonraki 10 gün içinde)`).join(', ')}. Hastane bu ${kont > 1 ? 'muayeneler' : 'muayene'} için ücret isteyemez.` : `Kontrol muayenesi: aynı bölümdeki ${M.tarihTR((s.kontrolIlk || [])[0] || '')} tarihli ücretli muayeneden sonraki 10 gün içinde; hastane bu muayene için ücret isteyemez`;
+    n.hidden = !msj.length; n.textContent = msj.join(' ');
   });
   const ciftler = [...ohBirlikteCiz(rA, $('ohBirlikteA')), ...ohBirlikteCiz(rY, $('ohBirlikte'))];
   const S = M.SUNUCULAR[vA.sunucu];
@@ -1312,7 +1330,7 @@ function ohCiz(rA, rY, vA, vY) {
   const farkNotu = !kisiMuaf; // kişi muafsa fark üst sınırıyla ilgili notlar gösterilmez
   if (ilave > 0) b.push("Hesaplanan tutar SUT'un izin verdiği üst sınırdır: SGK'nın hastaneye ödediği bedelin en fazla iki katı. Hastane daha az isteyebilir, daha fazlasını isteyemez.");
   if (farkNotu && satA.some((s) => s.paketIci) || satA.some((s) => s.tur === 'ISLEM' && s.ek2a2)) b.push("Muayene günü istenen tahlil ve tetkiklerin çoğu (kan ve idrar tahlilleri, röntgen, ultrason gibi) muayene ücretine dahildir. Hastane bunları SGK'ya ayrıca faturalayamaz ve sizden fark isteyemez (SUT 2.2.1.B-1(1), 1.9.1(1)-c). MR, tomografi gibi EK-2/A-2 listesindeki tetkikler ise ayrıca faturalanır; bunlar için fark istenebilir.");
-  if (farkNotu && satA.some((s) => (s.kontrolGunler || []).length)) b.push("Aynı hastanede aynı bölüme, ücretli muayeneden itibaren 10 gün içinde yapılan muayene kontrol muayenesidir: SGK'ya faturalanmaz; hastane bu muayene için muayene ücreti, fark ya da katılım payı isteyemez (SUT 2.2.1.B-1(2)). O gün yapılan tahlil, tetkik ya da tedaviler ayrıca hesaplanır.")
+  if (farkNotu && satA.some((s) => (s.kontrolGunler || []).length)) b.push("Aynı hastanede aynı bölüme, ücretli muayeneden itibaren 10 gün içinde yapılan muayene kontrol muayenesidir: SGK'ya faturalanmaz; hastane bu muayene için muayene ücreti, fark ya da katılım payı isteyemez (SUT 2.2.1.B-1(2))." + (satA.some((s) => s.kontrolSure === 15) ? ' Özel hastane, tıp ve dal merkezlerinde göz hastalıkları için bu süre 15 gündür (SUT 2.4.4.I(3)).' : '') + " O gün yapılan tahlil, tetkik ya da tedaviler ayrıca hesaplanır.")
   if (farkNotu && rA && new Set(satA.filter((s) => s.tur === 'MUAYENE').map((s) => String(s.girdi.brans))).size < satA.filter((s) => s.tur === 'MUAYENE').length && !satA.some((s) => (s.kontrolGunler || []).length)) b.push("Aynı bölümdeki muayeneler arasında 10 günden fazla olduğundan her biri ayrı ücretli muayene olarak hesaplandı. Aradaki süre 10 gün ya da daha azsa tarihleri düzeltin; o muayene kontrol muayenesi sayılır.")
   if (farkNotu && rA && rY && satA.some((s) => s.tur === 'MUAYENE') && vY.tarih > vA.tarih) b.push("Ameliyat ya da işlem muayeneden sonra randevuyla başka bir gün yapılırsa o gün için yeniden muayene ücreti istenmez; yalnız yapılan işlem faturalanır (SUT 2.2.1.B-1(3)).");
   if (farkNotu && satY.some((s) => s.listeKod === '2C' && !s.hata)) b.push("Ameliyat paket fiyatı (EK-2/C), hastaneye yatışınızdan sonraki yatak, muayene, ameliyat, anestezi, ilaç, sarf malzemesi ve tahlilleri kapsar; bunlar için ayrıca fark istenemez (SUT 2.2.2.B-1). Yatıştan önce, muayene gününde yapılanlar bu pakete girmez. Ayrıca istenebilecek fark, standart dışı oda tercihidir.");

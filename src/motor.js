@@ -31,7 +31,7 @@
     AFILASYON: { ad: 'Vakıf üniversitesi afilasyonlu özel hastane', sinif: 'ÖH2', ilave: 'GENEL', katilim: 'ozel', tahsil: 'SUNUCU' },
     OTM: { ad: 'Özel tıp merkezi', sinif: 'ÖTM', ilave: 'GENEL', katilim: 'ozel', tahsil: 'SUNUCU' },
     ODM: { ad: 'Özel dal merkezi', sinif: 'ÖDM', ilave: 'GENEL', katilim: 'ozel', tahsil: 'SUNUCU' },
-    VAKIF_UNIV: { ad: 'Vakıf üniversitesi hastanesi (tıp fakültesi)', sinif: 'U2', ilave: 'GENEL', katilim: 'vakif_univ', egitim: true, tahsil: 'SUNUCU' },
+    VAKIF_UNIV: { ad: 'Vakıf üniversitesi hastanesi (tıp fakültesi)', sinif: 'U2', ilave: 'GENEL', katilim: 'vakif_univ', egitim: true, tahsil: 'ECZANE' }, // U2 üçüncü basamak resmi (1.4.3.A(3)); katılım payı eczanede (1.8.1(2))
     DEVLET_UNIV: { ad: 'Devlet üniversitesi hastanesi', sinif: 'U1', ilave: 'OGRETIM_UYESI', katilim: 'devlet_univ', egitim: true, tahsil: 'ECZANE' },
     EAH: { ad: 'Eğitim ve araştırma hastanesi', sinif: 'A1', ilave: 'YOK', katilim: 'eah', egitim: true, tahsil: 'ECZANE' },
     BAKANLIK3: { ad: 'Sağlık Bakanlığı üçüncü basamak hastane', sinif: 'A2', ilave: 'YOK', katilim: 'bakanlik3', tahsil: 'ECZANE' },
@@ -39,11 +39,13 @@
     ADSM: { ad: 'Ağız ve diş sağlığı merkezi / hastanesi', sinif: 'B', ilave: 'YOK', katilim: 'resmi2', tahsil: 'ECZANE' },
   };
   const SINIF3 = ['U1', 'U2', 'A1', 'A1 Dal', 'A2', 'A2 Dal'];
+  const GOZ_BRANS = '2900'; // EK-2/A Göz Hastalıkları
 
   const KISILER = {
     NORMAL: { ad: 'Genel sağlık sigortalısı / bakmakla yükümlü olunan kişi' },
     GELIR_AYLIK: { ad: 'Kurumdan gelir/aylık alan veya bakmakla yükümlüsü', gelirAylik: true },
-    SEREF_1005: { ad: '1005 s. Kanun şeref aylığı alan / bakmakla yükümlüsü', ilaveMuaf: 'a', katilimMuaf: ['1.8.1', '1.8.2', '1.8.3', '1.8.4'] },
+    SEREF_1005: { ad: '1005 s. Kanun şeref aylığı alan / eşi', ilaveMuaf: 'a', katilimMuaf: ['1.8.1', '1.8.2', '1.8.3', '1.8.4'] },
+    SEREF_1005_BY: { ad: '1005 s. Kanun şeref aylığı alanın bakmakla yükümlüsü (eşi dışında)', ilaveMuaf: 'a' }, // katılım payı muafiyeti yalnız kendisi ve eşi (1.8.5(11))
     NAKDI_2330: { ad: '2330 s. Kanun aylık alan / bakmakla yükümlüsü', ilaveMuaf: 'b', katilimMuaf: ['1.8.1', '1.8.2', '1.8.3', '1.8.4'] },
     HARP_3713: { ad: 'Harp malullüğü / 3713 s. Kanun aylığı alan / bakmakla yükümlüsü', ilaveMuaf: 'c', katilimMuaf: ['1.8.1', '1.8.2', '1.8.3', '1.8.4'] },
     YARALI_3713_21: { ad: '3713/21 olaylarında yaralanan (tedavi sonuçlanıncaya kadar)', ilaveMuaf: 'ç', katilimMuaf: ['1.8.1', '1.8.2', '1.8.3', '1.8.4'] },
@@ -285,6 +287,9 @@
     const kontrol = new Map(); // kalem sırası → { kontrol: [günler], bilinmeyen: n, gunler: [...] }
     const gunEkle = (t, n) => { const d = new Date(t + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
     const bransGun = new Map();
+    const OZEL_SUN = ['OZEL2', 'OZEL3', 'AFILASYON', 'OTM', 'ODM'];
+    const kontrolGun = (brans) => (OZEL_SUN.includes(vaka.sunucu) && String(brans) === GOZ_BRANS ? 15 : 10);
+    const kontrolMadde = (brans) => (kontrolGun(brans) === 15 ? '2.4.4.I(3)' : '2.2.1.B-1(2)');
     girdiKalemler.forEach((g, i) => {
       if ((g.tur || 'ISLEM') !== 'MUAYENE' || (g.muayene || 'EK2A') !== 'EK2A' || (g.basvuru || vaka.basvuru) === 'ACIL') return;
       const adet = Math.max(1, +g.adet || 1);
@@ -295,12 +300,12 @@
     });
     const bransAdet = new Map(); for (const k of kontrol.values()) bransAdet.set(k.brans, (bransAdet.get(k.brans) || 0) + k.adet);
     for (const k of kontrol.values()) if (bransAdet.get(k.brans) <= 1) k.bilinmeyen = 0;
-    for (const L of bransGun.values()) {
+    for (const [brans, L] of bransGun) {
       L.sort((a, b) => a.t.localeCompare(b.t) || a.i - b.i);
       let pencereSon = null, pencereBas = null;
       for (const o of L) {
         if (pencereSon && o.t <= pencereSon) { const k = kontrol.get(o.i); k.kontrol.push(o.t); k.ilk.push(pencereBas); }
-        else { pencereBas = o.t; pencereSon = gunEkle(o.t, 9); }
+        else { pencereBas = o.t; pencereSon = gunEkle(o.t, kontrolGun(brans) - 1); }
       }
     }
 
@@ -352,9 +357,9 @@
         s.gunGruplari = [...gruplar.values()].sort((a, b) => a.tarih.localeCompare(b.tarih));
         if (s.gunGruplari.length > 1) s.notlar.push(`Muayeneler farklı fiyat dönemlerine düşüyor: ${s.gunGruplari.map((o) => `${o.adet} adet × ${tl(o.birim)}${o.ly ? ` (liste yürürlüğü ${tarihTR(o.ly)})` : ''}`).join(', ')}.`);
         if (kt) {
-          s.gunler = kt.gunler; s.bilinmeyenGun = kt.bilinmeyen; s.kontrolGunler = kt.kontrol; s.kontrolIlk = kt.ilk; s.kontrolAciklama = kontrolAcikla(kt);
-          if (kt.kontrol.length) s.gerekceler.push(madde('2.2.1.B-1(2)', `${kt.kontrol.length} muayene: ${s.kontrolAciklama.join(', ')}. Aynı uzmanlık dalına ücretli başvurudan itibaren 10 gün içindeki başvuru (kontrol muayenesi) olduğundan EK-2/A tutarı faturalandırılamaz; bu muayeneler için ilave ücret hesaplanmamıştır.`));
-          if (kt.bilinmeyen > 0) s.notlar.push(`${kt.bilinmeyen} muayenenin günü belli değil; fiyatı kalemin tarihinden alındı ve 10 gün kuralı (2.2.1.B-1(2)) bunlara uygulanamadı.`);
+          s.gunler = kt.gunler; s.bilinmeyenGun = kt.bilinmeyen; s.kontrolGunler = kt.kontrol; s.kontrolIlk = kt.ilk; s.kontrolAciklama = kontrolAcikla(kt); s.kontrolSure = kontrolGun(g.brans); s.kontrolMadde = kontrolMadde(g.brans);
+          if (kt.kontrol.length) s.gerekceler.push(madde(s.kontrolMadde, `${kt.kontrol.length} muayene: ${s.kontrolAciklama.join(', ')}. Aynı uzmanlık dalına ücretli başvurudan itibaren ${s.kontrolSure} gün içindeki başvuru (kontrol muayenesi) olduğundan EK-2/A tutarı faturalandırılamaz; bu muayeneler için ilave ücret hesaplanmamıştır.`));
+          if (kt.bilinmeyen > 0) s.notlar.push(`${kt.bilinmeyen} muayenenin günü belli değil; fiyatı kalemin tarihinden alındı ve ${s.kontrolSure} gün kuralı (${s.kontrolMadde}) bunlara uygulanamadı.`);
         }
         s.faturaAdet = s.gunGruplari.reduce((a, o) => a + o.fatura, 0);
         s.katilimGunleri = gunler.filter((d) => !d.kontrol).map((d) => d.t); // katılım payı yalnız faturalanan muayenelerden, her biri kendi tarihindeki tutarla
