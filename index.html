@@ -1501,7 +1501,10 @@ function dkHesap(asamalar) {
       const kont = (x.kontrolGunler || []).length ? ` ${x.kontrolGunler.length} muayene kontrol muayenesidir; bunlar için ücret istenemez (SUT ${x.kontrolMadde || '2.2.1.B-1(2)'}).` : '';
       let t;
       if (x.kapsamDisi) t = 'SGK kapsamı dışında olduğundan bu hizmete SUT sınırı uygulanmaz.';
-      else if (x.engel && x.engel.length) t = `bu hizmet için ilave ücret alınamaz (SUT ${x.engel[0].no}).`;
+      else if (x.engel && x.engel.length) { // nedeni motorun kendi gerekçesiyle yazılır (ör. EK-2/G listesi, acil hal, yenidoğan)
+        const e = x.engel[0], m = String(e.metin || '').trim().replace(/\.?$/, '');
+        t = `${x.kdvliBedel ? `SGK'ya faturalandırılabilen bedel ${tl(x.kdvliBedel)} (KDV dahil). ` : ''}${m ? m + ` (SUT ${e.no}).` : `Bu hizmet için ilave ücret alınamaz (SUT ${e.no}).`}${/^1\.9\.3/.test(e.no) && x.tur !== 'OTELCILIK' ? ' Bu yasak, oda farkı dahil bu tedaviye ilişkin tüm ilave ücretleri kapsar.' : ''}`;
+      }
       else if (x.tur === 'MUAYENE' && n === 0) t = 'ücret istenemez.';
       else if (x.tur === 'OTELCILIK') t = `standart yatak bedeli${x.carpan ? `nin en fazla ${String(x.carpan).replace('.', ',')} katı` : ''} olarak en fazla ${tl(x.ilaveMaxKdv || 0)} alınabilir (SUT 1.9.4).`;
       else t = `SGK'ya faturalandırılabilen bedel ${tl(x.kdvliBedel || 0)} (KDV dahil), alınabilecek ilave ücret en fazla ${tl(x.ilaveMaxKdv || 0)}${x.carpan ? ` (bedelin %${Math.round(x.carpan * 100)}'ü)` : ''}.`;
